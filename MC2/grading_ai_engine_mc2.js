@@ -7,8 +7,18 @@
 const GOOGLE_SHEET_WEBAPP_URL_MC2 = "https://script.google.com/macros/s/AKfycbwvKlJmY60YN4pUh6HiBHNFxOvWllcQsCbpyOAIwEweJAd7YuuBMJ1LWHLqu622uk65uQ/exec";
 let isExamAuthorizedMC2 = false;
 
+function resolveStudentNameMC2(idx, lang = 'ru') {
+    if (typeof getStudentDisplayName === 'function') {
+        return getStudentDisplayName(idx, lang);
+    }
+    const entry = (typeof STUDENTS_LIST !== 'undefined') ? STUDENTS_LIST[idx] : null;
+    if (!entry) return `Variant #${idx + 1}`;
+    if (typeof entry === 'string') return entry;
+    return entry[lang] || entry.ru || entry.en || `Variant #${idx + 1}`;
+}
+
 // ==========================================
-// 1. СЕРВЕРНАЯ ПРОВЕРКА ПАРОЛЯ ВХОДА В РК-2 (ПАРОЛЬ НЕ ХРАНИТСЯ В КЛИЕНТСКОМ КОДЕ)
+// 1. СЕРВЕРНАЯ ПРОВЕРКА ПАРОЛЯ ВХОДА В РК-2
 // ==========================================
 async function checkExamPasswordMC2() {
     const idx = parseInt(document.getElementById('student-select').value, 10);
@@ -41,7 +51,7 @@ async function checkExamPasswordMC2() {
             currentStudentIdx = idx;
             document.getElementById('auth-lock-banner').classList.add('hidden');
             document.getElementById('student-select').disabled = true;
-            document.getElementById('active-variant-badge').innerText = `#${idx + 1} (${getStudentDisplayName(idx, currentLang)})`;
+            document.getElementById('active-variant-badge').innerText = `#${idx + 1} (${resolveStudentNameMC2(idx, currentLang)})`;
             document.getElementById('exam-workspace').classList.remove('hidden');
             document.getElementById('passport-block').classList.add('hidden');
 
@@ -63,7 +73,7 @@ async function checkExamPasswordMC2() {
 }
 
 // ==========================================
-// 2. АВТОРИЗАЦИЯ ПРЕПОДАВАТЕЛЯ (ЧЕРЕЗ ТОТ ЖЕ СЕРВЕРНЫЙ ПАРОЛЬ)
+// 2. АВТОРИЗАЦИЯ ПРЕПОДАВАТЕЛЯ
 // ==========================================
 async function verifyTeacherKeyMC2() {
     const input = document.getElementById('teacher-pass-input');
@@ -107,7 +117,7 @@ function evaluateAllTasksMC2(studentIdx) {
         details: {}
     };
 
-    // --- ЗАДАНИЕ 1: ТЕОРЕТИЧЕСКИЕ ВОПРОСЫ (6 вопросов × 3.333 = 20 баллов MAX) ---
+    // --- ЗАДАНИЕ 1: ТЕОРЕТИЧЕСКИЕ ВОПРОСЫ (6 вопросов = 20 баллов MAX) ---
     let t1Correct = 0;
     const t1Answers = {};
     document.querySelectorAll('#task1-container input[type="radio"]:checked').forEach(input => {
@@ -119,136 +129,48 @@ function evaluateAllTasksMC2(studentIdx) {
     breakdown.t1 = Number(((t1Correct / 6) * 20).toFixed(2));
     breakdown.details.t1 = { correct: t1Correct, total: 6, answers: t1Answers };
 
-    // --- ЗАДАНИЕ 2: ВВП (GDP) — 20 баллов MAX (-2 за каждую неверную позицию) ---
+    // --- ЗАДАНИЕ 2: ВВП (GDP) — 20 баллов MAX ---
     let t2Score = 0;
     let t2Details = {};
     if (typeof gradeTask2MC2 === 'function') {
         const res2 = gradeTask2MC2(studentIdx);
         t2Score = res2.score;
         t2Details = res2;
-    } else if (typeof mc2Task2State !== 'undefined' && mc2Task2State[studentIdx]) {
-        const st2 = mc2Task2State[studentIdx];
-        const items = st2.items || [];
-        let errors = 0;
-        let answeredCount = 0;
-        items.forEach(item => {
-            if (item.userCat) answeredCount++;
-            if (item.userCat !== item.correctCat) errors++;
-        });
-        if (answeredCount > 0) {
-            t2Score = Math.max(0, 20 - errors * 2);
-        }
-        t2Details = { errors, answeredCount, userGDP: st2.ansGDP || '' };
     }
     breakdown.t2 = Number(t2Score.toFixed(2));
     breakdown.details.t2 = t2Details;
 
-    // --- ЗАДАНИЕ 3: КЕЙНСИАНСКИЙ КРЕСТ И МОДЕЛЬ СОВОКУПНЫХ РАСХОДОВ — 20 баллов MAX (-2 за каждый параметр) ---
+    // --- ЗАДАНИЕ 3: КЕЙНСИАНСКИЙ КРЕСТ — 20 баллов MAX ---
     let t3Score = 0;
     let t3Details = {};
     if (typeof gradeTask3MC2 === 'function') {
         const res3 = gradeTask3MC2(studentIdx);
         t3Score = res3.score;
         t3Details = res3;
-    } else if (typeof mc2Task3State !== 'undefined' && mc2Task3State[studentIdx]) {
-        const st3 = mc2Task3State[studentIdx];
-        const d3 = (typeof getStudentKeynesDataMC2 === 'function') ? getStudentKeynesDataMC2(studentIdx) : null;
-        if (d3) {
-            let penalty = 0;
-            const checkNum = (val, exp, tol) => {
-                const n = parseFloat(String(val).replace(',', '.'));
-                return !isNaN(n) && Math.abs(n - exp) <= tol;
-            };
-            if (!checkNum(st3.ansMPC, d3.mpc, 0.02)) penalty += 2;
-            if (!checkNum(st3.ansYd, d3.yd, 2)) penalty += 2;
-            if (!checkNum(st3.ansC, d3.c, 2)) penalty += 2;
-            if (!checkNum(st3.ansI, d3.inv, 2)) penalty += 2;
-            if (!checkNum(st3.ansG, d3.gov, 2)) penalty += 2;
-            if (!checkNum(st3.ansNX, d3.nx, 2)) penalty += 2;
-            if (!checkNum(st3.ansYStar, d3.yStar, 5)) penalty += 4;
-            t3Score = Math.max(0, 20 - penalty);
-            t3Details = { penalty, state: st3 };
-        }
     }
     breakdown.t3 = Number(t3Score.toFixed(2));
     breakdown.details.t3 = t3Details;
 
-    // --- ЗАДАНИЕ 4: КОЛИЧЕСТВЕННАЯ ТЕОРИЯ ДЕНЕГ (MV = PY) — 20 баллов (всё верно = 20, попытка/ошибки = 10, пусто = 0) ---
+    // --- ЗАДАНИЕ 4: КОЛИЧЕСТВЕННАЯ ТЕОРИЯ ДЕНЕГ (MV = PY) — 20 баллов MAX ---
     let t4Score = 0;
     let t4Details = {};
-    if (typeof getStudentQTMDataMC2 === 'function' && typeof mc2Task4State !== 'undefined' && mc2Task4State[studentIdx]) {
-        const d4 = getStudentQTMDataMC2(studentIdx);
-        const st4 = mc2Task4State[studentIdx];
-
-        const parseN = v => parseFloat(String(v || '').replace(',', '.'));
-        const p0Ok = !isNaN(parseN(st4.ansP0)) && Math.abs(parseN(st4.ansP0) - d4.P0) <= 0.03;
-        const vOk = !isNaN(parseN(st4.ansV)) && Math.abs(parseN(st4.ansV) - d4.V) <= 0.2;
-        const p1Ok = !isNaN(parseN(st4.ansP1)) && Math.abs(parseN(st4.ansP1) - d4.P1_constM) <= 0.03;
-        const mStabOk = !isNaN(parseN(st4.ansMStable)) && Math.abs(parseN(st4.ansMStable) - d4.M_stable) <= 1.5;
-        const mTargOk = !isNaN(parseN(st4.ansMTarget)) && Math.abs(parseN(st4.ansMTarget) - d4.M_target) <= 2.0;
-
-        const rawTxt = String(st4.ansNomGDPText || '').toLowerCase().trim();
-        const unchangedRegex = /(не\s*измен|не\s*меня|остал|прежн|без\s*изменен|постоян|констант|unchang|did\s*not\s*change|didn't\s*change|no\s*change|remain|same|constant)/i;
-        const sameNumRegex = new RegExp(`${d4.nomGDP0}.*${d4.nomGDP0}`);
-        const nomTxtOk = rawTxt.length > 0 && (unchangedRegex.test(rawTxt) || sameNumRegex.test(rawTxt));
-
-        const anyAttempt =
-            st4.ansP0 !== '' || st4.ansV !== '' || st4.ansP1 !== '' ||
-            st4.ansMStable !== '' || st4.ansMTarget !== '' || rawTxt !== '' ||
-            st4.sliderM !== d4.M0 || st4.sliderY !== d4.Y0;
-
-        if (p0Ok && vOk && nomTxtOk && p1Ok && mStabOk && mTargOk) {
-            t4Score = 20;
-        } else if (anyAttempt) {
-            t4Score = 10;
-        } else {
-            t4Score = 0;
-        }
-
-        t4Details = {
-            checks: { p0Ok, vOk, nomTxtOk, p1Ok, mStabOk, mTargOk },
-            studentAnswers: st4,
-            expected: {
-                P0: d4.P0,
-                V: d4.V,
-                P1: d4.P1_constM,
-                M_stable: d4.M_stable,
-                M_target: d4.M_target
-            }
-        };
+    if (typeof gradeTask4MC2 === 'function') {
+        const res4 = gradeTask4MC2(studentIdx);
+        t4Score = res4.score;
+        t4Details = res4;
     }
-    breakdown.t4 = t4Score;
+    breakdown.t4 = Number(t4Score.toFixed(2));
     breakdown.details.t4 = t4Details;
 
-    // --- ЗАДАНИЕ 5: БЕЗРАБОТИЦА И СОСТАВ НАСЕЛЕНИЯ — 20 баллов (12 за 9 групп + 8 за уровень безработицы u) ---
+    // --- ЗАДАНИЕ 5: БЕЗРАБОТИЦА И СОСТАВ НАСЕЛЕНИЯ — 20 баллов MAX ---
     let t5Score = 0;
     let t5Details = {};
-    if (typeof getStudentLaborDataMC2 === 'function' && typeof mc2Task5State !== 'undefined' && mc2Task5State[studentIdx]) {
-        const d5 = getStudentLaborDataMC2(studentIdx);
-        const st5 = mc2Task5State[studentIdx];
-
-        let correctGroups = 0;
-        d5.groups.forEach(g => {
-            if (st5.selections[g.id] === g.correctCat) {
-                correctGroups++;
-            }
-        });
-        const groupPts = (correctGroups / d5.groups.length) * 12;
-
-        const uVal = parseFloat(String(st5.ansURate || '').replace(',', '.'));
-        const uOk = !isNaN(uVal) && Math.abs(uVal - d5.trueURate) <= 0.15;
-        const ratePts = uOk ? 8 : 0;
-
-        t5Score = Number((groupPts + ratePts).toFixed(2));
-        t5Details = {
-            correctGroups,
-            totalGroups: d5.groups.length,
-            studentURate: st5.ansURate,
-            expectedURate: d5.trueURate,
-            selections: st5.selections
-        };
+    if (typeof gradeTask5MC2 === 'function') {
+        const res5 = gradeTask5MC2(studentIdx);
+        t5Score = res5.score;
+        t5Details = res5;
     }
-    breakdown.t5 = t5Score;
+    breakdown.t5 = Number(t5Score.toFixed(2));
     breakdown.details.t5 = t5Details;
 
     const totalScore = Math.min(100, Math.round((breakdown.t1 + breakdown.t2 + breakdown.t3 + breakdown.t4 + breakdown.t5) * 10) / 10);
@@ -267,11 +189,13 @@ function compileFinalTokenMC2() {
     }
 
     const res = evaluateAllTasksMC2(currentStudentIdx);
+    const studentNameRu = resolveStudentNameMC2(currentStudentIdx, 'ru');
+    const studentNameDisplay = resolveStudentNameMC2(currentStudentIdx, currentLang);
 
     const payload = {
         exam: "MC2_PE_2026",
         studentIdx: currentStudentIdx,
-        studentName: STUDENTS_LIST[currentStudentIdx],
+        studentName: studentNameRu,
         variant: currentStudentIdx + 1,
         timestamp: new Date().toLocaleString(),
         scores: {
@@ -294,7 +218,7 @@ function compileFinalTokenMC2() {
     const pScore = document.getElementById('p-score');
     const tokenDisplay = document.getElementById('p-token');
 
-    if (pStudent) pStudent.innerText = payload.studentName;
+    if (pStudent) pStudent.innerText = studentNameDisplay;
     if (pVariant) pVariant.innerText = `Variant #${payload.variant}`;
     if (pTime) pTime.innerText = payload.timestamp;
     if (pScore) pScore.innerText = `${res.total} / 100`;
@@ -354,7 +278,11 @@ function decryptAndScoreTokenMC2() {
         const jsonStr = decodeURIComponent(atob(base64Data));
         const data = JSON.parse(jsonStr);
 
-        document.getElementById('dec-student').innerText = data.studentName;
+        const decName = (typeof data.studentName === 'object' && data.studentName !== null)
+            ? (data.studentName.ru || data.studentName.en || '')
+            : data.studentName;
+
+        document.getElementById('dec-student').innerText = decName;
         document.getElementById('dec-variant').innerText = `Variant #${data.variant}`;
         document.getElementById('dec-score').innerText = `${data.scores.total} / 100`;
 
