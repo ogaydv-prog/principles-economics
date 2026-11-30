@@ -322,7 +322,7 @@ function renderTask5MC2(studentIdx, lang) {
                         </label>
                         <div class="flex items-center gap-2">
                             <input type="number" step="0.01" id="t5-ans-urate" value="${st.ansURate}" oninput="saveTask5URate(this.value)"
-                                   placeholder="${isEn ? 'e.g. 4.25' : 'например, 4.25'}"
+                                   placeholder="0.00"
                                    class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-500 rounded-xl px-4 py-2.5 text-sm font-mono font-bold text-white outline-none">
                             <span class="font-mono font-black text-base text-slate-300">%</span>
                         </div>
