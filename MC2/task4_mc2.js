@@ -9,17 +9,69 @@
 let mc2QTMChart = null;
 const mc2Task4State = {};
 
+function ensureTask4RadioDialStyles() {
+    if (document.getElementById('t4-radio-dial-style')) return;
+    const style = document.createElement('style');
+    style.id = 't4-radio-dial-style';
+    style.textContent = `
+        input[type="range"].t4-radio-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 28px;
+            background: repeating-linear-gradient(
+                90deg,
+                rgba(148, 163, 184, 0.35) 0px,
+                rgba(148, 163, 184, 0.35) 1px,
+                transparent 1px,
+                transparent 12px
+            ), linear-gradient(to right, #0f172a, #1e293b, #0f172a);
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 0 4px;
+            cursor: pointer;
+        }
+        input[type="range"].t4-radio-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 24px;
+            border-radius: 3px;
+            background: #e2e8f0;
+            border: 1px solid #0f172a;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.2), inset 0 0 0 1px #0f172a;
+            position: relative;
+            cursor: ew-resize;
+        }
+        input[type="range"].t4-slider-cyan::-webkit-slider-thumb {
+            background: linear-gradient(90deg, #cbd5e1 0%, #cbd5e1 42%, #06b6d4 42%, #06b6d4 58%, #cbd5e1 58%, #cbd5e1 100%);
+        }
+        input[type="range"].t4-slider-emerald::-webkit-slider-thumb {
+            background: linear-gradient(90deg, #cbd5e1 0%, #cbd5e1 42%, #10b981 42%, #10b981 58%, #cbd5e1 58%, #cbd5e1 100%);
+        }
+        input[type="range"].t4-radio-slider::-moz-range-thumb {
+            width: 18px;
+            height: 24px;
+            border-radius: 3px;
+            background: #e2e8f0;
+            border: 1px solid #0f172a;
+            cursor: ew-resize;
+        }
+    `;
+    document.head.appendChild(style);
+}
+
 // Генератор персональных параметров уравнения обмена MV = PY для каждого из 21 студента
 function getStudentQTMDataMC2(studentIdx) {
-    const M0 = 400 + ((studentIdx % 7) * 50); // 400, 450, 500, 550, 600, 650, 700
-    const V = 14 + (Math.floor(studentIdx / 3) * 2); // 14, 16, 18, 20, 22, 24, 26
+    const M0 = 400 + ((studentIdx % 7) * 50);
+    const V = 14 + (Math.floor(studentIdx / 3) * 2);
 
     const p0Options = [1.5, 2.0, 2.5];
     const P0 = p0Options[studentIdx % 3];
 
     let cleanM0 = M0;
     if (P0 === 1.5 && (cleanM0 * V) % 3 !== 0) {
-        cleanM0 = 450 + ((studentIdx % 3) * 150); // 450, 600, 750
+        cleanM0 = 450 + ((studentIdx % 3) * 150);
     }
     const cleanNomGDP0 = cleanM0 * V;
     const Y0 = Number((cleanNomGDP0 / P0).toFixed(2));
@@ -54,7 +106,13 @@ function getStudentQTMDataMC2(studentIdx) {
     };
 }
 
+function snapToStep5(val, min, max) {
+    const snapped = Math.round(val / 5) * 5;
+    return Math.max(min, Math.min(max, snapped));
+}
+
 function renderTask4MC2(studentIdx, lang) {
+    ensureTask4RadioDialStyles();
     const container = document.getElementById('task4-container');
     if (!container) return;
 
@@ -62,10 +120,13 @@ function renderTask4MC2(studentIdx, lang) {
     const isEn = lang === 'en';
     const unit = isEn ? 'B' : 'млрд';
 
+    const initM = snapToStep5(d.M0, 200, 1200);
+    const initY = snapToStep5(d.Y0, 2000, 10000);
+
     if (!mc2Task4State[studentIdx]) {
         mc2Task4State[studentIdx] = {
-            sliderM: d.M0,
-            sliderY: d.Y0,
+            sliderM: initM,
+            sliderY: initY,
             ansP0: '',
             ansV: '',
             ansNomGDPText: '',
@@ -73,6 +134,9 @@ function renderTask4MC2(studentIdx, lang) {
             ansMStable: '',
             ansMTarget: ''
         };
+    } else {
+        mc2Task4State[studentIdx].sliderM = snapToStep5(mc2Task4State[studentIdx].sliderM, 200, 1200);
+        mc2Task4State[studentIdx].sliderY = snapToStep5(mc2Task4State[studentIdx].sliderY, 2000, 10000);
     }
     const st = mc2Task4State[studentIdx];
 
@@ -88,7 +152,7 @@ function renderTask4MC2(studentIdx, lang) {
                 Forecasts for next year indicate that the velocity of money will remain constant (<span class="text-cyan-300 font-mono font-bold">V = const</span>), while Real GDP will grow by <span class="text-emerald-300 font-mono font-bold">${d.gY}%</span>.
             </p>
             <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-3 text-xs text-slate-400">
-                <strong>Interactive Graph Instructions:</strong> Use the sliders below to shift the Aggregate Demand hyperbola <code class="text-cyan-300">AD (M × V = P × Y)</code> and the vertical Real Output line <code class="text-emerald-300">Y</code>. Observe how the intersection point <code class="text-amber-300">(Y, P)</code> changes on the graph, perform your calculations, and fill in all answer boxes (a)–(d).
+                <strong>Interactive Graph Instructions:</strong> Use the radio-dial sliders below (step = 5) to shift the Aggregate Demand hyperbola <code class="text-cyan-300">AD (M × V = P × Y)</code> and the vertical Real Output line <code class="text-emerald-300">Y</code>, perform your calculations, and fill in all answer boxes (a)–(d).
             </div>
         </div>
     ` : `
@@ -99,7 +163,7 @@ function renderTask4MC2(studentIdx, lang) {
                 По прогнозу на следующий год скорость обращения денег останется неизменной (<span class="text-cyan-300 font-mono font-bold">V = const</span>), а Реальный ВВП вырастет на <span class="text-emerald-300 font-mono font-bold">${d.gY}%</span>.
             </p>
             <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-3 text-xs text-slate-400">
-                <strong>Инструкция к графику:</strong> Используйте ползунки ниже, чтобы сдвигать гиперболу совокупного спроса <code class="text-cyan-300">AD (M × V = P × Y)</code> и вертикаль реального выпуска <code class="text-emerald-300">Y</code>. Наблюдайте за изменением точки пересечения <code class="text-amber-300">(Y, P)</code> на графике, выполните расчёты и заполните все поля ответов в пунктах (a)–(d).
+                <strong>Инструкция к графику:</strong> Используйте ползунки-шкалы ниже (шаг = 5), чтобы сдвигать гиперболу совокупного спроса <code class="text-cyan-300">AD (M × V = P × Y)</code> и вертикаль реального выпуска <code class="text-emerald-300">Y</code>, выполните расчёты и заполните все поля ответов в пунктах (a)–(d).
             </div>
         </div>
     `;
@@ -123,14 +187,14 @@ function renderTask4MC2(studentIdx, lang) {
             <!-- Interactive Workspace -->
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
                 
-                <!-- Left Column: Interactive Sliders & Answer Boxes (a)-(d) (6 cols) -->
+                <!-- Left Column: Radio-Dial Sliders & Answer Boxes (a)-(d) (6 cols) -->
                 <div class="xl:col-span-6 space-y-4">
                     
                     <!-- Sliders Control Card -->
                     <div class="card p-5 space-y-3.5">
                         <div class="flex justify-between items-center border-b border-slate-800 pb-2">
                             <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">
-                                ${isEn ? 'AD Curve & Real Output Sliders' : 'Управление кривой AD и выпуском Y'}
+                                ${isEn ? 'AD Curve & Real Output Sliders (Step 5)' : 'Шкалы кривой AD и выпуска Y (шаг 5)'}
                             </span>
                             <button type="button" onclick="resetTask4Sliders()" class="text-xs text-slate-400 hover:text-rose-400 underline">
                                 ${isEn ? 'Reset to Base Year' : 'Вернуть к базовому году'}
@@ -143,7 +207,7 @@ function renderTask4MC2(studentIdx, lang) {
                                 <span class="text-slate-300">${isEn ? 'Money Supply M (shifts AD curve):' : 'Денежная масса M (сдвиг кривой AD):'}</span>
                                 <span id="t4-val-m" class="font-mono font-bold text-cyan-400">$${st.sliderM} ${unit}</span>
                             </div>
-                            <input type="range" id="t4-slide-m" min="200" max="1200" step="0.5" value="${st.sliderM}" oninput="updateTask4Chart()" class="w-full accent-cyan-500 cursor-pointer">
+                            <input type="range" id="t4-slide-m" min="200" max="1200" step="5" value="${st.sliderM}" oninput="updateTask4Chart()" class="t4-radio-slider t4-slider-cyan">
                         </div>
 
                         <!-- Slider 2: Real Output Y -->
@@ -152,23 +216,7 @@ function renderTask4MC2(studentIdx, lang) {
                                 <span class="text-slate-300">${isEn ? 'Real GDP Y (shifts vertical Y line):' : 'Реальный ВВП Y (сдвиг вертикали Y):'}</span>
                                 <span id="t4-val-y" class="font-mono font-bold text-emerald-400">$${st.sliderY} ${unit}</span>
                             </div>
-                            <input type="range" id="t4-slide-y" min="2000" max="10000" step="5" value="${st.sliderY}" oninput="updateTask4Chart()" class="w-full accent-emerald-500 cursor-pointer">
-                        </div>
-
-                        <!-- Live Graph Intersection Readout -->
-                        <div class="grid grid-cols-3 gap-2 pt-1 font-mono text-center">
-                            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-                                <span class="text-[10px] text-slate-400 uppercase block">${isEn ? 'Nominal GDP (M×V)' : 'Номинальный ВВП'}</span>
-                                <span id="t4-read-py" class="text-sm font-black text-white">$${d.nomGDP0.toLocaleString()}</span>
-                            </div>
-                            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-                                <span class="text-[10px] text-slate-400 uppercase block">${isEn ? 'Price Level (P)' : 'Уровень цен (P)'}</span>
-                                <span id="t4-read-p" class="text-sm font-black text-amber-400">${d.P0.toFixed(2)}</span>
-                            </div>
-                            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-                                <span class="text-[10px] text-slate-400 uppercase block">${isEn ? 'Price Change vs P₀' : 'Изменение P к P₀'}</span>
-                                <span id="t4-read-inf" class="text-sm font-black text-cyan-400">0.00%</span>
-                            </div>
+                            <input type="range" id="t4-slide-y" min="2000" max="10000" step="5" value="${st.sliderY}" oninput="updateTask4Chart()" class="t4-radio-slider t4-slider-emerald">
                         </div>
                     </div>
 
@@ -285,12 +333,14 @@ function saveTask4Field(field, val) {
 function resetTask4Sliders() {
     if (typeof currentStudentIdx === 'undefined' || currentStudentIdx === -1) return;
     const d = getStudentQTMDataMC2(currentStudentIdx);
-    mc2Task4State[currentStudentIdx].sliderM = d.M0;
-    mc2Task4State[currentStudentIdx].sliderY = d.Y0;
+    const resetM = snapToStep5(d.M0, 200, 1200);
+    const resetY = snapToStep5(d.Y0, 2000, 10000);
+    mc2Task4State[currentStudentIdx].sliderM = resetM;
+    mc2Task4State[currentStudentIdx].sliderY = resetY;
     const mEl = document.getElementById('t4-slide-m');
     const yEl = document.getElementById('t4-slide-y');
-    if (mEl) mEl.value = d.M0;
-    if (yEl) yEl.value = d.Y0;
+    if (mEl) mEl.value = resetM;
+    if (yEl) yEl.value = resetY;
     updateTask4Chart();
 }
 
@@ -358,8 +408,13 @@ function updateTask4Chart() {
     const isEn = currentLang === 'en';
     const unit = isEn ? 'B' : 'млрд';
 
-    const curM = parseFloat(document.getElementById('t4-slide-m').value);
-    const curY = parseFloat(document.getElementById('t4-slide-y').value);
+    const rawM = parseFloat(document.getElementById('t4-slide-m').value);
+    const rawY = parseFloat(document.getElementById('t4-slide-y').value);
+    const curM = snapToStep5(rawM, 200, 1200);
+    const curY = snapToStep5(rawY, 2000, 10000);
+
+    document.getElementById('t4-slide-m').value = curM;
+    document.getElementById('t4-slide-y').value = curY;
 
     mc2Task4State[currentStudentIdx].sliderM = curM;
     mc2Task4State[currentStudentIdx].sliderY = curY;
@@ -371,15 +426,6 @@ function updateTask4Chart() {
     const basePY = d.M0 * V;
     const curPY = curM * V;
     const curP = curPY / curY;
-    const infPct = ((curP - d.P0) / d.P0) * 100;
-
-    document.getElementById('t4-read-py').innerText = `$${Math.round(curPY).toLocaleString()}`;
-    document.getElementById('t4-read-p').innerText = curP.toFixed(3);
-    const infEl = document.getElementById('t4-read-inf');
-    infEl.innerText = `${infPct >= 0 ? '+' : ''}${infPct.toFixed(2)}%`;
-    infEl.className = Math.abs(infPct) < 0.05
-        ? 'text-sm font-black text-emerald-400'
-        : (infPct > 0 ? 'text-sm font-black text-amber-400' : 'text-sm font-black text-cyan-400');
 
     document.getElementById('t4-graph-badge').innerText = `E (Y = ${curY}, P = ${curP.toFixed(2)})`;
 
@@ -479,7 +525,6 @@ function gradeTask4MC2(studentIdx) {
         mTargetOk: !isNaN(mTargetVal) && Math.abs(mTargetVal - d.M_target) <= 2
     };
 
-    // Проверка текстового/числового ответа про неизменность номинального ВВП
     const unchangedKeywords = ['не измен', 'останет', 'прежн', 'unchang', 'constant', 'same', 'remain', '0%', 'const', String(d.nomGDP0)];
     if (nomText.length >= 2 && unchangedKeywords.some(kw => nomText.includes(kw))) {
         checks.nomTextOk = true;
