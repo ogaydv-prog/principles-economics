@@ -10,23 +10,22 @@ let mc2SankeyChart = null;
 let mc2GoogleChartsReady = false;
 
 function initGoogleChartsForTask2() {
+    const loadPackage = () => {
+        if (typeof google !== 'undefined' && google.charts) {
+            google.charts.load('current', { packages: ['sankey'] });
+            google.charts.setOnLoadCallback(() => {
+                mc2GoogleChartsReady = true;
+            });
+        }
+    };
+
     if (typeof google !== 'undefined' && google.charts) {
-        google.charts.load('current', { packages: ['sankey'] });
-        google.charts.setOnLoadCallback(() => {
-            mc2GoogleChartsReady = true;
-        });
+        loadPackage();
     } else if (!document.getElementById('google-charts-loader-script')) {
         const script = document.createElement('script');
         script.id = 'google-charts-loader-script';
         script.src = 'https://www.gstatic.com/charts/loader.js';
-        script.onload = () => {
-            if (typeof google !== 'undefined' && google.charts) {
-                google.charts.load('current', { packages: ['sankey'] });
-                google.charts.setOnLoadCallback(() => {
-                    mc2GoogleChartsReady = true;
-                });
-            }
-        };
+        script.onload = loadPackage;
         document.head.appendChild(script);
     }
 }
@@ -125,7 +124,6 @@ function toggleTask2Choice(studentIdx, itemId, catName, allowDualIE = false) {
     if (catName === 'exclude') {
         current = current.includes('exclude') ? [] : ['exclude'];
     } else if (allowDualIE && (catName === 'income' || catName === 'expenditure')) {
-        // Только для амортизации разрешаем одновременный выбор «Доход» и «Расход»
         current = current.filter(c => c !== 'exclude');
         if (current.includes(catName)) {
             current = current.filter(c => c !== catName);
@@ -133,7 +131,6 @@ function toggleTask2Choice(studentIdx, itemId, catName, allowDualIE = false) {
             current.push(catName);
         }
     } else {
-        // Для всех остальных строк — строгий одиночный выбор
         current = current.includes(catName) ? [] : [catName];
     }
 
@@ -158,8 +155,8 @@ function renderTask2MC2(studentIdx, lang) {
         ? 'Task 2: National Accounts Reconstruction & GDP Circular Flow (Sankey)'
         : 'Задание 2: Реконструкция СНС и кругооборот ВВП (диаграмма Санки)';
     const desc = isEn
-        ? 'Classify all 19 macroeconomic indicators below into Income Approach (GDI), Expenditure Approach (GDP with Net Investment), or Exclude (Not in GDP). Only Depreciation can be marked in both Income and Expenditure. Click "Build Sankey & Check Equilibrium" to update the diagram.'
-        : 'Классифицируйте все 19 макроэкономических показателей ниже по методу доходов (GDI), методу расходов (GDP с чистыми инвестициями) или отметьте «Не ВВП». Одновременно отметить «Доход» и «Расход» можно только для амортизации. Нажмите «Построить Санки и Проверить Баланс».';
+        ? 'Classify all 19 macroeconomic indicators below into Income Approach (GDI), Expenditure Approach (GDP with Net Investment), or Exclude (Not in GDP). Only Depreciation can be marked in both Income and Expenditure (where it merges with Net Investment to form Gross Investment). Click "Build Sankey & Check Equilibrium" to update the diagram.'
+        : 'Классифицируйте все 19 макроэкономических показателей ниже по методу доходов (GDI), методу расходов (GDP с чистыми инвестициями) или отметьте «Не ВВП». Одновременно отметить «Доход» и «Расход» можно только для амортизации (на схеме она соединяется с чистыми инвестициями, образуя валовые инвестиции). Нажмите «Построить Санки и Проверить Баланс».';
 
     let rowsHTML = '';
     data.items.forEach((item, idx) => {
@@ -314,21 +311,52 @@ function buildTask2Sankey(silent = false) {
     let sumGDP = 0;
     let classifiedCount = 0;
 
+    let deprInIncome = false;
+    let deprInExp = false;
+    let deprVal = 0;
+    let deprLabel = '';
+
+    let netInvSelectedInExp = false;
+    let netInvVal = 0;
+
     dataObj.items.forEach(item => {
         const choices = getSelectedTask2Cats(currentStudentIdx, item.id);
         if (choices.length > 0) {
             classifiedCount++;
             const shortLabel = isEn ? item.en.split(' (')[0] : item.ru.split(' (')[0];
 
+            if (item.id === 'depr') {
+                deprVal = item.val;
+                deprLabel = `${shortLabel} (${item.val})`;
+                if (choices.includes('income')) {
+                    deprInIncome = true;
+                    sumGDI += item.val;
+                }
+                if (choices.includes('expenditure')) {
+                    deprInExp = true;
+                }
+                return;
+            }
+
+            if (item.id === 'inv') {
+                if (choices.includes('income')) {
+                    sumGDI += item.val;
+                    incomeItems.push({ label: `${shortLabel} (${item.val})`, val: item.val });
+                }
+                if (choices.includes('expenditure')) {
+                    netInvSelectedInExp = true;
+                    netInvVal = item.val;
+                    sumGDP += item.val;
+                }
+                return;
+            }
+
             if (choices.includes('income')) {
                 sumGDI += item.val;
                 incomeItems.push({ label: `${shortLabel} (${item.val})`, val: item.val });
             }
             if (choices.includes('expenditure')) {
-                // Для амортизации по правилам балансировки учитываем поток в схеме, не удваивая чистый расходный ВВП
-                if (!item.allowDualIE) {
-                    sumGDP += item.val;
-                }
+                sumGDP += item.val;
                 expItems.push({ label: `${shortLabel} (${item.val})`, val: item.val });
             }
         }
@@ -365,7 +393,8 @@ function buildTask2Sankey(silent = false) {
     const placeholder = document.getElementById('t2-sankey-placeholder');
     const canvasEl = document.getElementById('t2-sankey-canvas');
 
-    if (incomeItems.length === 0 && expItems.length === 0) {
+    const hasAnyFlow = incomeItems.length > 0 || expItems.length > 0 || deprInIncome || deprInExp || netInvSelectedInExp;
+    if (!hasAnyFlow) {
         placeholder.classList.remove('hidden');
         canvasEl.classList.add('hidden');
         return;
@@ -373,59 +402,111 @@ function buildTask2Sankey(silent = false) {
 
     placeholder.classList.add('hidden');
     canvasEl.classList.remove('hidden');
+    canvasEl.innerHTML = '';
 
     const drawChart = () => {
         if (typeof google === 'undefined' || !google.visualization || !google.visualization.Sankey) {
-            setTimeout(drawChart, 200);
+            initGoogleChartsForTask2();
+            setTimeout(drawChart, 250);
             return;
         }
-        const chart = new google.visualization.Sankey(canvasEl);
-        const dt = new google.visualization.DataTable();
-        dt.addColumn('string', 'From');
-        dt.addColumn('string', 'To');
-        dt.addColumn('number', 'Weight');
+        try {
+            const chart = new google.visualization.Sankey(canvasEl);
+            const dt = new google.visualization.DataTable();
+            dt.addColumn('string', 'From');
+            dt.addColumn('string', 'To');
+            dt.addColumn('number', 'Weight');
 
-        const centerIncomeNode = isEn ? `Total GDI (${sumGDI})` : `Доходы GDI (${sumGDI})`;
-        const centerExpNode = isEn ? `Total GDP (${sumGDP})` : `Расходы GDP (${sumGDP})`;
+            const centerIncomeNode = isEn ? `Income Pool (${sumGDI})` : `Доходы GDI (${sumGDI})`;
+            const centerExpNode = isEn ? `Expenditure Pool (${sumGDP})` : `Расходы GDP (${sumGDP})`;
 
-        const rows = [];
-        incomeItems.forEach(inc => {
-            rows.push([inc.label, centerIncomeNode, Math.max(1, inc.val)]);
-        });
+            const rows = [];
 
-        if (incomeItems.length > 0 && expItems.length > 0) {
-            rows.push([centerIncomeNode, centerExpNode, Math.max(1, Math.min(sumGDI, sumGDP))]);
-        }
+            // 1. Обычные статьи доходов -> Доходы GDI
+            incomeItems.forEach(inc => {
+                rows.push([inc.label, centerIncomeNode, Math.max(1, inc.val)]);
+            });
 
-        expItems.forEach(exp => {
-            rows.push([centerExpNode, exp.label, Math.max(1, exp.val)]);
-        });
+            // 2. Если амортизация в доходах — она идёт в пул доходов GDI
+            if (deprInIncome) {
+                rows.push([deprLabel, centerIncomeNode, Math.max(1, deprVal)]);
+            }
 
-        dt.addRows(rows);
+            // 3. Основной мост между Доходами GDI и Расходами GDP (за вычетом амортизации, если она идёт отдельной веткой в валовые инвестиции)
+            const hasExpSide = expItems.length > 0 || netInvSelectedInExp || deprInExp;
+            const hasIncSide = incomeItems.length > 0 || deprInIncome;
 
-        const options = {
-            sankey: {
-                node: {
-                    colors: ['#0284c7', '#2563eb', '#0ea5e9', '#38bdf8', '#6366f1', '#8b5cf6', '#10b981', '#059669', '#14b8a6', '#f59e0b'],
-                    label: {
-                        fontName: 'Inter',
-                        fontSize: 11,
-                        color: '#0f172a',
-                        bold: true
-                    },
-                    nodePadding: 14,
-                    width: 14
-                },
-                link: {
-                    colorMode: 'gradient'
+            if (hasIncSide && hasExpSide) {
+                if (deprInIncome && deprInExp && netInvSelectedInExp) {
+                    const bridgeWeight = Math.max(1, Math.min(sumGDI - deprVal, sumGDP));
+                    rows.push([centerIncomeNode, centerExpNode, bridgeWeight]);
+                } else {
+                    const bridgeWeight = Math.max(1, Math.min(sumGDI, sumGDP));
+                    rows.push([centerIncomeNode, centerExpNode, bridgeWeight]);
                 }
             }
-        };
 
-        chart.draw(dt, options);
+            // 4. Обычные статьи расходов -> правые узлы
+            expItems.forEach(exp => {
+                rows.push([centerExpNode, exp.label, Math.max(1, exp.val)]);
+            });
+
+            // 5. Инвестиционный узел: объединение Чистых инвестиций (I_net) + Амортизации = Валовые инвестиции (I_gross)
+            if (netInvSelectedInExp && deprInExp) {
+                const grossVal = netInvVal + deprVal;
+                const grossInvNode = isEn
+                    ? `Gross Investment I_gross (${grossVal})`
+                    : `Валовые инвестиции I_gross (${grossVal})`;
+
+                // Чистые инвестиции из Расходов GDP -> Валовые инвестиции
+                rows.push([centerExpNode, grossInvNode, Math.max(1, netInvVal)]);
+
+                // Амортизация из Доходов GDI (или напрямую, если в доходах не отмечена) -> Валовые инвестиции
+                const deprSourceNode = deprInIncome ? centerIncomeNode : deprLabel;
+                rows.push([deprSourceNode, grossInvNode, Math.max(1, deprVal)]);
+            } else {
+                if (netInvSelectedInExp) {
+                    const netInvNode = isEn
+                        ? `Net Investment I_net (${netInvVal})`
+                        : `Чистые инвестиции I_net (${netInvVal})`;
+                    rows.push([centerExpNode, netInvNode, Math.max(1, netInvVal)]);
+                }
+                if (deprInExp) {
+                    const deprExpNode = isEn
+                        ? `Depreciation [exp] (${deprVal})`
+                        : `Амортизация [расх.] (${deprVal})`;
+                    rows.push([centerExpNode, deprExpNode, Math.max(1, deprVal)]);
+                }
+            }
+
+            dt.addRows(rows);
+
+            const options = {
+                sankey: {
+                    node: {
+                        colors: ['#0284c7', '#2563eb', '#0ea5e9', '#38bdf8', '#6366f1', '#8b5cf6', '#10b981', '#059669', '#14b8a6', '#f59e0b'],
+                        label: {
+                            fontName: 'Inter',
+                            fontSize: 11,
+                            color: '#0f172a',
+                            bold: true
+                        },
+                        nodePadding: 14,
+                        width: 14
+                    },
+                    link: {
+                        colorMode: 'gradient'
+                    }
+                }
+            };
+
+            chart.draw(dt, options);
+        } catch (err) {
+            console.error('Sankey draw error:', err);
+        }
     };
 
-    drawChart();
+    setTimeout(drawChart, 60);
 }
 
 // ==========================================
