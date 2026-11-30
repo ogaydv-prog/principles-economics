@@ -38,174 +38,56 @@ function getStudentGDPDataMC2(studentIdx) {
     const s = studentIdx + 1;
 
     // 1. ДОХОДНЫЙ МЕТОД (Income Approach / GDI)
-    const wages = 340 + ((s * 23) % 160);              // Заработная плата наемных работников (W)
-    const rent = 45 + ((s * 11) % 45);                 // Рентный доход (R)
-    const interest = 40 + ((s * 13) % 40);             // Процентный доход (i)
-    const proprietors = 65 + ((s * 17) % 55);          // Доход от собственности (Proprietor's income)
-    const dividends = 55 + ((s * 19) % 45);            // Дивиденды корпораций
-    const retainedEarnings = 70 + ((s * 29) % 60);     // Нераспределенная прибыль корпораций
-    const corpTax = 45 + ((s * 7) % 35);               // Налог на прибыль корпораций (КПН / CIT)
-    const indirectTaxes = 75 + ((s * 31) % 55);        // Косвенные налоги на бизнес (T_ind)
-    const depreciation = 60 + ((s * 37) % 50);         // Амортизация основного капитала (Depreciation)
-    const netForeignFactor = 20 + ((s * 5) % 30);      // Чистые факторные доходы из-за рубежа (NFFI)
+    const wages = 340 + ((s * 23) % 160);
+    const rent = 45 + ((s * 11) % 45);
+    const interest = 40 + ((s * 13) % 40);
+    const proprietors = 65 + ((s * 17) % 55);
+    const dividends = 55 + ((s * 19) % 45);
+    const retainedEarnings = 70 + ((s * 29) % 60);
+    const corpTax = 45 + ((s * 7) % 35);
+    const indirectTaxes = 75 + ((s * 31) % 55);
+    const depreciation = 60 + ((s * 37) % 50);
+    const netForeignFactor = 20 + ((s * 5) % 30);
 
     const exactGDP = wages + rent + interest + proprietors + dividends + retainedEarnings + corpTax + indirectTaxes + depreciation + netForeignFactor;
 
-    // 2. РАСХОДНЫЙ МЕТОД (Expenditure Approach / GDP) — строго равен exactGDP
-    const consumption = Math.round(exactGDP * 0.56);   // Потребительские расходы домохозяйств (C)
-    const govPurchases = Math.round(exactGDP * 0.19);  // Государственные закупки товаров и услуг (G)
-    const netExports = 15 + ((s * 9) % 35);            // Чистый экспорт (NX = X - M)
-    const investment = exactGDP - consumption - govPurchases - netExports; // Валовые частные инвестиции (I)
+    // 2. РАСХОДНЫЙ МЕТОД (Expenditure Approach / GDP) — строго равен exactGDP с Чистыми инвестициями (I_net)
+    const consumption = Math.round(exactGDP * 0.56);
+    const govPurchases = Math.round(exactGDP * 0.19);
+    const netExports = 15 + ((s * 9) % 35);
+    const netInvestment = exactGDP - consumption - govPurchases - netExports;
 
     // 3. ЛОВУШКИ / СТАТЬИ, НЕ ВХОДЯЩИЕ В ВВП (Exclude / Not in GDP)
-    const socialTransfers = 85 + ((s * 14) % 50);      // Государственные социальные выплаты и пенсии (Transfers)
-    const budgetDeficit = 35 + ((s * 16) % 40);        // Дефицит государственного бюджета
-    const publicDebt = 420 + ((s * 41) % 250);         // Накопленный государственный долг
-    const householdSavings = 95 + ((s * 21) % 65);     // Личные сбережения домохозяйств
-    const stockResales = 110 + ((s * 27) % 80);        // Перепродажа акций и подержанного жилья
+    const socialTransfers = 85 + ((s * 14) % 50);
+    const budgetDeficit = 35 + ((s * 16) % 40);
+    const publicDebt = 420 + ((s * 41) % 250);
+    const householdSavings = 95 + ((s * 21) % 65);
+    const stockResales = 110 + ((s * 27) % 80);
 
     const items = [
-        // Income items (10)
-        {
-            id: "wages",
-            val: wages,
-            cat: "income",
-            en: "Compensation of Employees (Wages & Salaries)",
-            ru: "Заработная плата наёмных работников"
-        },
-        {
-            id: "rent",
-            val: rent,
-            cat: "income",
-            en: "Rental Income of Persons",
-            ru: "Рентный доход"
-        },
-        {
-            id: "interest",
-            val: interest,
-            cat: "income",
-            en: "Net Interest Income",
-            ru: "Процентный доход"
-        },
-        {
-            id: "proprietors",
-            val: proprietors,
-            cat: "income",
-            en: "Proprietors' Income (Unincorporated Business)",
-            ru: "Доход от собственности (некорпоративный сектор)"
-        },
-        {
-            id: "dividends",
-            val: dividends,
-            cat: "income",
-            en: "Corporate Dividends Paid",
-            ru: "Дивиденды корпораций"
-        },
-        {
-            id: "retained",
-            val: retainedEarnings,
-            cat: "income",
-            en: "Undistributed Corporate Profits (Retained Earnings)",
-            ru: "Нераспределённая прибыль корпораций"
-        },
-        {
-            id: "corptax",
-            val: corpTax,
-            cat: "income",
-            en: "Corporate Income Taxes (CIT)",
-            ru: "Налог на прибыль корпораций (КПН)"
-        },
-        {
-            id: "indtax",
-            val: indirectTaxes,
-            cat: "income",
-            en: "Indirect Business Taxes (Sales & Excise Taxes)",
-            ru: "Косвенные налоги на бизнес"
-        },
-        {
-            id: "depr",
-            val: depreciation,
-            cat: "income",
-            en: "Depreciation (Consumption of Fixed Capital)",
-            ru: "Амортизация основного капитала"
-        },
-        {
-            id: "nffi",
-            val: netForeignFactor,
-            cat: "income",
-            en: "Net Foreign Factor Income (NFFI)",
-            ru: "Чистые факторные доходы из-за рубежа"
-        },
+        { id: "wages", val: wages, cat: ["income"], allowDualIE: false, en: "Compensation of Employees (Wages & Salaries)", ru: "Заработная плата наёмных работников" },
+        { id: "rent", val: rent, cat: ["income"], allowDualIE: false, en: "Rental Income of Persons", ru: "Рентный доход" },
+        { id: "interest", val: interest, cat: ["income"], allowDualIE: false, en: "Net Interest Income", ru: "Процентный доход" },
+        { id: "proprietors", val: proprietors, cat: ["income"], allowDualIE: false, en: "Proprietors' Income (Unincorporated Business)", ru: "Доход от собственности (некорпоративный сектор)" },
+        { id: "dividends", val: dividends, cat: ["income"], allowDualIE: false, en: "Corporate Dividends Paid", ru: "Дивиденды корпораций" },
+        { id: "retained", val: retainedEarnings, cat: ["income"], allowDualIE: false, en: "Undistributed Corporate Profits (Retained Earnings)", ru: "Нераспределённая прибыль корпораций" },
+        { id: "corptax", val: corpTax, cat: ["income"], allowDualIE: false, en: "Corporate Income Taxes (CIT)", ru: "Налог на прибыль корпораций (КПН)" },
+        { id: "indtax", val: indirectTaxes, cat: ["income"], allowDualIE: false, en: "Indirect Business Taxes (Sales & Excise Taxes)", ru: "Косвенные налоги на бизнес" },
+        { id: "depr", val: depreciation, cat: ["income", "expenditure"], allowDualIE: true, en: "Depreciation (Consumption of Fixed Capital)", ru: "Амортизация основного капитала" },
+        { id: "nffi", val: netForeignFactor, cat: ["income"], allowDualIE: false, en: "Net Foreign Factor Income (NFFI)", ru: "Чистые факторные доходы из-за рубежа" },
 
-        // Expenditure items (4)
-        {
-            id: "cons",
-            val: consumption,
-            cat: "expenditure",
-            en: "Personal Consumption Expenditures (C)",
-            ru: "Потребительские расходы домохозяйств (C)"
-        },
-        {
-            id: "inv",
-            val: investment,
-            cat: "expenditure",
-            en: "Gross Private Domestic Investment (I)",
-            ru: "Валовые частные внутренние инвестиции (I)"
-        },
-        {
-            id: "gov",
-            val: govPurchases,
-            cat: "expenditure",
-            en: "Government Purchases of Goods & Services (G)",
-            ru: "Государственные закупки товаров и услуг (G)"
-        },
-        {
-            id: "nx",
-            val: netExports,
-            cat: "expenditure",
-            en: "Net Exports (NX = Exports − Imports)",
-            ru: "Чистый экспорт (NX = Экспорт − Импорт)"
-        },
+        { id: "cons", val: consumption, cat: ["expenditure"], allowDualIE: false, en: "Personal Consumption Expenditures (C)", ru: "Потребительские расходы домохозяйств (C)" },
+        { id: "inv", val: netInvestment, cat: ["expenditure"], allowDualIE: false, en: "Net Private Domestic Investment (I_net)", ru: "Чистые частные внутренние инвестиции (I_net)" },
+        { id: "gov", val: govPurchases, cat: ["expenditure"], allowDualIE: false, en: "Government Purchases of Goods & Services (G)", ru: "Государственные закупки товаров и услуг (G)" },
+        { id: "nx", val: netExports, cat: ["expenditure"], allowDualIE: false, en: "Net Exports (NX = Exports − Imports)", ru: "Чистый экспорт (NX = Экспорт − Импорт)" },
 
-        // Distractors / Not in GDP (5)
-        {
-            id: "transfers",
-            val: socialTransfers,
-            cat: "exclude",
-            en: "Government Social Transfers & Pensions",
-            ru: "Государственные социальные выплаты и пенсии"
-        },
-        {
-            id: "deficit",
-            val: budgetDeficit,
-            cat: "exclude",
-            en: "Annual Government Budget Deficit",
-            ru: "Годовой дефицит государственного бюджета"
-        },
-        {
-            id: "debt",
-            val: publicDebt,
-            cat: "exclude",
-            en: "Accumulated National Public Debt",
-            ru: "Накопленный государственный долг"
-        },
-        {
-            id: "savings",
-            val: householdSavings,
-            cat: "exclude",
-            en: "Personal Household Savings",
-            ru: "Личные сбережения домохозяйств"
-        },
-        {
-            id: "resales",
-            val: stockResales,
-            cat: "exclude",
-            en: "Stock Market Resales & Used Housing Purchases",
-            ru: "Перепродажа акций и покупка подержанного жилья"
-        }
+        { id: "transfers", val: socialTransfers, cat: ["exclude"], allowDualIE: false, en: "Government Social Transfers & Pensions", ru: "Государственные социальные выплаты и пенсии" },
+        { id: "deficit", val: budgetDeficit, cat: ["exclude"], allowDualIE: false, en: "Annual Government Budget Deficit", ru: "Годовой дефицит государственного бюджета" },
+        { id: "debt", val: publicDebt, cat: ["exclude"], allowDualIE: false, en: "Accumulated National Public Debt", ru: "Накопленный государственный долг" },
+        { id: "savings", val: householdSavings, cat: ["exclude"], allowDualIE: false, en: "Personal Household Savings", ru: "Личные сбережения домохозяйств" },
+        { id: "resales", val: stockResales, cat: ["exclude"], allowDualIE: false, en: "Stock Market Resales & Used Housing Purchases", ru: "Перепродажа акций и покупка подержанного жилья" }
     ];
 
-    // Детерминированное перемешивание строк для каждого студента
     const pseudoRandom = (seed) => {
         let x = Math.sin(seed * 73.133) * 31415.9265;
         return x - Math.floor(x);
@@ -223,14 +105,44 @@ function getStudentGDPDataMC2(studentIdx) {
     };
 }
 
-// Сохраняем выбор студента по каждому варианту при переключении языка EN/RU
+// Сохраняем выбор студента по каждому варианту: { [itemId]: ['income', 'expenditure'] | ['income'] | ['expenditure'] | ['exclude'] | [] }
 const mc2Task2Selections = {};
 
-function recordTask2Choice(studentIdx, itemId, value) {
+function getSelectedTask2Cats(studentIdx, itemId) {
+    const map = mc2Task2Selections[studentIdx] || {};
+    const raw = map[itemId];
+    if (Array.isArray(raw)) return raw;
+    if (typeof raw === 'string' && raw) return [raw];
+    return [];
+}
+
+function toggleTask2Choice(studentIdx, itemId, catName, allowDualIE = false) {
     if (!mc2Task2Selections[studentIdx]) {
         mc2Task2Selections[studentIdx] = {};
     }
-    mc2Task2Selections[studentIdx][itemId] = value;
+    let current = [...getSelectedTask2Cats(studentIdx, itemId)];
+
+    if (catName === 'exclude') {
+        current = current.includes('exclude') ? [] : ['exclude'];
+    } else if (allowDualIE && (catName === 'income' || catName === 'expenditure')) {
+        // Только для амортизации разрешаем одновременный выбор «Доход» и «Расход»
+        current = current.filter(c => c !== 'exclude');
+        if (current.includes(catName)) {
+            current = current.filter(c => c !== catName);
+        } else {
+            current.push(catName);
+        }
+    } else {
+        // Для всех остальных строк — строгий одиночный выбор
+        current = current.includes(catName) ? [] : [catName];
+    }
+
+    mc2Task2Selections[studentIdx][itemId] = current;
+
+    ['income', 'expenditure', 'exclude'].forEach(c => {
+        const el = document.querySelector(`input[name="t2-${itemId}-${c}"]`);
+        if (el) el.checked = current.includes(c);
+    });
 }
 
 function renderTask2MC2(studentIdx, lang) {
@@ -246,13 +158,14 @@ function renderTask2MC2(studentIdx, lang) {
         ? 'Task 2: National Accounts Reconstruction & GDP Circular Flow (Sankey)'
         : 'Задание 2: Реконструкция СНС и кругооборот ВВП (диаграмма Санки)';
     const desc = isEn
-        ? 'Classify all 19 macroeconomic indicators below into the Income Approach (GDI), Expenditure Approach (GDP), or Exclude (Not included in GDP). When you click "Build Sankey & Verify Balance", your selected flows will populate the diagram.'
-        : 'Классифицируйте все 19 макроэкономических показателей ниже по методу доходов (GDI), методу расходов (GDP) или исключите статьи, не входящие в ВВП (Exclude). Нажмите «Построить потоки и проверить баланс», чтобы сформировать диаграмму Санки.';
+        ? 'Classify all 19 macroeconomic indicators below into Income Approach (GDI), Expenditure Approach (GDP with Net Investment), or Exclude (Not in GDP). Only Depreciation can be marked in both Income and Expenditure. Click "Build Sankey & Check Equilibrium" to update the diagram.'
+        : 'Классифицируйте все 19 макроэкономических показателей ниже по методу доходов (GDI), методу расходов (GDP с чистыми инвестициями) или отметьте «Не ВВП». Одновременно отметить «Доход» и «Расход» можно только для амортизации. Нажмите «Построить Санки и Проверить Баланс».';
 
     let rowsHTML = '';
     data.items.forEach((item, idx) => {
         const label = isEn ? item.en : item.ru;
-        const savedChoice = savedMap[item.id] || '';
+        const selectedCats = getSelectedTask2Cats(studentIdx, item.id);
+        const dualFlag = item.allowDualIE ? 'true' : 'false';
 
         rowsHTML += `
             <tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition">
@@ -262,19 +175,19 @@ function renderTask2MC2(studentIdx, lang) {
                 <td class="py-2.5 px-2 text-center">
                     <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800 gap-1">
                         <label class="cursor-pointer">
-                            <input type="radio" name="t2-${item.id}" value="income" data-cat="${item.cat}" data-val="${item.val}" ${savedChoice === 'income' ? 'checked' : ''} onchange="recordTask2Choice(${studentIdx}, '${item.id}', 'income')" class="peer sr-only">
+                            <input type="checkbox" name="t2-${item.id}-income" value="income" ${selectedCats.includes('income') ? 'checked' : ''} onchange="toggleTask2Choice(${studentIdx}, '${item.id}', 'income', ${dualFlag})" class="peer sr-only">
                             <span class="block px-2.5 py-1 rounded text-[11px] font-bold text-slate-400 peer-checked:bg-sky-600 peer-checked:text-white transition">
                                 ${isEn ? 'Income' : 'Доход'}
                             </span>
                         </label>
                         <label class="cursor-pointer">
-                            <input type="radio" name="t2-${item.id}" value="expenditure" data-cat="${item.cat}" data-val="${item.val}" ${savedChoice === 'expenditure' ? 'checked' : ''} onchange="recordTask2Choice(${studentIdx}, '${item.id}', 'expenditure')" class="peer sr-only">
+                            <input type="checkbox" name="t2-${item.id}-expenditure" value="expenditure" ${selectedCats.includes('expenditure') ? 'checked' : ''} onchange="toggleTask2Choice(${studentIdx}, '${item.id}', 'expenditure', ${dualFlag})" class="peer sr-only">
                             <span class="block px-2.5 py-1 rounded text-[11px] font-bold text-slate-400 peer-checked:bg-emerald-600 peer-checked:text-white transition">
                                 ${isEn ? 'Expend.' : 'Расход'}
                             </span>
                         </label>
                         <label class="cursor-pointer">
-                            <input type="radio" name="t2-${item.id}" value="exclude" data-cat="${item.cat}" data-val="${item.val}" ${savedChoice === 'exclude' ? 'checked' : ''} onchange="recordTask2Choice(${studentIdx}, '${item.id}', 'exclude')" class="peer sr-only">
+                            <input type="checkbox" name="t2-${item.id}-exclude" value="exclude" ${selectedCats.includes('exclude') ? 'checked' : ''} onchange="toggleTask2Choice(${studentIdx}, '${item.id}', 'exclude', ${dualFlag})" class="peer sr-only">
                             <span class="block px-2.5 py-1 rounded text-[11px] font-bold text-slate-400 peer-checked:bg-slate-700 peer-checked:text-amber-300 transition">
                                 ${isEn ? 'Not GDP' : 'Не ВВП'}
                             </span>
@@ -287,7 +200,6 @@ function renderTask2MC2(studentIdx, lang) {
 
     container.innerHTML = `
         <div class="space-y-6">
-            <!-- Header Card -->
             <div class="card p-6 border-t-2 border-indigo-500 space-y-2">
                 <div class="flex flex-wrap justify-between items-center gap-3">
                     <span class="text-xs bg-indigo-500/10 text-indigo-400 px-3 py-1 rounded-md border border-indigo-500/20 uppercase font-black tracking-widest">
@@ -301,10 +213,7 @@ function renderTask2MC2(studentIdx, lang) {
                 <p class="text-xs md:text-sm text-slate-300 leading-relaxed">${desc}</p>
             </div>
 
-            <!-- Main Two-Column Workspace -->
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                
-                <!-- Left: Classification Table -->
                 <div class="xl:col-span-6 card p-4 overflow-x-auto custom-scrollbar">
                     <table class="w-full text-left border-collapse">
                         <thead>
@@ -330,9 +239,7 @@ function renderTask2MC2(studentIdx, lang) {
                     </div>
                 </div>
 
-                <!-- Right: Indicators & Sankey Canvas -->
                 <div class="xl:col-span-6 space-y-4">
-                    <!-- Summary KPI Strip -->
                     <div class="grid grid-cols-3 gap-3">
                         <div class="card p-3.5 text-center border-b-2 border-sky-500/50">
                             <span class="text-[10px] font-mono uppercase text-slate-400 block">${isEn ? 'Total Income (GDI)' : 'Доходный метод (GDI)'}</span>
@@ -348,7 +255,6 @@ function renderTask2MC2(studentIdx, lang) {
                         </div>
                     </div>
 
-                    <!-- Equilibrium Banner (appears when GDI === GDP > 0) -->
                     <div id="t2-eq-banner" class="hidden rounded-xl p-4 bg-gradient-to-r from-sky-950/80 via-indigo-950/80 to-emerald-950/80 border border-sky-500/40 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-full bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 text-lg">
@@ -366,7 +272,6 @@ function renderTask2MC2(studentIdx, lang) {
                         <span class="font-mono font-black text-base md:text-lg text-emerald-300" id="t2-eq-total">0 ${unit}</span>
                     </div>
 
-                    <!-- White Board for Google Sankey Chart -->
                     <div class="bg-white rounded-2xl border border-slate-300 p-4 shadow-xl min-h-[480px] flex flex-col justify-center">
                         <div id="t2-sankey-placeholder" class="text-center text-slate-500 py-20 px-4 space-y-2">
                             <div class="text-3xl">🔀</div>
@@ -384,7 +289,6 @@ function renderTask2MC2(studentIdx, lang) {
         </div>
     `;
 
-    // Если студент уже нажимал кнопку построения до смены языка EN/RU, перерисуем диаграмму на новом языке
     if (Object.keys(savedMap).length > 0 && window.mc2Task2HasBuilt) {
         setTimeout(() => buildTask2Sankey(true), 100);
     }
@@ -411,18 +315,20 @@ function buildTask2Sankey(silent = false) {
     let classifiedCount = 0;
 
     dataObj.items.forEach(item => {
-        const checked = document.querySelector(`input[name="t2-${item.id}"]:checked`);
-        if (checked) {
+        const choices = getSelectedTask2Cats(currentStudentIdx, item.id);
+        if (choices.length > 0) {
             classifiedCount++;
-            const choice = checked.value;
-            recordTask2Choice(currentStudentIdx, item.id, choice);
             const shortLabel = isEn ? item.en.split(' (')[0] : item.ru.split(' (')[0];
 
-            if (choice === 'income') {
+            if (choices.includes('income')) {
                 sumGDI += item.val;
                 incomeItems.push({ label: `${shortLabel} (${item.val})`, val: item.val });
-            } else if (choice === 'expenditure') {
-                sumGDP += item.val;
+            }
+            if (choices.includes('expenditure')) {
+                // Для амортизации по правилам балансировки учитываем поток в схеме, не удваивая чистый расходный ВВП
+                if (!item.allowDualIE) {
+                    sumGDP += item.val;
+                }
                 expItems.push({ label: `${shortLabel} (${item.val})`, val: item.val });
             }
         }
@@ -534,14 +440,16 @@ function gradeTask2MC2(studentIdx) {
     let sumGDP = 0;
 
     dataObj.items.forEach(item => {
-        const checked = document.querySelector(`input[name="t2-${item.id}"]:checked`);
-        const choice = checked ? checked.value : (savedMap[item.id] || '');
-        if (choice) {
+        const choices = getSelectedTask2Cats(studentIdx, item.id);
+        if (choices.length > 0) {
             answeredCount++;
-            if (choice === 'income') sumGDI += item.val;
-            if (choice === 'expenditure') sumGDP += item.val;
+            if (choices.includes('income')) sumGDI += item.val;
+            if (choices.includes('expenditure') && !item.allowDualIE) sumGDP += item.val;
         }
-        if (choice !== item.cat) {
+        const expected = [...item.cat].sort();
+        const actual = [...choices].sort();
+        const isExactMatch = expected.length === actual.length && expected.every((val, i) => val === actual[i]);
+        if (!isExactMatch) {
             errors++;
         }
     });
