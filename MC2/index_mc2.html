@@ -69,24 +69,27 @@
 
     <main class="max-w-7xl mx-auto w-full px-4 py-6 space-y-8 flex-1">
         <section class="card p-5 border-l-4 border-cyan-500 space-y-4">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                 <div class="md:col-span-6">
                     <label id="lbl-select-student" for="student-select" class="text-xs font-bold uppercase tracking-wider text-cyan-400 block mb-1.5">
                         Выберите ФИО студента (персональный вариант №1–21):
                     </label>
-                    <select id="student-select" onchange="openExamWithoutPasswordMC2(this.value)" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-500 rounded-xl px-4 py-2.5 text-sm font-semibold text-white outline-none">
+                    <select id="student-select" onchange="onStudentSelectPreviewMC2(this.value)" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-500 rounded-xl px-4 py-2.5 text-sm font-semibold text-white outline-none">
                         <option value="-1">-- Выберите из списка / Select Student --</option>
                     </select>
                 </div>
                 <div class="md:col-span-6 flex flex-wrap items-center justify-between md:justify-end gap-3 text-xs font-mono">
-                    <div class="bg-slate-900/90 border border-slate-800 px-3.5 py-2 rounded-xl">
+                    <div class="bg-slate-900/90 border border-slate-800 px-3.5 py-2.5 rounded-xl">
                         <span class="text-slate-400" id="lbl-variant">Вариант:</span>
                         <strong id="active-variant-badge" class="text-cyan-400 ml-1">—</strong>
                     </div>
-                    <div class="bg-slate-900/90 border border-slate-800 px-3.5 py-2 rounded-xl">
+                    <div class="bg-slate-900/90 border border-slate-800 px-3.5 py-2.5 rounded-xl">
                         <span class="text-slate-400" id="lbl-scale">Макс. балл:</span>
                         <strong class="text-emerald-400 ml-1">100 (5 × 20)</strong>
                     </div>
+                    <button type="button" id="btn-unlock-exam" onclick="startMidtermControl2WithoutPassword()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-sans font-black text-sm shadow-lg transition-all shrink-0">
+                        Начать рубежный контроль 2
+                    </button>
                 </div>
             </div>
         </section>
@@ -276,23 +279,37 @@
             if (prevVal !== undefined && prevVal !== "-1") sel.value = prevVal;
         }
 
-        // Открытие экзамена сразу при выборе студента (без пароля)
-        function openExamWithoutPasswordMC2(val) {
+        function onStudentSelectPreviewMC2(val) {
             const idx = parseInt(val, 10);
             if (isNaN(idx) || idx < 0) {
-                currentStudentIdx = -1;
                 document.getElementById('active-variant-badge').innerText = '—';
-                document.getElementById('exam-workspace').classList.add('hidden');
+                return;
+            }
+            document.getElementById('active-variant-badge').innerText = `#${idx + 1} (${getStudentDisplayName(idx, currentLang)})`;
+        }
+
+        function startMidtermControl2WithoutPassword() {
+            const sel = document.getElementById('student-select');
+            const idx = parseInt(sel ? sel.value : '-1', 10);
+            if (isNaN(idx) || idx < 0) {
+                notify(currentLang === 'en' ? "Please select your name first!" : "Сначала выберите ваше ФИО из списка!", true);
                 return;
             }
             currentStudentIdx = idx;
+            isExamAuthorizedMC2 = true;
+            sel.disabled = true;
+
+            const btn = document.getElementById('btn-unlock-exam');
+            if (btn) btn.classList.add('hidden');
+
             document.getElementById('active-variant-badge').innerText = `#${idx + 1} (${getStudentDisplayName(idx, currentLang)})`;
             document.getElementById('exam-workspace').classList.remove('hidden');
             renderAllTasksMC2();
             startTimerMC2();
+
             notify(currentLang === 'en'
-                ? `Exam started! Variant #${idx + 1} loaded.`
-                : `Экзамен начат! Загружен вариант №${idx + 1}.`);
+                ? `Midterm Control 2 started! Variant #${idx + 1} loaded.`
+                : `Рубежный контроль 2 начат! Загружен вариант №${idx + 1}.`);
         }
 
         function renderAllTasksMC2() {
@@ -317,6 +334,10 @@
             document.getElementById('lbl-select-student').innerText = isEn
                 ? 'Select Student Full Name (Personalized Variant #1–21):'
                 : 'Выберите ФИО студента (персональный вариант №1–21):';
+            const unlockBtn = document.getElementById('btn-unlock-exam');
+            if (unlockBtn) {
+                unlockBtn.innerText = isEn ? 'Start Midterm Control 2' : 'Начать рубежный контроль 2';
+            }
             document.getElementById('lbl-variant').innerText = isEn ? 'Variant:' : 'Вариант:';
             document.getElementById('lbl-scale').innerText = isEn ? 'Max Score:' : 'Макс. балл:';
 
