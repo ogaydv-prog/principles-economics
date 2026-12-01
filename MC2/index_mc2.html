@@ -72,9 +72,9 @@
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                 <div class="md:col-span-6">
                     <label id="lbl-select-student" for="student-select" class="text-xs font-bold uppercase tracking-wider text-cyan-400 block mb-1.5">
-1. Выберите ФИО студента (персональный вариант №1–21):
+                        Выберите ФИО студента (персональный вариант №1–21):
                     </label>
-                    <select id="student-select" onchange="onStudentSelectPreviewMC2(this.value)" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-500 rounded-xl px-4 py-2.5 text-sm font-semibold text-white outline-none">
+                    <select id="student-select" onchange="openExamWithoutPasswordMC2(this.value)" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-500 rounded-xl px-4 py-2.5 text-sm font-semibold text-white outline-none">
                         <option value="-1">-- Выберите из списка / Select Student --</option>
                     </select>
                 </div>
@@ -88,22 +88,6 @@
                         <strong class="text-emerald-400 ml-1">100 (5 × 20)</strong>
                     </div>
                 </div>
-            </div>
-
-            <div id="auth-lock-banner" class="bg-slate-950/90 border border-amber-500/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div class="flex-1">
-                    <label id="lbl-exam-pass" for="exam-pass-input" class="text-xs font-bold uppercase tracking-wider text-amber-400 block mb-1.5">
-2. Введите код доступа (пароль), выданный преподавателем в аудитории:
-                    </label>
-                    <input type="text" id="exam-pass-input" autocomplete="new-password" data-lpignore="true"
-                           style="-webkit-text-security: disc;"
-                           onkeydown="if(event.key==='Enter') checkExamPasswordMC2()"
-                           placeholder="••••••••••••••••"
-                           class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-4 py-2.5 text-sm font-mono font-bold text-white outline-none">
-                </div>
-                <button type="button" id="btn-unlock-exam" onclick="checkExamPasswordMC2()" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-lg transition-all shrink-0">
-                    Начать экзамен
-                </button>
             </div>
         </section>
 
@@ -292,15 +276,23 @@
             if (prevVal !== undefined && prevVal !== "-1") sel.value = prevVal;
         }
 
-        function onStudentSelectPreviewMC2(val) {
+        // Открытие экзамена сразу при выборе студента (без пароля)
+        function openExamWithoutPasswordMC2(val) {
             const idx = parseInt(val, 10);
             if (isNaN(idx) || idx < 0) {
+                currentStudentIdx = -1;
                 document.getElementById('active-variant-badge').innerText = '—';
+                document.getElementById('exam-workspace').classList.add('hidden');
                 return;
             }
+            currentStudentIdx = idx;
             document.getElementById('active-variant-badge').innerText = `#${idx + 1} (${getStudentDisplayName(idx, currentLang)})`;
-            const passInput = document.getElementById('exam-pass-input');
-            if (passInput) passInput.focus();
+            document.getElementById('exam-workspace').classList.remove('hidden');
+            renderAllTasksMC2();
+            startTimerMC2();
+            notify(currentLang === 'en'
+                ? `Exam started! Variant #${idx + 1} loaded.`
+                : `Экзамен начат! Загружен вариант №${idx + 1}.`);
         }
 
         function renderAllTasksMC2() {
@@ -323,14 +315,8 @@
                 : 'Рубежный контроль №2 (5 заданий × 20 = 100 баллов)';
             document.getElementById('btn-calc-lbl').innerText = isEn ? 'Calculator' : 'Калькулятор';
             document.getElementById('lbl-select-student').innerText = isEn
-                ? '1. Select Student Full Name (Personalized Variant #1–21):'
-                : '1. Выберите ФИО студента (персональный вариант №1–21):';
-            const passLbl = document.getElementById('lbl-exam-pass');
-            if (passLbl) passLbl.innerText = isEn
-                ? '2. Enter the exam access password provided by the professor:'
-                : '2. Введите код доступа (пароль), выданный преподавателем в аудитории:';
-            const unlockBtn = document.getElementById('btn-unlock-exam');
-            if (unlockBtn && !unlockBtn.disabled) unlockBtn.innerText = isEn ? 'Start Exam' : 'Начать экзамен';
+                ? 'Select Student Full Name (Personalized Variant #1–21):'
+                : 'Выберите ФИО студента (персональный вариант №1–21):';
             document.getElementById('lbl-variant').innerText = isEn ? 'Variant:' : 'Вариант:';
             document.getElementById('lbl-scale').innerText = isEn ? 'Max Score:' : 'Макс. балл:';
 
@@ -480,7 +466,6 @@
         function isExamActiveForProctoring() {
             const ws = document.getElementById('exam-workspace');
             if (!ws || ws.classList.contains('hidden') || examLocked || isCalcDragging) return false;
-            // Игнорируем случайные системные попапы браузера (например, "Сохранить пароль") сразу после входа
             if (examUnlockedAt && (Date.now() - examUnlockedAt < 2500)) return false;
             return true;
         }
