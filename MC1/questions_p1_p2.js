@@ -1,7 +1,7 @@
 /* ==========================================
-   MIDTERM CONTROL 1 • FULL QUESTION BANK
+   MIDTERM CONTROL 1 • FULL QUESTION BANK (RETAKE / ADD-ON UPDATE)
    AlmaU SDTE 2026 • Principles of Economics
-   Fully Checked, Randomized & Balanced
+   Includes: Hebatallah Aldada (Exclusive Retake Set) + Belachew Nigus Damte + Hirana Kasita Putri
    ========================================== */
 
 const STUDENTS_LIST = [
@@ -24,7 +24,175 @@ const STUDENTS_LIST = [
     "Толстова Эвелина Евгеньевна", 
     "Хусаинова Адия Галимовна", 
     "Шабанов Анварбек", 
-    "Югай Ксения Альбертовна"
+    "Югай Ксения Альбертовна",
+    "Belachew Nigus Damte",
+    "Hirana Kasita Putri"
+];
+
+// ЭКСКЛЮЗИВНЫЙ НАБОР ВОПРОСОВ ДЛЯ ПЕРЕСДАЧИ: HEBATALLAH ALDADA (индекс 0)
+const ALDADA_RETAKE_PART1 = [
+    {
+        q_en: "Opportunity cost is best defined as?",
+        q_ru: "Альтернативные издержки лучше всего определяются как?",
+        opts_en: [
+            "A) The total monetary price paid for all available alternatives",
+            "B) The value of the next best alternative forgone when making a choice",
+            "C) Sunk costs that cannot be recovered in the short run",
+            "D) Accounting expenses recorded on a firm's balance sheet",
+            "E) Fixed overhead costs divided by total output"
+        ],
+        opts_ru: [
+            "A) Суммарная денежная цена всех доступных альтернатив",
+            "B) Ценность наилучшей из упущенных альтернатив при совершении выбора",
+            "C) Невозвратные издержки, которые нельзя вернуть в краткосрочном периоде",
+            "D) Бухгалтерские расходы, отражённые в балансе фирмы",
+            "E) Постоянные накладные расходы, делённые на общий выпуск"
+        ],
+        ans: "B"
+    },
+    {
+        q_en: "According to the Law of Diminishing Marginal Utility, as a consumer consumes more units of a good in a given period:",
+        q_ru: "Согласно закону убывающей предельной полезности, по мере потребления дополнительных единиц блага за данный период:",
+        opts_en: [
+            "A) Total utility immediately drops to zero",
+            "B) Marginal utility from each additional unit eventually decreases",
+            "C) The price of the good must increase proportionally",
+            "D) Budget constraint shifts outward",
+            "E) Marginal utility increases at an accelerating rate"
+        ],
+        opts_ru: [
+            "A) Общая полезность немедленно падает до нуля",
+            "B) Предельная полезность каждой следующей единицы в конечном счёте снижается",
+            "C) Цена товара должна пропорционально вырасти",
+            "D) Бюджетное ограничение сдвигается наружу",
+            "E) Предельная полезность растёт с ускорением"
+        ],
+        ans: "B"
+    },
+    {
+        q_en: "A firm's Total Fixed Cost (TFC) is $400, and its Total Variable Cost (TVC) at 20 units of output is $600. What is Average Total Cost (ATC)?",
+        q_ru: "Общие постоянные издержки фирмы (TFC) равны $400, а общие переменные издержки (TVC) при выпуске 20 единиц равны $600. Чему равны средние общие издержки (ATC)?",
+        opts_en: ["A) $20", "B) $30", "C) $50", "D) $1,000", "E) $10"],
+        opts_ru: ["A) $20", "B) $30", "C) $50", "D) $1,000", "E) $10"],
+        ans: "C"
+    },
+    {
+        q_en: "Producer surplus is represented graphically as the area:",
+        q_ru: "Излишек производителя графически представлен площадью:",
+        opts_en: [
+            "A) Above the supply curve and below the market price",
+            "B) Below the demand curve and above the market price",
+            "C) Above the demand curve and below the supply curve",
+            "D) To the right of the equilibrium quantity",
+            "E) Below the supply curve and above the horizontal axis"
+        ],
+        opts_ru: [
+            "A) Выше кривой предложения и ниже рыночной цены",
+            "B) Ниже кривой спроса и выше рыночной цены",
+            "C) Выше кривой спроса и ниже кривой предложения",
+            "D) Правее равновесного объёма",
+            "E) Ниже кривой предложения и выше горизонтальной оси"
+        ],
+        ans: "A"
+    }
+];
+
+const ALDADA_RETAKE_PART2 = [
+    {
+        q_en: "If the price elasticity of demand for a product is 0.4 (in absolute value), demand is:",
+        q_ru: "Если ценовая эластичность спроса на товар по модулю равна 0.4, то спрос является:",
+        opts_en: [
+            "A) Elastic, so a price hike increases total revenue",
+            "B) Inelastic, so a price hike increases total revenue",
+            "C) Unit elastic, so total revenue stays constant",
+            "D) Perfectly elastic",
+            "E) Inelastic, so a price hike decreases total revenue"
+        ],
+        opts_ru: [
+            "A) Эластичным, поэтому повышение цены увеличит общую выручку",
+            "B) Неэластичным, поэтому повышение цены увеличит общую выручку",
+            "C) Единичной эластичности, поэтому выручка не изменится",
+            "D) Совершенно эластичным",
+            "E) Неэластичным, поэтому повышение цены снизит общую выручку"
+        ],
+        ans: "B"
+    },
+    {
+        q_en: "Two goods are complements if a decrease in the price of one good leads to:",
+        q_ru: "Два товара являются взаимодополняющими (комплементами), если снижение цены одного из них приводит к:",
+        opts_en: [
+            "A) A leftward shift in the demand for the other good",
+            "B) A rightward shift in the demand for the other good",
+            "C) A decrease in the supply of the other good",
+            "D) Zero cross-price elasticity of demand",
+            "E) Movement along the supply curve of the first good only"
+        ],
+        opts_ru: [
+            "A) Сдвигу кривой спроса на другой товар влево",
+            "B) Сдвигу кривой спроса на другой товар вправо",
+            "C) Сокращению предложения другого товара",
+            "D) Нулевой перекрёстной эластичности спроса",
+            "E) Движению только вдоль кривой предложения первого товара"
+        ],
+        ans: "B"
+    },
+    {
+        q_en: "Demand: QD = 600 - 3P, Supply: QS = 150 + 2P. Find the market equilibrium price and quantity:",
+        q_ru: "Спрос: QD = 600 - 3P, Предложение: QS = 150 + 2P. Найдите равновесную цену и равновесный объём:",
+        opts_en: [
+            "A) P = 90, Q = 330",
+            "B) P = 75, Q = 375",
+            "C) P = 150, Q = 450",
+            "D) P = 60, Q = 420",
+            "E) P = 110, Q = 270"
+        ],
+        opts_ru: [
+            "A) P = 90, Q = 330",
+            "B) P = 75, Q = 375",
+            "C) P = 150, Q = 450",
+            "D) P = 60, Q = 420",
+            "E) P = 110, Q = 270"
+        ],
+        ans: "A"
+    },
+    {
+        q_en: "A binding price ceiling set BELOW the equilibrium price causes:",
+        q_ru: "Обязательный потолок цен, установленный НИЖЕ равновесной цены, вызывает:",
+        opts_en: [
+            "A) A persistent market surplus (excess supply)",
+            "B) A persistent market shortage (excess demand)",
+            "C) A rightward shift of the supply curve",
+            "D) An increase in equilibrium quantity traded",
+            "E) No impact on market transactions"
+        ],
+        opts_ru: [
+            "A) Устойчивый рыночный излишек (избыток предложения)",
+            "B) Устойчивый рыночный дефицит (избыток спроса)",
+            "C) Сдвиг кривой предложения вправо",
+            "D) Рост равновесного объёма продаж",
+            "E) Отсутствие какого-либо влияния на рынок"
+        ],
+        ans: "B"
+    },
+    {
+        q_en: "In a monopolistically competitive market, firms differentiate themselves primarily through:",
+        q_ru: "На рынке монополистической конкуренции фирмы выделяются среди конкурентов прежде всего за счёт:",
+        opts_en: [
+            "A) Selling completely standardized, identical commodities",
+            "B) Product differentiation, branding, and quality",
+            "C) Government-enforced absolute barriers to entry",
+            "D) Colluding as a single legal cartel",
+            "E) Having zero control over their own price"
+        ],
+        opts_ru: [
+            "A) Продажи абсолютно стандартизированных, одинаковых товаров",
+            "B) Дифференциации продукта, брендинга и качества",
+            "C) Абсолютных законодательных барьеров входа в отрасль",
+            "D) Объединения в единый легальный картель",
+            "E) Полного отсутствия контроля над собственной ценой"
+        ],
+        ans: "B"
+    }
 ];
 
 // ПУЛ 1: ОСНОВЫ МИКРОЭКОНОМИКИ И ИЗДЕРЖКИ
@@ -374,6 +542,14 @@ function getStudentQuestions(studentIdx) {
         };
     };
 
+    // Если это Hebatallah Aldada (индекс 0) — выдаём ей полностью новый эксклюзивный набор для пересдачи!
+    if (studentIdx === 0) {
+        return {
+            part1: ALDADA_RETAKE_PART1.map((q, i) => shuffleQuestionOptions(q, 777 + i * 19)),
+            part2: ALDADA_RETAKE_PART2.map((q, i) => shuffleQuestionOptions(q, 999 + i * 23))
+        };
+    }
+
     const getSelection = (pool, count, offset) => {
         let result = [];
         let usedIndexes = new Set();
@@ -397,11 +573,11 @@ function getStudentQuestions(studentIdx) {
 }
 
 function renderQuestionsP1P2(studentIdx, lang) {
-    // Применяем сдвиг вариантов на +1 (для 20 студентов)
-    studentIdx = (studentIdx + 1) % 20;
+    const isAldadaRetake = (studentIdx === 0);
 
-    // Генерируем набор вопросов с учетом сдвига
-    const selected = getStudentQuestions(studentIdx);
+    // Для остальных студентов применяем сдвиг (индексы 20 и 21 для Belachew и Hirana дают им полностью свои уникальные комбинации)
+    const effectiveIdx = isAldadaRetake ? 0 : (studentIdx + 1);
+    const selected = getStudentQuestions(effectiveIdx);
 
     // РЕНДЕРИНГ ЧАСТИ 1 (4 ВОПРОСА: 1.1 - 1.4)
     const container1 = document.getElementById('part1-container');
@@ -468,8 +644,9 @@ function renderQuestionsP1P2(studentIdx, lang) {
             `;
         });
 
-        // ВОПРОС 2.6 С ГРАФИКОМ
-        const sc = GRAPH_SCENARIOS[studentIdx % GRAPH_SCENARIOS.length];
+        // ВОПРОС 2.6 С ГРАФИКОМ (для Aldada на пересдаче ставим другой график — индекс 3 вместо 1)
+        const scIdx = isAldadaRetake ? 3 : (effectiveIdx % GRAPH_SCENARIOS.length);
+        const sc = GRAPH_SCENARIOS[scIdx];
         const prompt = lang === 'en' ? sc.prompt_en : sc.prompt_ru;
         const opts = lang === 'en' ? sc.opts_en : sc.opts_ru;
 
