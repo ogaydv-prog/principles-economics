@@ -1,6 +1,6 @@
 /* ==========================================
    grading_ai_engine_mc2.js
-   Midterm Control 2 • Server-Side Password Auth, Grading, Token Compiler & Google Sheets Sync
+   Midterm Control 2 • Grading, Token Compiler & Google Sheets Sync
    AlmaU SDTE 2026 • Principles of Economics (5 Tasks × 20 pts = 100 pts)
    ========================================== */
 
@@ -49,7 +49,8 @@ async function checkExamPasswordMC2() {
         if (data && data.authorized === true) {
             isExamAuthorizedMC2 = true;
             currentStudentIdx = idx;
-            document.getElementById('auth-lock-banner').classList.add('hidden');
+            const authBanner = document.getElementById('auth-lock-banner');
+            if (authBanner) authBanner.classList.add('hidden');
             document.getElementById('student-select').disabled = true;
             document.getElementById('active-variant-badge').innerText = `#${idx + 1} (${resolveStudentNameMC2(idx, currentLang)})`;
             document.getElementById('exam-workspace').classList.remove('hidden');
@@ -67,7 +68,7 @@ async function checkExamPasswordMC2() {
     } finally {
         if (btn) {
             btn.disabled = false;
-            btn.innerText = currentLang === 'en' ? "Start Exam" : "Начать экзамен";
+            btn.innerText = currentLang === 'en' ? "Start Midterm Control 2" : "Начать рубежный контроль 2";
         }
     }
 }
@@ -184,7 +185,7 @@ function evaluateAllTasksMC2(studentIdx) {
 // ==========================================
 function compileFinalTokenMC2() {
     if (!isExamAuthorizedMC2 || typeof currentStudentIdx === 'undefined' || currentStudentIdx === -1) {
-        notify(currentLang === 'en' ? "Unauthorized session!" : "Сначала пройдите авторизацию по паролю!", true);
+        notify(currentLang === 'en' ? "Please select your name first!" : "Сначала выберите ваше ФИО из списка!", true);
         return;
     }
 
