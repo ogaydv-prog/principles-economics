@@ -5,7 +5,7 @@
    ========================================== */
 
 const GOOGLE_SHEET_WEBAPP_URL_MC2 = "https://script.google.com/macros/s/AKfycbwvKlJmY60YN4pUh6HiBHNFxOvWllcQsCbpyOAIwEweJAd7YuuBMJ1LWHLqu622uk65uQ/exec";
-let isExamAuthorizedMC2 = false;
+let isExamAuthorizedMC2 = true;
 
 function resolveStudentNameMC2(idx, lang = 'ru') {
     if (typeof getStudentDisplayName === 'function') {
