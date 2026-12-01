@@ -17,10 +17,9 @@
             background: radial-gradient(circle at top right, #0f172a 0%, #020617 100%); 
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             color: #e2e8f0;
-            user-select: none; /* Запрет стандартного выделения текста */
+            user-select: none;
             -webkit-user-select: none;
         }
-        /* Разрешаем выделение и ввод текста ТОЛЬКО в полях ответов */
         input, textarea {
             user-select: text !important;
             -webkit-user-select: text !important;
@@ -41,7 +40,7 @@
         .tab-btn.active { background-color: rgb(79, 70, 229); color: white; border-color: rgb(99, 102, 241); }
     </style>
 </head>
-<body class="min-h-screen p-4 md:p-8 flex flex-col justify-between">
+<body class="min-h-screen p-4 md:p-8 flex flex-col justify-between" oncontextmenu="return false;">
 
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
@@ -75,7 +74,7 @@
     <!-- Mini Floating Calculator Window -->
     <div id="mini-calc" class="hidden fixed bottom-20 right-5 bg-slate-900 border border-slate-700 p-4 rounded-2xl shadow-2xl z-50 w-64 space-y-3">
         <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-            <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Калькулятор</span>
+            <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Calculator / Калькулятор</span>
             <button onclick="toggleCalc()" class="text-slate-400 hover:text-white font-bold text-xs">✕</button>
         </div>
         
@@ -109,8 +108,8 @@
     <!-- Main Container -->
     <div class="max-w-[1500px] mx-auto w-full space-y-6">
         
-        <!-- Header -->
-        <header class="flex flex-col md:flex-row justify-between items-start md:items-center card p-6 border-t-2 border-t-indigo-500/50">
+        <!-- Header with 50:00 Timer & Language Switcher -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center card p-6 border-t-2 border-t-indigo-500/50 gap-4">
             <div>
                 <h1 class="text-xl md:text-2xl font-bold tracking-tight text-white" data-lang-en="Principles of Economics • Midterm Control 1" data-lang-ru="Принципы экономики • Промежуточный контроль 1">Principles of Economics • Midterm Control 1</h1>
                 <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-400">
@@ -119,10 +118,19 @@
                     <span class="uppercase tracking-wider">SDTE • AlmaU 2026</span>
                 </div>
             </div>
-            <!-- Language Switcher -->
-            <div class="mt-4 md:mt-0 flex items-center gap-2 bg-slate-950/80 p-1.5 rounded-lg border border-slate-800">
-                <button onclick="setLanguage('en')" id="lang-btn-en" class="px-3 py-1 text-xs font-bold rounded bg-indigo-600 text-white transition">EN</button>
-                <button onclick="setLanguage('ru')" id="lang-btn-ru" class="px-3 py-1 text-xs font-bold rounded text-slate-400 hover:text-white transition">RU</button>
+
+            <div class="flex items-center gap-3 self-end md:self-auto">
+                <!-- 50-Minute Countdown Timer -->
+                <div id="mc1-timer-box" class="px-4 py-2 rounded-xl bg-slate-950/90 border-2 border-indigo-500/40 shadow-inner flex items-center gap-2">
+                    <span class="text-base leading-none">⏱</span>
+                    <span id="mc1-timer" class="font-mono text-lg md:text-xl font-black tracking-wider text-indigo-400">50:00</span>
+                </div>
+
+                <!-- Language Switcher -->
+                <div class="flex items-center gap-2 bg-slate-950/80 p-1.5 rounded-lg border border-slate-800">
+                    <button onclick="setLanguage('en')" id="lang-btn-en" class="px-3 py-1 text-xs font-bold rounded bg-indigo-600 text-white transition">EN</button>
+                    <button onclick="setLanguage('ru')" id="lang-btn-ru" class="px-3 py-1 text-xs font-bold rounded text-slate-400 hover:text-white transition">RU</button>
+                </div>
             </div>
         </header>
 
@@ -141,9 +149,9 @@
                         <option value="Адильхан Надия Берікқызы"></option>
                         <option value="Бахытов Алимжан Бахыткалиулы"></option>
                         <option value="Берикбаланова Адина Сериковна"></option>
+                        <option value="Джұмағұл Әмірлан Мағауияұлы"></option>
                         <option value="Жұмажан Осман Дарменұлы"></option>
                         <option value="Замотина Дарья Астемировна"></option>
-                        <option value="Джұмағұл Әмірлан Мағауияұлы"></option>
                         <option value="Кабдрахманова Ажар Ниязовна"></option>
                         <option value="Ким Есфирь Севастьяновна"></option>
                         <option value="Кожахметова Малика Азаматовна"></option>
@@ -155,8 +163,10 @@
                         <option value="Хусаинова Адия Галимовна"></option>
                         <option value="Шабанов Анварбек"></option>
                         <option value="Югай Ксения Альбертовна"></option>
+                        <option value="Belachew Nigus Damte"></option>
+                        <option value="Hirana Kasita Putri"></option>
                     </datalist>
-                    <p class="text-xs text-slate-500 mt-2" data-lang-en="Personalized variant parameters load automatically upon validation." data-lang-ru="Индивидуальные параметры варианта загружаются автоматически после выбора ФИО.">Personalized variant parameters load automatically upon validation.</p>
+                    <p class="text-xs text-slate-500 mt-2" data-lang-en="Personalized variant parameters & 50-minute timer start automatically upon validation." data-lang-ru="Индивидуальные параметры варианта и таймер на 50 минут запускаются автоматически после выбора ФИО.">Personalized variant parameters & 50-minute timer start automatically upon validation.</p>
                 </div>
                 <div class="flex flex-col justify-center bg-slate-950/40 border border-slate-800/60 p-4 rounded-xl">
                     <div class="text-xs uppercase font-bold text-slate-500 tracking-wider" data-lang-en="Assigned Variant Status" data-lang-ru="Статус персонального варианта">Assigned Variant Status</div>
@@ -314,6 +324,9 @@
     <script>
         let currentLang = 'en';
         let currentStudentIdx = -1;
+        let mc1TimerSeconds = 50 * 60;
+        let mc1TimerInterval = null;
+        let mc1StartedAt = 0;
 
         function setLanguage(lang) {
             currentLang = lang;
@@ -327,6 +340,31 @@
             if (currentStudentIdx !== -1) {
                 generatePersonalizedExam(currentStudentIdx);
             }
+        }
+
+        function startMc1Timer() {
+            if (!mc1StartedAt) mc1StartedAt = Date.now();
+            if (mc1TimerInterval) return;
+
+            mc1TimerInterval = setInterval(() => {
+                if (mc1TimerSeconds <= 0) {
+                    clearInterval(mc1TimerInterval);
+                    triggerPermanentLock("Time Expired (50:00) / Время вышло (50:00)");
+                    return;
+                }
+                mc1TimerSeconds--;
+                const m = Math.floor(mc1TimerSeconds / 60);
+                const s = mc1TimerSeconds % 60;
+                const timerEl = document.getElementById('mc1-timer');
+                const timerBox = document.getElementById('mc1-timer-box');
+                if (timerEl) {
+                    timerEl.innerText = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                }
+                if (mc1TimerSeconds <= 300 && timerEl && timerBox) {
+                    timerEl.className = 'font-mono text-lg md:text-xl font-black tracking-wider text-rose-400 animate-pulse';
+                    timerBox.className = 'px-4 py-2 rounded-xl bg-rose-950/50 border-2 border-rose-500 shadow-inner flex items-center gap-2';
+                }
+            }, 1000);
         }
 
         function notify(msg, isError = false) {
@@ -365,14 +403,17 @@
             let foundIdx = STUDENTS_LIST.findIndex(s => s.toLowerCase().includes(val) && val.length >= 3);
 
             if (foundIdx !== -1) {
-                currentStudentIdx = foundIdx;
-                const name = STUDENTS_LIST[foundIdx];
-                statusBox.innerHTML = `
-                    <i class="fas fa-check-circle text-2xl text-emerald-400"></i>
-                    <span class="text-emerald-300 font-bold">Variant #${foundIdx + 1} (${name})</span>
-                `;
-                examHub.classList.remove('hidden');
-                generatePersonalizedExam(foundIdx);
+                if (currentStudentIdx !== foundIdx) {
+                    currentStudentIdx = foundIdx;
+                    const name = STUDENTS_LIST[foundIdx];
+                    statusBox.innerHTML = `
+                        <i class="fas fa-check-circle text-2xl text-emerald-400"></i>
+                        <span class="text-emerald-300 font-bold">Variant #${foundIdx + 1} (${name})</span>
+                    `;
+                    examHub.classList.remove('hidden');
+                    startMc1Timer();
+                    generatePersonalizedExam(foundIdx);
+                }
             } else {
                 currentStudentIdx = -1;
                 statusBox.innerHTML = `
@@ -435,7 +476,7 @@
             try {
                 let res = eval(calcExpr);
                 if (res !== undefined) {
-                    res = Math.round(res * 100) / 100; // Округление до 2 знаков
+                    res = Math.round(res * 100) / 100;
                     document.getElementById('calc-display').value = res;
                     calcExpr = res.toString();
                 }
@@ -446,9 +487,11 @@
         }
 
         // ==========================================
-        // SAFE ANTI-CHEATING SYSTEM (NO FALSE BLURS)
+        // 3-STRIKE BILINGUAL (EN/RU) ANTI-CHEAT SYSTEM
+        // Strike 1: Warning | Strike 2: Wipe All Answers | Strike 3: Permanent Lock
         // ==========================================
-        let tabSwitchCount = 0;
+        let antiCheatStrikes = 0;
+        let lastViolationTime = 0;
         let isLockActive = false;
 
         function playWarningSound() {
@@ -469,67 +512,95 @@
 
                 osc.start();
                 osc.stop(audioCtx.currentTime + 0.4);
-            } catch (e) {
-                console.log("AudioContext blocked or unsupported", e);
+            } catch (e) {}
+        }
+
+        function wipeAllMc1Answers() {
+            const hub = document.getElementById('exam-hub');
+            if (!hub) return;
+            hub.querySelectorAll('input').forEach(inp => {
+                if (inp.type === 'radio' || inp.type === 'checkbox') inp.checked = false;
+                else inp.value = '';
+            });
+            hub.querySelectorAll('textarea').forEach(ta => ta.value = '');
+            hub.querySelectorAll('select').forEach(sel => sel.selectedIndex = 0);
+            if (currentStudentIdx !== -1) {
+                generatePersonalizedExam(currentStudentIdx);
             }
         }
 
-        function handleViolation(reason) {
+        function handleViolation(reasonEn, reasonRu) {
             if (typeof currentStudentIdx === 'undefined' || currentStudentIdx === -1) return;
             if (isLockActive) return;
+            if (mc1StartedAt && (Date.now() - mc1StartedAt < 2000)) return;
 
-            tabSwitchCount++;
+            const now = Date.now();
+            if (now - lastViolationTime < 1200) return;
+            lastViolationTime = now;
+
+            antiCheatStrikes++;
             playWarningSound();
 
-            if (tabSwitchCount === 1) {
-                showTeacherUnlockModal(reason);
+            if (antiCheatStrikes === 1) {
+                showBilingualStrikeModal(1, reasonEn, reasonRu);
+            } else if (antiCheatStrikes === 2) {
+                wipeAllMc1Answers();
+                showBilingualStrikeModal(2, reasonEn, reasonRu);
             } else {
-                triggerPermanentLock(reason);
+                triggerPermanentLock(`${reasonEn} / ${reasonRu}`);
             }
         }
 
-        function showTeacherUnlockModal(reason) {
-            if (document.getElementById('exam-warning-overlay')) return;
+        function showBilingualStrikeModal(strikeNum, reasonEn, reasonRu) {
+            const existing = document.getElementById('exam-warning-overlay');
+            if (existing) existing.remove();
             isLockActive = true;
+
+            const isSecond = strikeNum === 2;
+            const borderColor = isSecond ? 'border-rose-500' : 'border-amber-500';
+            const badgeStyle = isSecond
+                ? 'text-rose-400 bg-rose-950/70 border-rose-700/60'
+                : 'text-amber-400 bg-amber-950/60 border-amber-800/50';
 
             const warnOverlay = document.createElement('div');
             warnOverlay.id = 'exam-warning-overlay';
-            warnOverlay.className = 'fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[9998] flex flex-col items-center justify-center p-6 text-center select-none';
+            warnOverlay.className = 'fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[9998] flex flex-col items-center justify-center p-4 text-center select-none';
 
             warnOverlay.innerHTML = `
-                <div class="max-w-md w-full bg-slate-900 border-2 border-amber-500 rounded-2xl p-6 space-y-5 shadow-2xl">
-                    <div class="w-16 h-16 bg-amber-500/10 border border-amber-500/30 rounded-full flex items-center justify-center mx-auto text-amber-400 text-3xl">
-                        ⚠️
+                <div class="max-w-lg w-full bg-slate-900 border-2 ${borderColor} rounded-2xl p-6 space-y-4 shadow-2xl">
+                    <div class="w-14 h-14 bg-amber-500/10 border border-amber-500/30 rounded-full flex items-center justify-center mx-auto text-3xl">
+                        ${isSecond ? '🚨' : '⚠️'}
                     </div>
                     
-                    <div class="space-y-2">
-                        <span class="text-[10px] font-black text-amber-400 uppercase tracking-widest bg-amber-950/60 border border-amber-800/50 px-3 py-1 rounded-full">
-                            Предупреждение №1
+                    <div class="space-y-1.5">
+                        <span class="text-[11px] font-black uppercase tracking-widest border px-3 py-1 rounded-full ${badgeStyle}">
+                            ${isSecond
+                                ? 'STRIKE 2 OF 3 — ALL DATA WIPED / НАРУШЕНИЕ 2 ИЗ 3 — ДАННЫЕ ОБНУЛЕНЫ'
+                                : 'STRIKE 1 OF 3 — WARNING / НАРУШЕНИЕ 1 ИЗ 3 — ПРЕДУПРЕЖДЕНИЕ'}
                         </span>
-                        <h3 class="text-xl font-bold text-white">ДОСТУП ПРИОСТАНОВЛЕН</h3>
-                        <p class="text-xs text-slate-300 leading-relaxed">
-                            Зафиксирована попытка ухода со страницы:<br>
-                            <span class="text-amber-400 font-mono font-bold">${reason}</span>.
-                        </p>
+                        <h3 class="text-lg md:text-xl font-black text-white pt-1">
+                            ${isSecond ? 'ALL ENTERED ANSWERS RESET / ВСЕ ОТВЕТЫ ОБНУЛЕНЫ' : 'MIDTERM RULE VIOLATION / НАРУШЕНИЕ ПРАВИЛ РК-1'}
+                        </h3>
                     </div>
 
-                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-slate-300 text-xs text-center font-bold">
-                        Обратитесь к преподавателю (Ogay D.V.) для разблокировки страницы.
-                    </div>
-
-                    <div class="bg-slate-950/80 p-4 rounded-xl border border-indigo-900/50 space-y-3 text-left">
-                        <label class="block text-[11px] uppercase font-bold text-indigo-400 tracking-wider">
-                            <i class="fas fa-key mr-1"></i> Введите пароль преподавателя
-                        </label>
-                        <div class="flex gap-2">
-                            <input type="password" id="first-unlock-pass" placeholder="Пароль преподавателя" 
-                                   class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded-lg text-xs text-white focus:border-indigo-500 outline-none font-mono">
-                            <button onclick="unlockFirstWarning()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2.5 rounded-lg text-xs uppercase tracking-wider transition whitespace-nowrap">
-                                Разблокировать
-                            </button>
+                    <div class="space-y-2.5 text-left text-xs md:text-sm leading-relaxed">
+                        <div class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-800 text-slate-200">
+                            <p class="font-bold text-indigo-400 mb-1">🇬🇧 English (${reasonEn}):</p>
+                            <p>${isSecond
+                                ? 'A second rule violation has been detected. <strong>All your entered answers have been completely wiped to zero.</strong> Upon the next (3rd) violation, your exam will be permanently locked.'
+                                : 'You have violated exam integrity rules! Upon the next violation, <strong>all your entered answers will be completely wiped to zero</strong>.'}</p>
                         </div>
-                        <p id="first-unlock-err" class="text-[11px] text-rose-400 font-bold hidden">Неверный пароль!</p>
+                        <div class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-800 text-slate-200">
+                            <p class="font-bold text-indigo-400 mb-1">🇷🇺 Русский (${reasonRu}):</p>
+                            <p>${isSecond
+                                ? 'Зафиксировано повторное нарушение правил! <strong>Все ваши введённые ответы полностью обнулены.</strong> При следующем (3-м) нарушении экзамен будет окончательно заблокирован.'
+                                : 'Вы нарушили правила проведения экзамена! При следующем нарушении <strong>все ваши введённые ответы будут полностью обнулены</strong>.'}</p>
+                        </div>
                     </div>
+
+                    <button onclick="dismissStrikeWarning()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 px-5 rounded-xl text-xs md:text-sm uppercase tracking-wider transition">
+                        I Understand, Return to Exam / Понятно, вернуться к тесту
+                    </button>
                 </div>
             `;
 
@@ -537,20 +608,11 @@
             document.body.style.overflow = 'hidden';
         }
 
-        function unlockFirstWarning() {
-            const inputVal = document.getElementById('first-unlock-pass')?.value.trim();
-            const errMsg = document.getElementById('first-unlock-err');
-
-            if (inputVal === "PE-12102026MC1OK") {
-                const el = document.getElementById('exam-warning-overlay');
-                if (el) el.remove();
-                document.body.style.overflow = 'auto';
-                
-                setTimeout(() => { isLockActive = false; }, 1000);
-                notify("Экзамен разблокирован преподавателем!");
-            } else {
-                if (errMsg) errMsg.classList.remove('hidden');
-            }
+        function dismissStrikeWarning() {
+            const el = document.getElementById('exam-warning-overlay');
+            if (el) el.remove();
+            document.body.style.overflow = 'auto';
+            setTimeout(() => { isLockActive = false; }, 1000);
         }
 
         function triggerPermanentLock(reason) {
@@ -559,36 +621,32 @@
 
             if (document.getElementById('exam-lock-overlay')) return;
             isLockActive = true;
+            wipeAllMc1Answers();
 
             const lockOverlay = document.createElement('div');
             lockOverlay.id = 'exam-lock-overlay';
             lockOverlay.className = 'fixed inset-0 bg-slate-950 z-[9999] flex flex-col items-center justify-center p-6 text-center select-none';
 
             lockOverlay.innerHTML = `
-                <div class="max-w-md w-full bg-slate-900 border-2 border-rose-600 rounded-2xl p-8 space-y-5 shadow-2xl">
+                <div class="max-w-lg w-full bg-slate-900 border-2 border-rose-600 rounded-2xl p-8 space-y-5 shadow-2xl">
                     <div class="w-20 h-20 bg-rose-500/10 border border-rose-500/30 rounded-full flex items-center justify-center mx-auto text-rose-500 text-3xl font-bold">
                         🔒
                     </div>
                     
                     <div class="space-y-2">
                         <span class="text-[10px] font-black text-rose-500 uppercase tracking-widest bg-rose-950/60 border border-rose-800/50 px-3 py-1 rounded-full">
-                            Disqualified / Окончательно Заблокировано
+                            Strike 3 of 3 • Permanently Locked / Окончательно Заблокировано
                         </span>
-                        <h2 class="text-2xl font-black text-white">ЭКЗАМЕН АННУЛИРОВАН</h2>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            Зафиксировано повторное нарушение правил:<br>
-                            <span class="text-rose-400 font-mono font-bold">${reason}</span>.
-                        </p>
+                        <h2 class="text-xl md:text-2xl font-black text-white">EXAM LOCKED / ЭКЗАМЕН ЗАБЛОКИРОВАН</h2>
+                        <p class="text-xs text-rose-400 font-mono font-bold">${reason}</p>
                     </div>
 
-                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-left space-y-1 text-xs">
-                        <div class="text-slate-500 font-mono">Статус: <span class="text-rose-400 font-bold">Полная дисквалификация</span></div>
-                        <div class="text-slate-500 font-mono">Время фиксации: <span class="text-slate-300">${new Date().toLocaleTimeString()}</span></div>
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-left space-y-2 text-xs text-slate-300">
+                        <p><strong class="text-rose-400">EN:</strong> 3 violations detected (or timer expired). All answers have been cleared and access is permanently locked. Please contact your instructor (Ogay D.V.).</p>
+                        <hr class="border-slate-800">
+                        <p><strong class="text-rose-400">RU:</strong> Зафиксировано 3 нарушения правил (или истекло время). Все ответы аннулированы, доступ заблокирован. Обратитесь к преподавателю (Огай Д.В.).</p>
+                        <div class="text-slate-500 font-mono pt-1">Time: <span class="text-slate-300">${new Date().toLocaleTimeString()}</span></div>
                     </div>
-
-                    <p class="text-[11px] text-slate-500">
-                        Работа заблокирована без права повторного восстановления.
-                    </p>
                 </div>
             `;
 
@@ -597,21 +655,36 @@
         }
 
         // ==========================================
-        // НАДЁЖНЫЕ ТРИГГЕРЫ (БЕЗ ЛОЖНЫХ BLUR)
+        // TRIGGERS: Tab Switch, Copy/Paste, Text Selection, DevTools
         // ==========================================
-
-        // 1. Попытка выделить текст задания (работает только вне полей input/textarea)
         document.addEventListener('selectstart', (e) => {
             const tag = e.target.tagName.toLowerCase();
             if (tag !== 'input' && tag !== 'textarea') {
-                handleViolation("Попытка выделения текста задания");
+                handleViolation("Text selection attempt", "Попытка выделения текста задания");
             }
         });
 
-        // 2. Реальный уход со страницы (переключение/открытие новой вкладки, сворачивание браузера, Alt+Tab)
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
-                handleViolation("Смена вкладки, открытие нового окна или сворачивание браузера");
+                handleViolation("Leaving exam tab / window", "Смена вкладки или сворачивание окна браузера");
+            }
+        });
+
+        ['copy', 'cut', 'paste'].forEach(evt => {
+            document.addEventListener(evt, (e) => {
+                if (e.target && e.target.closest('#passport-block')) return;
+                e.preventDefault();
+                handleViolation("Copy / Paste attempt", "Попытка копирования или вставки текста");
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            if (e.key === 'F12' ||
+                ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+                ((e.ctrlKey || e.metaKey) && key === 'u')) {
+                e.preventDefault();
+                handleViolation("DevTools / Source code shortcut", "Попытка открытия консоли разработчика (DevTools)");
             }
         });
     </script>
