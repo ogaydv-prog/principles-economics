@@ -1,4 +1,5 @@
-/* case_p4.js — Part 4: Interactive Case Analysis for Principles of Economics (MC1 AlmaU SDTE 2026) */
+/* case_p4.js — Part 4: Interactive Case Analysis for Principles of Economics (MC1 AlmaU SDTE 2026)
+   Updated for Retake: Aldada switched to Monopolistic Competition + Belachew + Hirana */
 
 let p4Chart1Inst = null;
 let p4Chart2Inst = null;
@@ -84,10 +85,14 @@ function renderCaseP4(studentIdx, lang) {
     if (p4Chart1Inst) { p4Chart1Inst.destroy(); p4Chart1Inst = null; }
     if (p4Chart2Inst) { p4Chart2Inst.destroy(); p4Chart2Inst = null; }
 
-    const marketType = studentIdx % 3; // 0: PC, 1: MC, 2: Monopoly
+    // Для пересдачи Hebatallah Aldada (studentIdx === 0) переводим её со старого Кейса 1 (PC)
+    // на новый Кейс 2 (Monopolistic Competition) с новым масштабным коэффициентом (effectiveSeed = 13).
+    // Для Belachew (20 -> Monopoly) и Hirana (21 -> PC) сохраняются их уникальные кейсы.
+    const effectiveSeed = (studentIdx === 0) ? 13 : studentIdx;
+    const marketType = effectiveSeed % 3; // 0: PC, 1: MC, 2: Monopoly
     
-    const variantShift = (studentIdx * 7) % 23; 
-    activeMult = 1.05 + ((studentIdx * 4) % 7) * 0.08;
+    const variantShift = (effectiveSeed * 7) % 23; 
+    activeMult = 1.05 + ((effectiveSeed * 4) % 7) * 0.08;
 
     p4_pcTableData = p4_basePcTable.map(d => ({
         q: d.q,
@@ -153,35 +158,35 @@ function renderCaseP4(studentIdx, lang) {
     const instructions = {
         en: [
             `<b>EXECUTIVE TASK (Perfect Competition):</b><br>
-            1. Test market scenarios: <b>Boom</b> (Price P = $${pBoomInt}), <b>Recession</b> (P = $${pRecInt}), and <b>Crisis</b> (P = $${pCrisInt}).<br>
-            2. Analyze curves on charts to find optimal output <b>Q</b> using <b>MR = MC</b> condition.<br>
-            3. Explain your decision in the essay below: calculate economic profit/loss based on chart data and justify output choice for each scenario.`,
+1. Test market scenarios: <b>Boom</b> (Price P = $${pBoomInt}), <b>Recession</b> (P = $${pRecInt}), and <b>Crisis</b> (P = $${pCrisInt}).<br>
+2. Analyze curves on charts to find optimal output <b>Q</b> using <b>MR = MC</b> condition.<br>
+3. Explain your decision in the essay below: calculate economic profit/loss based on chart data and justify output choice for each scenario.`,
             
             `<b>EXECUTIVE TASK (Monopolistic Competition):</b><br>
-            1. Toggle between <b>Short-Run (SR)</b> brand monopoly and <b>Long-Run (LR)</b> market equilibrium.<br>
-            2. Examine chart curves to locate optimal volume <b>Q</b> where <b>MR = MC</b>.<br>
-            3. In your essay, explain how entry of competitors affects demand and why long-run tangency leads to <b>Excess Capacity</b>.`,
+1. Toggle between <b>Short-Run (SR)</b> brand monopoly and <b>Long-Run (LR)</b> market equilibrium.<br>
+2. Examine chart curves to locate optimal volume <b>Q</b> where <b>MR = MC</b>.<br>
+3. In your essay, explain how entry of competitors affects demand and why long-run tangency leads to <b>Excess Capacity</b>.`,
             
             `<b>EXECUTIVE TASK (Pure Monopoly):</b><br>
-            1. Adjust Tariff Rate (<b>P</b>) and Cargo Volume (<b>Q</b>) while inspecting the charts.<br>
-            2. Determine optimal output where <b>MR = MC</b> on the graph.<br>
-            3. In your essay, calculate total revenue, profit, and explain deadweight loss from monopoly output restriction.`
+1. Adjust Tariff Rate (<b>P</b>) and Cargo Volume (<b>Q</b>) while inspecting the charts.<br>
+2. Determine optimal output where <b>MR = MC</b> on the graph.<br>
+3. In your essay, calculate total revenue, profit, and explain deadweight loss from monopoly output restriction.`
         ],
         ru: [
             `<b>ЗАДАНИЕ КЕЙСА (Совершенная конкуренция):</b><br>
-            1. Протестируйте 3 сценария цен: <b>Бум</b> (P = $${pBoomInt}), <b>Спад</b> (P = $${pRecInt}) и <b>Кризис</b> (P = $${pCrisInt}).<br>
-            2. Анализируйте графики кривых издержек, чтобы найти оптимальный объем <b>Q</b> по правилу <b>MR = MC</b>.<br>
-            3. В эссе ниже рассчитайте прибыль/убыток по графикам и обоснуйте выбор объемов для каждого сценария (включая правило закрытия).`,
+1. Протестируйте 3 сценария цен: <b>Бум</b> (P = $${pBoomInt}), <b>Спад</b> (P = $${pRecInt}) и <b>Кризис</b> (P = $${pCrisInt}).<br>
+2. Анализируйте графики кривых издержек, чтобы найти оптимальный объем <b>Q</b> по правилу <b>MR = MC</b>.<br>
+3. В эссе ниже рассчитайте прибыль/убыток по графикам и обоснуйте выбор объемов для каждого сценария (включая правило закрытия).`,
             
             `<b>ЗАДАНИЕ КЕЙСА (Монополистическая конкуренция):</b><br>
-            1. Переключайте режимы между <b>Краткосрочным (SR)</b> и <b>Долгосрочным (LR)</b> периодами.<br>
-            2. Найдите по графикам точку равновесия <b>Q</b>, где <b>MR = MC</b>.<br>
-            3. В эссе ниже обоснуйте, как вход новых брендов сдвигает спрос и почему возникает феномен <b>Избыточных мощностей (Excess Capacity)</b>.`,
+1. Переключайте режимы между <b>Краткосрочным (SR)</b> и <b>Долгосрочным (LR)</b> периодами.<br>
+2. Найдите по графикам точку равновесия <b>Q</b>, где <b>MR = MC</b>.<br>
+3. В эссе ниже обоснуйте, как вход новых брендов сдвигает спрос и почему возникает феномен <b>Избыточных мощностей (Excess Capacity)</b>.`,
             
             `<b>ЗАДАНИЕ КЕЙСА (Чистая монополия):</b><br>
-            1. Управляйте тарифом (<b>P</b>) и объемом грузопотока (<b>Q</b>), отслеживая графики TR, TC, MR, MC.<br>
-            2. Определите по графикам объем, максимизирующий монопольную прибыль (<b>MR = MC</b>).<br>
-            3. В эссе сопоставьте монопольное ценообразование с конкурентным рынком и объясните потери общества.`
+1. Управляйте тарифом (<b>P</b>) и объемом грузопотока (<b>Q</b>), отслеживая графики TR, TC, MR, MC.<br>
+2. Определите по графикам объем, максимизирующий монопольную прибыль (<b>MR = MC</b>).<br>
+3. В эссе сопоставьте монопольное ценообразование с конкурентным рынком и объясните потери общества.`
         ]
     };
 
@@ -243,7 +248,6 @@ function renderCaseP4(studentIdx, lang) {
                         <label class="text-xs font-bold text-slate-300 uppercase">${lang==='en'?'Export Volume (Q)':'Объем экспорта (Q)'}</label>
                         <span id="p4-pc-val-q" class="text-lg font-black text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded">0 units</span>
                     </div>
-                    <!-- Слайдер всегда стартует с min (0) -->
                     <input type="range" id="p4-pc-slider-q" min="0" max="10" value="0" step="1" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500" oninput="p4_updatePcDashboard()">
                 </div>
 
@@ -290,7 +294,6 @@ function renderCaseP4(studentIdx, lang) {
                             <label class="text-xs font-bold text-slate-300 uppercase">${lang==='en'?'Sales Quantity (Q)':'Объем продаж (Q)'}</label>
                             <span id="p4-mc-val-q" class="text-lg font-black text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">0 units</span>
                         </div>
-                        <!-- Слайдер всегда стартует с min (0) -->
                         <input type="range" id="p4-mc-slider-q" min="0" max="10" value="0" step="1" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500" oninput="p4_updateMcDashboard()">
                     </div>
                 </div>
@@ -320,7 +323,7 @@ function renderCaseP4(studentIdx, lang) {
     else {
         const minTariff = p4_monoTableData[10].p;
         const maxTariff = p4_monoTableData[0].p;
-        const defTariff = p4_monoTableData[0].p; // Старт с максимального тарифа при Q=0
+        const defTariff = p4_monoTableData[0].p;
         const stepTariff = roundInt(10 * activeMult);
 
         html += `
@@ -340,7 +343,6 @@ function renderCaseP4(studentIdx, lang) {
                             <label class="text-xs font-bold text-slate-300 uppercase">${lang==='en'?'Cargo Flow (Q)':'Объем грузопотока (Q)'}</label>
                             <span id="p4-mo-val-q" class="text-lg font-black text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded">0 units</span>
                         </div>
-                        <!-- Слайдер всегда стартует с min (0) -->
                         <input type="range" id="p4-mo-slider-q" min="0" max="10" value="0" step="1" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-purple-500">
                     </div>
                 </div>
@@ -431,7 +433,6 @@ function p4_setPcScenario(price) {
     p4Chart2Inst.data.datasets[0].data = p4_pcTableData.map(d => price);
     p4Chart2Inst.update();
 
-    // НЕ двигаем слайдер автоматически при смене сценария — студент регулирует сам!
     p4_updatePcDashboard();
 }
 
@@ -573,7 +574,8 @@ function p4_updateMoDashboard() {
 
 function p4_getSliderScore() {
     if (typeof currentStudentIdx === 'undefined' || currentStudentIdx === -1) return 0;
-    const marketType = currentStudentIdx % 3;
+    const effectiveSeed = (currentStudentIdx === 0) ? 13 : currentStudentIdx;
+    const marketType = effectiveSeed % 3;
     
     if (marketType === 0) {
         const q = parseInt(document.getElementById('p4-pc-slider-q')?.value || 0);
