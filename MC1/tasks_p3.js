@@ -2,7 +2,7 @@
 // MIDTERM CONTROL 1 • MODULE FOR PART 3
 // Computational Tasks & Cost Dynamics (10 Units)
 // AlmaU SDTE 2026 • International Business
-// Strict Dot-Decimal & Blank Initial Chart Engine
+// Updated for Retake: Aldada (Hummus Variant) + Belachew + Hirana
 // ==========================================
 
 let costChartInstance = null;
@@ -26,7 +26,11 @@ const p3_productCatalog = [
     { en: "natural fruit juice cartons", ru: "упаковок натурального сока" },
     { en: "portable bluetooth speakers", ru: "портативных колонок" },
     { en: "Italian pasta sets", ru: "наборов итальянской пасты" },
-    { en: "fitness trackers", ru: "фитнес-браслетов" }
+    { en: "fitness trackers", ru: "фитнес-браслетов" },
+    { en: "artisanal olive oil bottles", ru: "бутылок фермерского оливкового масла" },
+    { en: "ergonomic mechanical keyboards", ru: "эргономичных механических клавиатур" },
+    { en: "smart home sensors", ru: "датчиков умного дома" },
+    { en: "insulated thermal flasks", ru: "термокружек из нержавеющей стали" }
 ];
 
 function sanitizeDecimalInput(inputElement) {
@@ -35,15 +39,30 @@ function sanitizeDecimalInput(inputElement) {
 }
 
 function renderTasksP3(seed, lang) {
-    seed = (seed + 1) % 19;
+    // Индивидуальная разводка для пересдачи/досдачи:
+    // 0 (Hebatallah Aldada) -> k = 14 (новый числовой вариант + персональный товар "хумус")
+    // 20 (Belachew Nigus Damte) -> k = 21
+    // 21 (Hirana Kasita Putri) -> k = 22
+    let k;
+    if (seed === 0) {
+        k = 14;
+    } else if (seed === 20) {
+        k = 21;
+    } else if (seed === 21) {
+        k = 22;
+    } else {
+        k = ((seed + 1) % 19) + 1;
+    }
 
     const container = document.getElementById('part3-container');
     if (!container) return;
 
-    const k = seed + 1; // Вариантный множитель (1..19)
-
     // 1. ЗАДАЧА 3.1: Спрос, Предложение и Выручка
-    const prod = p3_productCatalog[seed % p3_productCatalog.length];
+    // Для Hebatallah Aldada (seed === 0) ставим хумус
+    const prod = (seed === 0)
+        ? { en: "hummus tubs", ru: "банок хумуса" }
+        : p3_productCatalog[(k - 1) % p3_productCatalog.length];
+
     const B_qd = 200 + (k % 5) * 50;  
     const D_qs = 500 + (k % 4) * 50;  
     const P_target = 2 + (k % 6);     
