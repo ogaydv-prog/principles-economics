@@ -53,7 +53,7 @@
         header {
             text-align: center;
             margin-top: 15px;
-            margin-bottom: 30px;
+            margin-bottom: 34px;
         }
 
         h1 {
@@ -72,19 +72,19 @@
             margin: 0 auto;
         }
 
-        /* Единый фиксированный ряд для 7 оригинальных карточек */
+        /* Единый ряд для 7 карточек с комфортным шагом */
         .grid-container {
             display: flex;
             flex-wrap: nowrap;
-            gap: 14px;
-            max-width: 1450px;
+            gap: 16px;
+            max-width: 1460px;
             width: 100%;
             justify-content: center;
             align-items: center;
-            padding-bottom: 40px;
+            padding: 8px 0 40px;
         }
 
-        /* СТРОГО ЕДИНЫЙ РАЗМЕР РАМКИ ДЛЯ ВСЕХ КАРТОЧЕК */
+        /* Единый размер и пропорции для всех карточек */
         .card {
             display: block;
             text-decoration: none;
@@ -94,26 +94,27 @@
             overflow: hidden;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
             transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            width: 185px; 
-            height: 240px; 
-            flex-shrink: 0;
+            flex: 1 1 0;
+            max-width: 196px;
+            min-width: 155px;
+            height: 255px;
             cursor: pointer;
         }
 
-        /* Картинка заполняет рамку 1 в 1 без смещений */
         .card img {
             width: 100%;
             height: 100%;
+            object-fit: cover;
             display: block;
         }
 
         .card:hover {
-            transform: translateY(-8px) scale(1.03);
+            transform: translateY(-8px) scale(1.02);
             border-color: #001e50;
-            box-shadow: 0 16px 30px rgba(0, 30, 80, 0.18);
+            box-shadow: 0 16px 30px rgba(0, 30, 80, 0.16);
         }
 
-        /* 3D-Flip карточка под те же жесткие 185x240px */
+        /* 3D-Flip карточка под те же размеры */
         .flip-card {
             perspective: 1000px;
             background: transparent;
@@ -202,11 +203,17 @@
             line-height: 1.6;
         }
 
-        /* Адаптивность для мобильных */
-        @media (max-width: 1200px) {
+        /* Адаптивность для планшетов и мобильных */
+        @media (max-width: 1240px) {
             .grid-container {
                 flex-wrap: wrap;
-                gap: 16px;
+                gap: 18px;
+            }
+
+            .card {
+                flex: 0 0 185px;
+                width: 185px;
+                height: 240px;
             }
         }
 
@@ -239,8 +246,9 @@
             }
 
             .card {
-                width: 150px;
-                height: 195px;
+                flex: 0 0 155px;
+                width: 155px;
+                height: 205px;
             }
         }
     </style>
@@ -312,8 +320,8 @@
     </main>
 
     <footer>
-        <p>Developed for International Business Team  |  Principles of Economics </p>
-        <p>© AlmaU  |  School of Digital Technologies & Economics</p>
+        <p>Developed for International Business Team  |  Principles of Economics</p>
+        <p>© AlmaU  |  School of Digital Technologies &amp; Economics</p>
     </footer>
 
 </body>
