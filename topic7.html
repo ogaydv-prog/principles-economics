@@ -75,14 +75,14 @@
         .grid-container {
             display: grid;
             grid-template-columns: repeat(7, minmax(0, 1fr));
-            gap: 14px;
+            gap: 15px;
             max-width: 1420px;
             width: 100%;
             align-items: stretch;
             padding: 6px 0 36px;
         }
 
-        /* Единая высота по уровню Lecture с аккуратным подрезом снизу */
+        /* Единый ровный ряд по высоте карточки Lecture, верх не режем */
         .card {
             display: block;
             text-decoration: none;
@@ -90,7 +90,7 @@
             border: 1px solid #cbd5e1;
             border-radius: 10px;
             overflow: hidden;
-            height: 278px;
+            height: 286px;
             box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
             transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
             cursor: pointer;
@@ -102,24 +102,15 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: 50% 50%;
+            object-position: top center;
             display: block;
         }
 
-        /* Точечная подтяжка ключевых деталей в кадре */
-        .img-lecture { object-position: 50% 45%; }
-        .img-preza   { object-position: 50% 66%; } /* рабочие ниже */
-        .img-reg     { object-position: 50% 68%; } /* дети и машина */
-        .img-anti    { object-position: 50% 72%; } /* нижний транспорт/детали */
-        .img-mcmb    { object-position: 50% 62%; }
-        .img-lorenz  { object-position: 50% 60%; }
-        .img-video   { object-position: 50% 78%; } /* собачка внизу */
-
         .card:hover {
             z-index: 10;
-            transform: translateY(-6px) scale(1.1);
+            transform: translateY(-5px) scale(1.07);
             border-color: #001e50;
-            box-shadow: 0 12px 24px rgba(0, 30, 80, 0.18);
+            box-shadow: 0 12px 24px rgba(0, 30, 80, 0.16), 0 0 0 2px rgba(56, 189, 248, 0.28);
         }
 
         /* 3D-Flip карточка */
@@ -165,14 +156,25 @@
         .flip-card:hover .flip-card-front,
         .flip-card:hover .flip-card-back {
             border-color: #001e50;
-            box-shadow: 0 12px 24px rgba(0, 30, 80, 0.18);
+            box-shadow: 0 12px 24px rgba(0, 30, 80, 0.16), 0 0 0 2px rgba(56, 189, 248, 0.28);
         }
 
         .flip-card-front {
             background: #ffffff;
         }
 
+        .flip-card-front img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+        }
+
         .flip-card-back {
+            position: absolute;
+            inset: 0;
+            height: 100%;
             background: #001e50;
             color: #ffffff;
             transform: rotateY(180deg);
@@ -291,40 +293,40 @@
     <main class="grid-container">
         <!-- 1. Конспект лекции -->
         <a href="gre.html" class="card" title="Lecture Notes">
-            <img src="pic-lecture7.png" alt="Lecture Notes" class="img-lecture">
+            <img src="pic-lecture7.png" alt="Lecture Notes">
         </a>
 
         <!-- 2. Презентация -->
         <a href="https://docs.google.com/presentation/d/1stX-mkcUYBy6hNQXsNonOZbKO6YZj51F/edit?usp=sharing&ouid=109725301150629205728&rtpof=true&sd=true" 
            target="_blank" rel="noopener noreferrer" class="card" title="Presentation">
-            <img src="pic-preza7.png" alt="Presentation" class="img-preza">
+            <img src="pic-preza7.png" alt="Presentation">
         </a>
 
         <!-- 3. Симулятор государственного регулирования -->
         <a href="sim-state-reg-7.html" class="card" title="State Regulation Simulator">
-            <img src="pic-sim-state-reg.png" alt="State Regulation Simulator" class="img-reg">
+            <img src="pic-sim-state-reg.png" alt="State Regulation Simulator">
         </a>
 
         <!-- 4. Антимонопольный симулятор -->
         <a href="sim-public.html" class="card" title="Public Goods & Antitrust Simulator">
-            <img src="pic-sim-antitrust.png" alt="Public Goods Simulator" class="img-anti">
+            <img src="pic-sim-antitrust.png" alt="Public Goods Simulator">
         </a>
 
         <!-- 5. Симулятор MC = MB -->
         <a href="sim-mc-mb.html" class="card" title="Marginal Cost vs Marginal Benefit Simulator">
-            <img src="pic-sim-mc-mb.png" alt="MC-MB Simulator" class="img-mcmb">
+            <img src="pic-sim-mc-mb.png" alt="MC-MB Simulator">
         </a>
 
         <!-- 6. Симулятор кривой Лоренца -->
         <a href="sim-lorenz7.html" class="card" title="Lorenz Curve & Inequality Simulator">
-            <img src="pic-lorenz.png" alt="Lorenz Curve Simulator" class="img-lorenz">
+            <img src="pic-lorenz.png" alt="Lorenz Curve Simulator">
         </a>
 
         <!-- 7. Видеолекции (3D Flip Card) -->
         <div class="card flip-card" title="Video Lectures">
             <div class="flip-card-inner">
                 <div class="flip-card-front">
-                    <img src="pic-video7.png" alt="Video Lectures Preview" class="img-video">
+                    <img src="pic-video7.png" alt="Video Lectures Preview">
                 </div>
                 <div class="flip-card-back">
                     <h4>🎬 Video Lectures</h4>
