@@ -26,7 +26,7 @@
         .top-left-logo {
             position: absolute;
             top: 24px;
-            left: 32px;
+            left: 30px;
             width: 54px;
             height: 54px;
             object-fit: contain;
@@ -34,8 +34,8 @@
 
         .back-button {
             position: absolute;
-            top: 34px;
-            right: 32px;
+            top: 32px;
+            right: 30px;
             text-decoration: none;
             background-color: #001e50;
             color: #ffffff;
@@ -43,7 +43,7 @@
             border-radius: 8px;
             font-weight: 600;
             font-size: 14px;
-            transition: background-color 0.25s ease;
+            transition: background-color 0.2s ease;
         }
 
         .back-button:hover {
@@ -52,34 +52,34 @@
 
         header {
             text-align: center;
-            margin-top: 16px;
-            margin-bottom: 30px;
+            margin-top: 12px;
+            margin-bottom: 28px;
         }
 
         h1 {
             font-size: 30px;
             font-weight: 700;
             color: #001e50;
-            margin-bottom: 8px;
-            margin-top: 12px;
+            margin-bottom: 6px;
+            margin-top: 10px;
         }
 
         .subtitle {
             font-size: 15px;
             color: #555555;
             max-width: 680px;
-            line-height: 1.5;
+            line-height: 1.45;
             margin: 0 auto;
         }
 
         .grid-container {
             display: grid;
             grid-template-columns: repeat(7, minmax(0, 1fr));
-            gap: 14px;
-            max-width: 1310px;
+            gap: 16px;
+            max-width: 1420px;
             width: 100%;
-            align-items: stretch;
-            padding-bottom: 36px;
+            align-items: start;
+            padding: 6px 0 36px;
         }
 
         .card {
@@ -87,45 +87,46 @@
             text-decoration: none;
             background: #ffffff;
             border: 1px solid #cbd5e1;
-            border-radius: 12px;
+            border-radius: 10px;
             overflow: hidden;
-            aspect-ratio: 3 / 5.1;
-            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
-            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+            line-height: 0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
             cursor: pointer;
+            position: relative;
+            z-index: 1;
         }
 
         .card img {
             width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: top center;
+            height: auto;
             display: block;
         }
 
         .card:hover {
-            transform: translateY(-6px);
-            border-color: #64748b;
-            box-shadow: 0 12px 24px rgba(0, 30, 80, 0.14);
+            z-index: 10;
+            transform: translateY(-6px) scale(1.1);
+            border-color: #001e50;
+            box-shadow: 0 12px 24px rgba(0, 30, 80, 0.18);
         }
 
-        /* 3D-Flip карточка */
+        /* 3D-Flip карточка — рамка ровно по картинке */
         .flip-card {
             perspective: 1000px;
             background: transparent;
             border: none;
             box-shadow: none;
+            overflow: visible;
         }
 
         .flip-card:hover {
+            border-color: transparent;
             box-shadow: none;
         }
 
         .flip-card-inner {
             position: relative;
             width: 100%;
-            height: 100%;
-            text-align: center;
             transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
             transform-style: preserve-3d;
         }
@@ -135,30 +136,36 @@
         }
 
         .flip-card-front, .flip-card-back {
-            position: absolute;
-            inset: 0;
             width: 100%;
-            height: 100%;
             -webkit-backface-visibility: hidden;
             backface-visibility: hidden;
-            border-radius: 12px;
+            border-radius: 10px;
             overflow: hidden;
             border: 1px solid #cbd5e1;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+        }
+
+        .flip-card:hover .flip-card-front,
+        .flip-card:hover .flip-card-back {
+            border-color: #001e50;
+            box-shadow: 0 12px 24px rgba(0, 30, 80, 0.18);
         }
 
         .flip-card-front {
-            background-color: #ffffff;
+            position: relative;
+            background: #ffffff;
         }
 
         .flip-card-front img {
             width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: top center;
+            height: auto;
             display: block;
         }
 
         .flip-card-back {
+            position: absolute;
+            inset: 0;
+            height: 100%;
             background: #001e50;
             color: #ffffff;
             transform: rotateY(180deg);
@@ -168,7 +175,6 @@
             align-items: center;
             padding: 12px 10px;
             gap: 10px;
-            box-shadow: 0 8px 20px rgba(0, 30, 80, 0.25);
         }
 
         .flip-card-back h4 {
@@ -177,6 +183,7 @@
             letter-spacing: 0.8px;
             color: #38bdf8;
             font-weight: 800;
+            line-height: 1.2;
         }
 
         .video-btn {
@@ -185,13 +192,14 @@
             justify-content: center;
             width: 100%;
             padding: 8px 10px;
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.12);
             color: #ffffff;
             text-decoration: none;
             border-radius: 7px;
             font-size: 11.5px;
             font-weight: 600;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            line-height: 1.2;
+            border: 1px solid rgba(255, 255, 255, 0.22);
             transition: all 0.2s ease;
         }
 
@@ -205,10 +213,10 @@
             margin-top: auto;
             font-size: 14px;
             color: #718096;
-            padding-top: 28px;
+            padding-top: 24px;
             padding-bottom: 18px;
             text-align: center;
-            line-height: 1.6;
+            line-height: 1.55;
         }
 
         @media (max-width: 1150px) {
@@ -239,7 +247,7 @@
 
             header {
                 margin-top: 6px;
-                margin-bottom: 24px;
+                margin-bottom: 20px;
             }
 
             h1 {
