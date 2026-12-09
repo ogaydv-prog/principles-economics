@@ -126,7 +126,6 @@
             outline: none;
         }
 
-        /* Metallic / Glowing Radio Dial Knob */
         input[type="range"].radio-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -159,7 +158,6 @@
             cursor: grab;
         }
 
-        /* Custom Scrollbar for Left Panel */
         .custom-scroll::-webkit-scrollbar {
             width: 6px;
         }
@@ -174,7 +172,6 @@
             background: #475569;
         }
 
-        /* Sankey Ribbon & Node Interactive States */
         .sankey-ribbon {
             transition: fill-opacity 0.2s ease, opacity 0.2s ease;
             cursor: pointer;
@@ -189,7 +186,6 @@
             filter: brightness(1.18) drop-shadow(0 0 8px rgba(255,255,255,0.22));
         }
 
-        /* Floating Tooltip */
         #floatingTooltip {
             pointer-events: none;
             transition: opacity 0.14s ease, transform 0.14s ease;
@@ -197,6 +193,12 @@
             background: rgba(18, 22, 31, 0.96);
             border: 1px solid #3f4b61;
             box-shadow: 0 16px 38px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+
+        /* On desktop the left tuner column follows the full height of the
+           results column. JS supplies the exact pixel height after render. */
+        #sliderPanel {
+            scrollbar-gutter: stable;
         }
     </style>
 </head>
@@ -230,16 +232,33 @@
             <!-- Controls: Country Tabs + Reset + Language -->
             <div class="flex flex-wrap items-center gap-2.5">
                 <!-- Country Switcher -->
-                <div class="inline-flex p-1 rounded-xl bg-[#0e1117] border border-[#2c3545]">
+                <div class="inline-flex flex-wrap p-1 rounded-xl bg-[#0e1117] border border-[#2c3545]">
                     <button id="tabKZ" onclick="switchCountry('KZ')"
-                        class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-sky-500/20 text-sky-300 border border-sky-400/40 shadow-sm">
+                        class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-sky-500/20 text-sky-300 border border-sky-400/40 shadow-sm">
                         <span>🇰🇿</span>
-                        <span id="tabKZText">Казахстан (КГД МФ РК)</span>
+                        <span id="tabKZText">Казахстан (Бюджет-2026)</span>
+                    </button>
+                    <button id="tabAZ" onclick="switchCountry('AZ')"
+                        class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent">
+                        <span>🇦🇿</span>
+                        <span id="tabAZText">Азербайджан (Минфин / ГНС)</span>
                     </button>
                     <button id="tabUS" onclick="switchCountry('US')"
-                        class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent">
+                        class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent">
                         <span>🇺🇸</span>
-                        <span id="tabUSText">США (IRS / U.S. Treasury)</span>
+                        <span id="tabUSText">США (Treasury / CBO)</span>
+                    </button>
+                </div>
+
+                <!-- Display Currency (budget arithmetic stays in source currency) -->
+                <div id="currencySwitcher" class="inline-flex p-1 rounded-xl bg-[#0e1117] border border-[#2c3545]">
+                    <button id="currencyLocalBtn" onclick="switchCurrency('local')"
+                        class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all bg-slate-700 text-white">
+                        <span id="currencyLocalText">₸</span>
+                    </button>
+                    <button id="currencyUsdBtn" onclick="switchCurrency('usd')"
+                        class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-400 hover:text-white">
+                        USD
                     </button>
                 </div>
 
@@ -249,7 +268,7 @@
                     <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                     </svg>
-                    <span id="resetBtnText">Сбросить ставки</span>
+                    <span id="resetBtnText">Сбросить сценарий</span>
                 </button>
 
                 <!-- Language Switcher -->
@@ -270,14 +289,16 @@
     <!-- Main 2-Column Workspace -->
     <main class="flex-1 max-w-[1680px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         
-        <!-- LEFT PANEL: Radio-Tuner Sliders (~28% -> 3.5/12 cols, using lg:col-span-4 xl:col-span-3) -->
-        <aside class="lg:col-span-4 xl:col-span-3 neon-panel rounded-2xl p-3.5 sm:p-4 flex flex-col gap-4 lg:max-h-[calc(100vh-88px)] lg:overflow-y-auto custom-scroll">
+        <!-- LEFT PANEL: Radio-Tuner Sliders -->
+        <aside id="sliderPanel" class="lg:col-span-4 xl:col-span-3 neon-panel rounded-2xl p-3.5 sm:p-4 flex flex-col gap-4 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain custom-scroll">
             
             <!-- Source Note Banner -->
             <div class="rounded-xl bg-[#12161f] border border-[#2a3344] px-3 py-2 flex items-center justify-between text-[11px]">
                 <span class="text-slate-400" id="sourceLabel">База данных:</span>
-                <span class="font-bold text-sky-400 mono" id="sourceBadge">КГД МФ РК • НК РК 2026</span>
+                <span class="font-bold text-sky-400 mono" id="sourceBadge">Закон РК №239-VIII • Бюджет-2026</span>
             </div>
+
+            <div id="fxRateNote" class="rounded-lg bg-[#0e121a] border border-[#273044] px-3 py-1.5 text-[10.5px] text-slate-500 mono"></div>
 
             <!-- Group A: Top 3 Core Taxes -->
             <div>
@@ -285,11 +306,11 @@
                     <div class="flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
                         <h2 id="groupATitle" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
-                            Топ-3 ключевых налога бюджета
+                            Топ-3 налоговых источника
                         </h2>
                     </div>
                     <span id="groupAShare" class="text-[11px] font-bold mono text-amber-300/90 bg-amber-500/10 border border-amber-400/25 px-2 py-0.5 rounded-md">
-                        ~61%
+                        ~64%
                     </span>
                 </div>
                 <div id="coreSlidersContainer" class="flex flex-col gap-2.5">
@@ -306,11 +327,11 @@
                     <div class="flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
                         <h2 id="groupBTitle" class="text-xs font-extrabold uppercase tracking-wider text-slate-300">
-                            Таможня, акцизы и прочие сборы
+                            Прочие доходы и финансирование
                         </h2>
                     </div>
                     <span id="groupBShare" class="text-[11px] font-bold mono text-sky-300/90 bg-sky-500/10 border border-sky-400/25 px-2 py-0.5 rounded-md">
-                        ~39%
+                        ~36%
                     </span>
                 </div>
                 <div id="otherSlidersContainer" class="flex flex-col gap-2.5">
@@ -319,49 +340,49 @@
             </div>
         </aside>
 
-        <!-- RIGHT PANEL: KPI Strip + 3-Stage Sankey Diagram (~72% -> lg:col-span-8 xl:col-span-9) -->
-        <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
+        <!-- RIGHT PANEL: KPI Strip + 3-Stage Sankey Diagram -->
+        <section id="resultsPanel" class="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
             
             <!-- Top KPI Strip (4 Cards) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
                 <!-- KPI 1: Total Revenue -->
                 <div class="neon-card rounded-2xl p-3.5">
                     <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-                        <span id="kpiRevLabel">Совокупные доходы</span>
+                        <span id="kpiRevLabel">Доходы бюджета</span>
                         <span class="px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-400 mono text-[10px] font-bold" id="kpiRevDelta">+0.0%</span>
                     </div>
-                    <div class="text-xl sm:text-2xl font-extrabold text-white mono tracking-tight" id="kpiRevValue">24.80 трлн ₸</div>
-                    <div class="text-[11px] text-slate-500 mt-1" id="kpiRevSub">Базовый прогноз: 24.80 трлн ₸</div>
+                    <div class="text-xl sm:text-2xl font-extrabold text-white mono tracking-tight" id="kpiRevValue">22.89 трлн ₸</div>
+                    <div class="text-[11px] text-slate-500 mt-1" id="kpiRevSub">Базовый прогноз: 22.89 трлн ₸</div>
                 </div>
 
                 <!-- KPI 2: Baseline Expenditure -->
                 <div class="neon-card rounded-2xl p-3.5">
                     <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-                        <span id="kpiExpLabel">Плановые расходы</span>
-                        <span class="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-300 mono text-[10px] font-bold" id="kpiExpTag">ГОСПЛАН</span>
+                        <span id="kpiExpLabel">Расходы и операции</span>
+                        <span class="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-300 mono text-[10px] font-bold" id="kpiExpTag">УТВЕРЖДЕНО</span>
                     </div>
-                    <div class="text-xl sm:text-2xl font-extrabold text-slate-100 mono tracking-tight" id="kpiExpValue">27.40 трлн ₸</div>
-                    <div class="text-[11px] text-slate-500 mt-1" id="kpiExpSub">Утверждённый бюджет обязательств</div>
+                    <div class="text-xl sm:text-2xl font-extrabold text-slate-100 mono tracking-tight" id="kpiExpValue">27.48 трлн ₸</div>
+                    <div class="text-[11px] text-slate-500 mt-1" id="kpiExpSub">Затраты + кредитование + финансовые активы</div>
                 </div>
 
                 <!-- KPI 3: Fiscal Balance (Surplus / Deficit) -->
                 <div class="neon-card rounded-2xl p-3.5" id="kpiBalanceCard">
                     <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-                        <span id="kpiBalLabel">Сальдо бюджета</span>
+                        <span id="kpiBalLabel">Дефицит / профицит</span>
                         <span class="px-1.5 py-0.5 rounded mono text-[10px] font-bold bg-rose-500/15 text-rose-400" id="kpiBalBadge">ДЕФИЦИТ</span>
                     </div>
-                    <div class="text-xl sm:text-2xl font-extrabold mono tracking-tight text-rose-400" id="kpiBalValue">-2.60 трлн ₸</div>
-                    <div class="text-[11px] text-slate-500 mt-1" id="kpiBalSub">Разница доходов и плановых расходов</div>
+                    <div class="text-xl sm:text-2xl font-extrabold mono tracking-tight text-rose-400" id="kpiBalValue">-4.59 трлн ₸</div>
+                    <div class="text-[11px] text-slate-500 mt-1" id="kpiBalSub">Доходы минус утверждённые расходы</div>
                 </div>
 
                 <!-- KPI 4: Effective Tax Burden Index -->
                 <div class="neon-card rounded-2xl p-3.5">
                     <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-                        <span id="kpiBurdenLabel">Налоговая нагрузка</span>
+                        <span id="kpiBurdenLabel">Налоговые поступления / ВВП</span>
                         <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 mono text-[10px] font-bold" id="kpiBurdenStatus">БАЗОВАЯ</span>
                     </div>
-                    <div class="text-xl sm:text-2xl font-extrabold text-white mono tracking-tight" id="kpiBurdenValue">18.4% ВВП</div>
-                    <div class="text-[11px] text-slate-500 mt-1" id="kpiBurdenSub">Индекс фискального давления: 100.0</div>
+                    <div class="text-xl sm:text-2xl font-extrabold text-white mono tracking-tight" id="kpiBurdenValue">10.3% ВВП</div>
+                    <div class="text-[11px] text-slate-500 mt-1" id="kpiBurdenSub">Индекс налоговых поступлений: 100.0</div>
                 </div>
             </div>
 
@@ -371,33 +392,33 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#2a3344]">
                     <div>
                         <h3 id="sankeyMainHeading" class="text-sm sm:text-base font-bold text-slate-100">
-                            Потоки формирования и распределения государственного бюджета
+                            Формирование и использование республиканского бюджета
                         </h3>
                         <p id="sankeySubHeading" class="text-xs text-slate-400">
-                            Наведите курсор на любой узел или поток для просмотра ставки, суммы и правовой базы
+                            Единый контур 2026 года: официальные доходы, трансферты, финансирование дефицита и расходы
                         </p>
                     </div>
                     <div class="flex items-center gap-3 text-[11px] text-slate-400">
                         <span class="inline-flex items-center gap-1.5">
                             <span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span>
-                            <span id="legendStage1">1. Налоги и сборы</span>
+                            <span id="legendStage1">1. Источники</span>
                         </span>
                         <span class="inline-flex items-center gap-1.5">
                             <span class="w-2.5 h-2.5 rounded-sm bg-indigo-400"></span>
-                            <span id="legendStage2">2. Бюджетные фонды</span>
+                            <span id="legendStage2">2. Ресурсы бюджета</span>
                         </span>
                         <span class="inline-flex items-center gap-1.5">
                             <span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>
-                            <span id="legendStage3">3. Статьи расходов</span>
+                            <span id="legendStage3">3. Расходы</span>
                         </span>
                     </div>
                 </div>
 
                 <!-- Column Stage Titles -->
                 <div class="grid grid-cols-3 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-2 mb-1">
-                    <div id="colTitle1" class="text-left">Источники доходов (10)</div>
-                    <div id="colTitle2" class="text-center">Консолидация бюджета</div>
-                    <div id="colTitle3" class="text-right">Направления расходов</div>
+                    <div id="colTitle1" class="text-left">Доходы и финансирование (10)</div>
+                    <div id="colTitle2" class="text-center">Структура ресурсов</div>
+                    <div id="colTitle3" class="text-right">Утверждённые расходы</div>
                 </div>
 
                 <!-- Responsive SVG Sankey Container -->
@@ -409,10 +430,10 @@
                 <div class="mt-3 pt-3 border-t border-[#2a3344] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                     <div class="flex items-center gap-2">
                         <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-semibold border border-slate-700" id="elasticityTag">
-                            Эффект Лаффера учтён
+                            Статический сценарий
                         </span>
                         <span id="elasticityNote">
-                            При чрезмерном повышении ставок налоговая база умеренно сжимается из-за ухода в тень и снижения деловой активности.
+                            Для НДС и КПН база фиксирована; остальные ползунки — индексы поступлений. Расходы не закреплены за отдельными налогами.
                         </span>
                     </div>
                     <div class="text-[11px] text-slate-500 mono">
@@ -424,7 +445,7 @@
         </section>
     </main>
 
-    <!-- Interactive Floating Tooltip (used for both Info buttons & Sankey hover) -->
+    <!-- Interactive Floating Tooltip -->
     <div id="floatingTooltip" class="fixed z-50 hidden max-w-sm rounded-xl p-3.5 text-xs text-slate-200">
         <div class="flex items-center justify-between gap-2 mb-1.5 pb-1.5 border-b border-slate-700/80">
             <div class="flex items-center gap-2">
@@ -440,968 +461,646 @@
 
     <script>
         // =========================================================================
-        // 1. COMPREHENSIVE BILINGUAL DATASETS (KAZAKHSTAN KGD RK & USA IRS 2026)
+        // 1. VERIFIED 2026 FISCAL DATASETS (KAZAKHSTAN, AZERBAIJAN, USA)
         // =========================================================================
         const FISCAL_DATA = {
             KZ: {
+                autoBalance: true,
                 currencySymbol: 'трлн ₸',
                 currencySymbolEn: 'Tln ₸',
-                gdpBase: 134.8, // Nominal GDP in trillion KZT
-                baselineExpenditure: 27.40, // Consolidated state + National Fund transfers spending (trillion KZT)
-                sourceBadge: { ru: 'КГД МФ РК • НК РК 2026', en: 'SRC MoF RK • Tax Code 2026' },
+                gdpBase: 183.8,
+                baselineRevenue: 22.889278204,
+                baselineTaxRevenue: 18.886018913,
+                baselineExpenditure: 27.483983361,
+                sourceBadge: {
+                    ru: 'Закон РК №239-VIII • Бюджет-2026',
+                    en: 'RK Law No. 239-VIII • Budget 2026'
+                },
                 pools: [
                     {
-                        id: 'rep_budget',
-                        color: '#38bdf8',
-                        name: { ru: 'Республиканский бюджет', en: 'Republican Budget' },
+                        id: 'tax_revenue', color: '#38bdf8',
+                        name: { ru: 'Налоговые поступления', en: 'Tax Revenue' },
                         desc: {
-                            ru: 'Центральный фонд государства, аккумулирующий НДС, КПН крупного бизнеса, таможенные пошлины и акцизы для финансирования общенациональных программ.',
-                            en: 'Central state budget consolidating VAT, large corporate tax, customs duties, and excises to fund national programs.'
+                            ru: 'Налоговые доходы республиканского бюджета на 2026 год — 18,886 трлн ₸. Налоги не закреплены за отдельными расходными программами.',
+                            en: 'Official 2026 republican-budget tax revenue is KZT 18.886tn. Taxes are not earmarked to individual programmes.'
                         },
-                        legal: { ru: 'Бюджетный кодекс РК, ст. 49', en: 'Budget Code of RK, Art. 49' }
+                        legal: { ru: 'Закон РК №239-VIII, приложение 1', en: 'RK Law No. 239-VIII, Annex 1' }
                     },
                     {
-                        id: 'loc_budget',
-                        color: '#818cf8',
-                        name: { ru: 'Местные бюджеты (Акиматы)', en: 'Local Budgets (Regional)' },
+                        id: 'other_revenue', color: '#818cf8',
+                        name: { ru: 'Трансферты и прочие доходы', en: 'Transfers & Other Revenue' },
                         desc: {
-                            ru: 'Бюджеты областей и городов республиканского значения (Астана, Алматы, Шымкент), куда зачисляются ИПН, соцналог, имущественные и транспортные налоги.',
-                            en: 'Regional and municipal budgets receiving IIT, social tax, property, land, and vehicle taxes for local infrastructure.'
+                            ru: 'Трансферт из Нацфонда — 2,770 трлн ₸; изъятия из местных бюджетов — 0,880 трлн ₸; неналоговые и иные поступления — 0,353 трлн ₸.',
+                            en: 'National Fund transfer: KZT 2.770tn; local-budget withdrawals: KZT 0.880tn; non-tax and other receipts: KZT 0.353tn.'
                         },
-                        legal: { ru: 'Бюджетный кодекс РК, ст. 50–52', en: 'Budget Code of RK, Art. 50–52' }
+                        legal: { ru: 'Закон РК №239-VIII, статьи 1, 5 и 6', en: 'RK Law No. 239-VIII, Arts. 1, 5 and 6' }
                     },
                     {
-                        id: 'nat_fund',
-                        color: '#f59e0b',
-                        name: { ru: 'Национальный фонд РК', en: 'National Fund of RK' },
+                        id: 'deficit_financing', color: '#f59e0b',
+                        name: { ru: 'Финансирование дефицита', en: 'Deficit Financing' },
                         desc: {
-                            ru: 'Суверенный фонд будущих поколений и стабилизации бюджета, формируемый за счёт прямых налогов нефтяного сектора (НДПИ, рентный налог, ЭТП).',
-                            en: 'Sovereign wealth & stabilization fund collecting direct oil-sector levies (MET, rent tax, crude export duty).'
+                            ru: 'Автоматически закрывает разницу между утверждёнными расходами и доходами. В базовом бюджете — 4,595 трлн ₸.',
+                            en: 'Automatically covers the gap between approved outlays and revenue. Baseline: KZT 4.595tn.'
                         },
-                        legal: { ru: 'Бюджетный кодекс РК, ст. 21', en: 'Budget Code of RK, Art. 21' }
+                        legal: { ru: 'Закон РК №239-VIII, статья 1', en: 'RK Law No. 239-VIII, Art. 1' }
                     }
                 ],
                 spending: [
                     {
-                        id: 'sp_social',
-                        color: '#10b981',
-                        share: 0.34,
+                        id: 'sp_social', color: '#10b981', baseAmount: 6.833009502,
                         name: { ru: 'Социальная помощь и пенсии', en: 'Social Welfare & Pensions' },
-                        desc: {
-                            ru: 'Базовые и солидарные пенсии, пособия семьям с детьми, адресная социальная помощь (АСП) и соцвыплаты.',
-                            en: 'State basic and solidarity pensions, family benefits, targeted social assistance, and disability support.'
-                        },
-                        legal: { ru: 'Социальный кодекс РК', en: 'Social Code of RK' }
+                        desc: { ru: 'Пенсии, пособия и иные программы социальной помощи и социального обеспечения.', en: 'Pensions, benefits and other social-welfare programmes.' },
+                        legal: { ru: 'Закон №239-VIII • Функциональная группа 06', en: 'Law No. 239-VIII • Functional Group 06' }
                     },
                     {
-                        id: 'sp_edu',
-                        color: '#3b82f6',
-                        share: 0.22,
+                        id: 'sp_edu', color: '#3b82f6', baseAmount: 0.812335098,
                         name: { ru: 'Образование и наука', en: 'Education & Science' },
-                        desc: {
-                            ru: 'Финансирование школ, грантов высшего образования, стипендий, научных исследований и модернизации кампусов.',
-                            en: 'Public schools, university grants, student scholarships, scientific R&D, and digital education.'
-                        },
-                        legal: { ru: 'Закон РК «Об образовании»', en: 'Law of RK on Education' }
+                        desc: { ru: 'Расходы республиканского уровня на образование и науку; местные школьные бюджеты сюда не включены.', en: 'Republican-level education and science spending; local school budgets are excluded.' },
+                        legal: { ru: 'Закон №239-VIII • Функциональная группа 04', en: 'Law No. 239-VIII • Functional Group 04' }
                     },
                     {
-                        id: 'sp_health',
-                        color: '#ec4899',
-                        share: 0.14,
+                        id: 'sp_health', color: '#ec4899', baseAmount: 2.731840059,
                         name: { ru: 'Здравоохранение (ГОБМП)', en: 'Healthcare System' },
-                        desc: {
-                            ru: 'Гарантированный объём бесплатной медицинской помощи, взносы государства за льготные категории в ФСМС и строительство больниц.',
-                            en: 'Guaranteed free medical care package, state contributions to social health insurance, and hospital modernization.'
-                        },
-                        legal: { ru: 'Кодекс РК «О здоровье народа»', en: 'Code of RK on Public Health' }
+                        desc: { ru: 'Трансферты ФСМС, ГОБМП, охрана общественного здоровья и инфраструктура здравоохранения.', en: 'SHIF transfers, guaranteed care, public health and healthcare infrastructure.' },
+                        legal: { ru: 'Закон №239-VIII • Функциональная группа 05', en: 'Law No. 239-VIII • Functional Group 05' }
                     },
                     {
-                        id: 'sp_defense',
-                        color: '#f97316',
-                        share: 0.12,
+                        id: 'sp_defense', color: '#f97316', baseAmount: 2.931671224,
                         name: { ru: 'Оборона, ЧС и правопорядок', en: 'Defense & Public Safety' },
-                        desc: {
-                            ru: 'Национальная оборона, пограничная служба, органы внутренних дел, судебная система и предупреждение ЧС.',
-                            en: 'National defense, border security, law enforcement, judiciary, and emergency response services.'
-                        },
-                        legal: { ru: 'Закон РК «Об обороне и ВС»', en: 'Law of RK on Defense' }
+                        desc: { ru: 'Оборона, чрезвычайные ситуации, общественный порядок, безопасность и судебно-правовая деятельность.', en: 'Defense, emergencies, public order, security and justice.' },
+                        legal: { ru: 'Закон №239-VIII • Функциональные группы 02–03', en: 'Law No. 239-VIII • Functional Groups 02–03' }
                     },
                     {
-                        id: 'sp_econ',
-                        color: '#a855f7',
-                        share: 0.18,
-                        name: { ru: 'Реальный сектор, ЖКХ и долг', en: 'Economy, Infrastructure & Debt' },
+                        id: 'sp_econ', color: '#a855f7', baseAmount: 14.175127478,
+                        name: { ru: 'Экономика, регионы, долг и прочее', en: 'Economy, Regions, Debt & Other' },
                         desc: {
-                            ru: 'Субсидирование АПК и МСБ, транспортная инфраструктура, ЖКХ, энергетика и обслуживание правительственного долга.',
-                            en: 'Agro & SME subsidies, roads and utilities, energy grid development, and sovereign debt service.'
+                            ru: 'Трансферты регионам, обслуживание долга, инфраструктура, АПК, транспорт, ЖКХ, культура, госуправление, бюджетное кредитование и финансовые активы.',
+                            en: 'Regional transfers, debt service, infrastructure, agriculture, transport, utilities, culture, public administration, net lending and financial assets.'
                         },
-                        legal: { ru: 'Республиканский бюджет 2026', en: 'Republican Budget Law 2026' }
+                        legal: { ru: 'Закон №239-VIII • Приложение 1', en: 'Law No. 239-VIII • Annex 1' }
                     }
                 ],
                 taxes: [
-                    // TOP 3 CORE TAXES
                     {
-                        id: 'kz_vat',
-                        group: 'core',
-                        color: '#00e5ff',
-                        min: 0, max: 30, step: 0.5, baseline: 16.0,
-                        baseRevenue: 6.70, // ~27% of 24.8 Tln
-                        elasticity: 0.28,
-                        unit: '%',
+                        id: 'kz_vat', group: 'core', color: '#00e5ff',
+                        min: 0, max: 25, step: 0.5, baseline: 16, baseRevenue: 10.013328870,
+                        elasticity: 0, isTax: true, unit: '%',
                         name: { ru: 'НДС (Налог на добавленную стоимость)', en: 'VAT (Value Added Tax)' },
                         shortName: { ru: 'НДС (16%)', en: 'VAT (16%)' },
-                        allocation: { rep_budget: 1.0, loc_budget: 0.0, nat_fund: 0.0 },
-                        desc: {
-                            ru: 'Косвенный налог на прирост стоимости товаров, работ и услуг, а также на импорт в РК. Главный источник пополнения Республиканского бюджета по новому Налоговому кодексу 2026 года.',
-                            en: 'Indirect consumption tax levied on value added at each production stage and on imports into Kazakhstan. Primary pillar of the Republican Budget under the 2026 Tax Code.'
-                        },
-                        legal: { ru: 'НК РК 2026 • Ставка 16% (экспорт — 0%)', en: 'Tax Code 2026 • Standard rate 16% (0% exports)' }
+                        allocation: { tax_revenue: 1, other_revenue: 0, deficit_financing: 0 },
+                        desc: { ru: 'Официальный прогноз НДС — 10,013 трлн ₸. Ползунок — статический сценарий при неизменной налоговой базе.', en: 'Official VAT forecast: KZT 10.013tn. The slider is a static fixed-base scenario.' },
+                        legal: { ru: 'НК РК, ст. 503 • Закон №239-VIII', en: 'Tax Code Art. 503 • Law No. 239-VIII' }
                     },
                     {
-                        id: 'kz_cit',
-                        group: 'core',
-                        color: '#3b82f6',
-                        min: 5, max: 35, step: 0.5, baseline: 20.0,
-                        baseRevenue: 5.70, // ~23%
-                        elasticity: 0.35,
-                        unit: '%',
-                        name: { ru: 'КПН (Корпоративный подоходный налог)', en: 'CIT (Corporate Income Tax)' },
-                        shortName: { ru: 'КПН', en: 'Corp. Income Tax' },
-                        allocation: { rep_budget: 0.72, loc_budget: 0.13, nat_fund: 0.15 },
-                        desc: {
-                            ru: 'Прямой налог на налогооблагаемый доход юридических лиц. Базовая ставка составляет 20% (дифференцированные ставки для банковского сектора и АПК). КПН от МСБ зачисляется в местные бюджеты.',
-                            en: 'Direct tax on corporate taxable profits. Standard statutory rate is 20% (with differentiated rates for banks and agriculture). SME CIT flows to local budgets.'
-                        },
-                        legal: { ru: 'НК РК • Базовая ставка 20%', en: 'Tax Code RK • Standard rate 20%' }
+                        id: 'kz_cit', group: 'core', color: '#3b82f6',
+                        min: 5, max: 30, step: 0.5, baseline: 20, baseRevenue: 5.184046488,
+                        elasticity: 0, isTax: true, unit: '%',
+                        name: { ru: 'КПН крупного бизнеса', en: 'Large-Business CIT' },
+                        shortName: { ru: 'КПН (20%)', en: 'CIT (20%)' },
+                        allocation: { tax_revenue: 1, other_revenue: 0, deficit_financing: 0 },
+                        desc: { ru: 'КПН, зачисляемый в республиканский бюджет, — 5,184 трлн ₸. Нефтяной КПН Нацфонда не включён.', en: 'Republican-budget CIT: KZT 5.184tn. National Fund oil-sector CIT is excluded.' },
+                        legal: { ru: 'НК РК • Базовая ставка 20% • Закон №239-VIII', en: 'Tax Code • 20% base rate • Law No. 239-VIII' }
                     },
                     {
-                        id: 'kz_iit',
-                        group: 'core',
-                        color: '#a855f7',
-                        min: 0, max: 25, step: 0.5, baseline: 10.0,
-                        baseRevenue: 2.75, // ~11.1%
-                        elasticity: 0.22,
-                        unit: '%',
-                        name: { ru: 'ИПН (Индивидуальный подоходный налог)', en: 'IIT (Individual Income Tax)' },
-                        shortName: { ru: 'ИПН', en: 'Indiv. Income Tax' },
-                        allocation: { rep_budget: 0.0, loc_budget: 1.0, nat_fund: 0.0 },
-                        desc: {
-                            ru: 'Налог на доходы физических лиц (заработная плата, дивиденды, имущественный доход). Полностью поступает в местные бюджеты регионов, формируя финансовую базу акиматов.',
-                            en: 'Personal income tax on wages, dividends, and capital gains. Allocated 100% to regional and municipal budgets across Kazakhstan.'
-                        },
-                        legal: { ru: 'НК РК • Базовая ставка 10% (прогрессия для сверхдоходов)', en: 'Tax Code RK • 10% base rate' }
-                    },
-                    // GROUP B: 7 ADDITIONAL TAXES, CUSTOMS & EXCISES
-                    {
-                        id: 'kz_met',
-                        group: 'other',
-                        color: '#f59e0b',
-                        min: 0, max: 30, step: 0.5, baseline: 12.0,
-                        baseRevenue: 2.50, // ~10.1%
-                        elasticity: 0.15,
-                        unit: '%',
-                        name: { ru: 'НДПИ и рентный налог на экспорт', en: 'Mineral Extraction & Rent Tax' },
-                        shortName: { ru: 'НДПИ / Недропольз.', en: 'MET & Oil Rent' },
-                        allocation: { rep_budget: 0.22, loc_budget: 0.0, nat_fund: 0.78 },
-                        desc: {
-                            ru: 'Специальные платежи недропользователей за добычу нефти, газа, урана и твёрдых полезных ископаемых. Основная часть направляется в Национальный фонд РК.',
-                            en: 'Subsoil user levies on crude oil, gas, uranium, and solid minerals extraction. Primarily channeled into the National Fund of RK.'
-                        },
-                        legal: { ru: 'НК РК • Раздел «Налогообложение недропользователей»', en: 'Tax Code RK • Subsoil Taxation' }
+                        id: 'kz_customs', group: 'core', color: '#10b981',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 2.493762965,
+                        elasticity: 0, isTax: true, modelType: 'index', unit: '%',
+                        name: { ru: 'Таможенные платежи и внешняя торговля', en: 'Customs & International Trade Taxes' },
+                        shortName: { ru: 'Таможня (индекс)', en: 'Customs Index' },
+                        allocation: { tax_revenue: 1, other_revenue: 0, deficit_financing: 0 },
+                        desc: { ru: 'Налоги на международную торговлю — 2,494 трлн ₸. Это индекс поступлений, а не единая ставка.', en: 'International-trade taxes: KZT 2.494tn. This is a revenue index, not a single tariff.' },
+                        legal: { ru: 'Закон №239-VIII • Международная торговля', en: 'Law No. 239-VIII • International trade' }
                     },
                     {
-                        id: 'kz_customs',
-                        group: 'other',
-                        color: '#10b981',
-                        min: 0, max: 25, step: 0.5, baseline: 8.5,
-                        baseRevenue: 2.25, // ~9.1%
-                        elasticity: 0.30,
-                        unit: '%',
-                        name: { ru: 'Таможенные пошлины и ЭТП', en: 'Customs Duties & Export Tariff' },
-                        shortName: { ru: 'Тамож. пошлины', en: 'Customs Duties' },
-                        allocation: { rep_budget: 0.75, loc_budget: 0.0, nat_fund: 0.25 },
-                        desc: {
-                            ru: 'Ввозные таможенные пошлины ЕАЭС, таможенные сборы и вывозные таможенные пошлины (ЭТП) на сырую нефть и нефтепродукты, администрируемые КГД МФ РК.',
-                            en: 'EAEU import tariffs, customs clearance fees, and export customs duties (ETP) on crude oil administered by SRC MoF RK.'
-                        },
-                        legal: { ru: 'Таможенный кодекс РК и ЕАЭС', en: 'Customs Code of RK & EAEU' }
+                        id: 'kz_resources', group: 'other', color: '#f59e0b',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 1.038096355,
+                        elasticity: 0, isTax: true, modelType: 'index', unit: '%',
+                        name: { ru: 'Платежи за природные ресурсы', en: 'Natural-Resource Payments' },
+                        shortName: { ru: 'Ресурсы (индекс)', en: 'Resources Index' },
+                        allocation: { tax_revenue: 1, other_revenue: 0, deficit_financing: 0 },
+                        desc: { ru: 'Ресурсные платежи республиканского бюджета — 1,038 трлн ₸. Нефтяные доходы Нацфонда не смешиваются с этим контуром.', en: 'Republican-budget resource receipts: KZT 1.038tn. National Fund oil revenue is excluded.' },
+                        legal: { ru: 'Закон №239-VIII, приложение 1', en: 'Law No. 239-VIII, Annex 1' }
                     },
                     {
-                        id: 'kz_social',
-                        group: 'other',
-                        color: '#6366f1',
-                        min: 0, max: 20, step: 0.5, baseline: 9.5,
-                        baseRevenue: 1.75, // ~7.1%
-                        elasticity: 0.20,
-                        unit: '%',
-                        name: { ru: 'Социальный налог', en: 'Social Tax (Payroll)' },
-                        shortName: { ru: 'Соц. налог', en: 'Social Tax' },
-                        allocation: { rep_budget: 0.0, loc_budget: 1.0, nat_fund: 0.0 },
-                        desc: {
-                            ru: 'Налог, уплачиваемый работодателями с фонда оплаты труда работников (за вычетом социальных отчислений в ГФСС). Полностью зачисляется в местные бюджеты.',
-                            en: 'Employer-paid payroll tax calculated on employee compensation minus state social insurance contributions. Flows 100% to local budgets.'
-                        },
-                        legal: { ru: 'НК РК • Ставка 9.5% (6% с 2025/26 реформы)', en: 'Tax Code RK • Payroll levy' }
+                        id: 'kz_excise_other_tax', group: 'other', color: '#ec4899',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 0.156784235,
+                        elasticity: 0, isTax: true, modelType: 'index', unit: '%',
+                        name: { ru: 'Акцизы и прочие налоги', en: 'Excises & Other Taxes' },
+                        shortName: { ru: 'Акцизы (индекс)', en: 'Excise Index' },
+                        allocation: { tax_revenue: 1, other_revenue: 0, deficit_financing: 0 },
+                        desc: { ru: 'Акцизы и небольшие прочие налоги — 0,157 трлн ₸. Индекс используется из-за разных ставок по товарам.', en: 'Excises and minor other taxes: KZT 0.157tn. An index is used because product rates differ.' },
+                        legal: { ru: 'Закон №239-VIII, приложение 1', en: 'Law No. 239-VIII, Annex 1' }
                     },
                     {
-                        id: 'kz_excise',
-                        group: 'other',
-                        color: '#ec4899',
-                        min: 0, max: 35, step: 0.5, baseline: 14.0,
-                        baseRevenue: 1.00, // ~4.0%
-                        elasticity: 0.25,
-                        unit: '%',
-                        name: { ru: 'Акцизы (ГСМ, табак, алкоголь)', en: 'Excise Taxes (Fuel, Tobacco, Alcohol)' },
-                        shortName: { ru: 'Акцизы', en: 'Excise Taxes' },
-                        allocation: { rep_budget: 0.65, loc_budget: 0.35, nat_fund: 0.0 },
-                        desc: {
-                            ru: 'Косвенные налоги на подакцизные товары: бензин, дизельное топливо, табачные изделия, алкогольную продукцию и автомобили с большим объёмом двигателя.',
-                            en: 'Indirect taxes on excisable goods: gasoline, diesel fuel, tobacco products, spirits, and high-displacement vehicles.'
-                        },
-                        legal: { ru: 'НК РК • Перечень подакцизных товаров', en: 'Tax Code RK • Excisable Goods' }
+                        id: 'kz_nontax', group: 'other', color: '#6366f1',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 0.330736775,
+                        elasticity: 0, modelType: 'index', unit: '%',
+                        name: { ru: 'Неналоговые поступления', en: 'Non-Tax Revenue' },
+                        shortName: { ru: 'Неналоговые', en: 'Non-Tax' },
+                        allocation: { tax_revenue: 0, other_revenue: 1, deficit_financing: 0 },
+                        desc: { ru: 'Доходы от госсобственности, аренды, дивидендов, госуслуг, грантов и иные поступления — 0,331 трлн ₸.', en: 'State-property income, rent, dividends, public services, grants and other receipts: KZT 0.331tn.' },
+                        legal: { ru: 'Закон №239-VIII, приложение 1', en: 'Law No. 239-VIII, Annex 1' }
                     },
                     {
-                        id: 'kz_fees',
-                        group: 'other',
-                        color: '#14b8a6',
-                        min: 0, max: 15, step: 0.5, baseline: 4.0,
-                        baseRevenue: 0.95, // ~3.8%
-                        elasticity: 0.12,
-                        unit: '%',
-                        name: { ru: 'Сборы, госпошлины и плата за эмиссии', en: 'State Fees & Environmental Levies' },
-                        shortName: { ru: 'Сборы и пошлины', en: 'Fees & Eco-Levies' },
-                        allocation: { rep_budget: 0.55, loc_budget: 0.45, nat_fund: 0.0 },
-                        desc: {
-                            ru: 'Регистрационные сборы, лицензионные платежи, плата за негативное воздействие на окружающую среду, пользование водными и лесными ресурсами.',
-                            en: 'Registration and licensing fees, state duties, and payments for environmental emissions and natural resource usage.'
-                        },
-                        legal: { ru: 'НК РК • Раздел «Сборы и платы»', en: 'Tax Code RK • Fees & Payments' }
+                        id: 'kz_special_capital', group: 'other', color: '#14b8a6',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 0.022575447,
+                        elasticity: 0, modelType: 'index', unit: '%',
+                        name: { ru: 'Специальные и капитальные поступления', en: 'Special & Capital Receipts' },
+                        shortName: { ru: 'Спец. поступления', en: 'Special Receipts' },
+                        allocation: { tax_revenue: 0, other_revenue: 1, deficit_financing: 0 },
+                        desc: { ru: 'Специальные поступления и продажа основного капитала — 0,0226 трлн ₸.', en: 'Special receipts and fixed-capital sales: KZT 0.0226tn.' },
+                        legal: { ru: 'Закон №239-VIII, статья 1', en: 'Law No. 239-VIII, Art. 1' }
                     },
                     {
-                        id: 'kz_property',
-                        group: 'other',
-                        color: '#f97316',
-                        min: 0, max: 5, step: 0.1, baseline: 1.5,
-                        baseRevenue: 0.70, // ~2.8%
-                        elasticity: 0.08,
-                        unit: '%',
-                        name: { ru: 'Налог на имущество и землю', en: 'Property & Land Taxes' },
-                        shortName: { ru: 'Имущество и земля', en: 'Property & Land' },
-                        allocation: { rep_budget: 0.0, loc_budget: 1.0, nat_fund: 0.0 },
-                        desc: {
-                            ru: 'Имущественный налог для юридических лиц (1.5% от среднегодовой балансовой стоимости), прогрессивный налог на недвижимость физлиц и земельный налог.',
-                            en: 'Corporate property tax (1.5% of book value), progressive residential property tax for individuals, and land tax.'
-                        },
-                        legal: { ru: 'НК РК • Имущественные налоги (100% в регионы)', en: 'Tax Code RK • Local Property Levies' }
+                        id: 'kz_nf_transfer', group: 'other', color: '#f59e0b',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 2.770000000,
+                        elasticity: 0, modelType: 'index', unit: '%',
+                        name: { ru: 'Трансферт из Национального фонда', en: 'National Fund Transfer' },
+                        shortName: { ru: 'Нацфонд (индекс)', en: 'National Fund' },
+                        allocation: { tax_revenue: 0, other_revenue: 1, deficit_financing: 0 },
+                        desc: { ru: 'Гарантированный трансферт из Нацфонда в республиканский бюджет — 2,770 трлн ₸. Нацфонд не показан прямым плательщиком расходов.', en: 'Guaranteed National Fund transfer: KZT 2.770tn. The Fund is not shown as a direct payer of outlays.' },
+                        legal: { ru: 'Закон №239-VIII, статья 6', en: 'Law No. 239-VIII, Art. 6' }
                     },
                     {
-                        id: 'kz_vehicle',
-                        group: 'other',
-                        color: '#84cc16',
-                        min: 0, max: 10, step: 0.2, baseline: 2.5,
-                        baseRevenue: 0.50, // ~2.0%
-                        elasticity: 0.10,
-                        unit: '%',
-                        name: { ru: 'Налог на транспортные средства', en: 'Vehicle Tax' },
-                        shortName: { ru: 'Транспорт. налог', en: 'Vehicle Tax' },
-                        allocation: { rep_budget: 0.0, loc_budget: 1.0, nat_fund: 0.0 },
-                        desc: {
-                            ru: 'Ежегодный налог, исчисляемый в МРП в зависимости от объёма двигателя, грузоподъёмности или пассажировместимости транспорта. Поступает в местные бюджеты.',
-                            en: 'Annual vehicle tax calculated in Monthly Calculation Indices (MCI) based on engine displacement or payload capacity.'
-                        },
-                        legal: { ru: 'НК РК • Налог на транспорт (шкала в МРП)', en: 'Tax Code RK • Vehicle Tax' }
+                        id: 'kz_local_withdrawals', group: 'other', color: '#f97316',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 0.879947069,
+                        elasticity: 0, modelType: 'index', unit: '%',
+                        name: { ru: 'Изъятия из местных бюджетов', en: 'Withdrawals from Local Budgets' },
+                        shortName: { ru: 'Местные бюджеты', en: 'Local Withdrawals' },
+                        allocation: { tax_revenue: 0, other_revenue: 1, deficit_financing: 0 },
+                        desc: { ru: 'Изъятия из Атырауской области, Алматы и Астаны — 0,880 трлн ₸.', en: 'Withdrawals from Atyrau Region, Almaty and Astana: KZT 0.880tn.' },
+                        legal: { ru: 'Закон №239-VIII, статья 5', en: 'Law No. 239-VIII, Art. 5' }
+                    },
+                    {
+                        id: 'kz_deficit', group: 'other', color: '#84cc16',
+                        min: 100, max: 100, step: 1, baseline: 100, baseRevenue: 4.594705157,
+                        elasticity: 0, modelType: 'index', isFinancing: true, computed: true, unit: '%',
+                        name: { ru: 'Финансирование дефицита (авто)', en: 'Deficit Financing (Auto)' },
+                        shortName: { ru: 'Дефицит (авто)', en: 'Deficit (Auto)' },
+                        allocation: { tax_revenue: 0, other_revenue: 0, deficit_financing: 1 },
+                        desc: { ru: 'Автоматически равно разнице между расходами и доходами. Базовый уровень — 4,595 трлн ₸, или 2,5% ВВП.', en: 'Automatically equals the gap between outlays and revenue. Baseline: KZT 4.595tn, or 2.5% of GDP.' },
+                        legal: { ru: 'Закон №239-VIII, статья 1', en: 'Law No. 239-VIII, Art. 1' }
                     }
                 ]
             },
 
             // =====================================================================
-            // LEGACY USA PROTOTYPE (not used at runtime; retained only to preserve
-            // the original source history). The verified FY2026 dataset below
-            // replaces this object before the application is initialized.
+            // AZERBAIJAN 2026 STATE BUDGET (LAW NO. 292-VIIQ • DVX / DGK / ARDNF)
             // =====================================================================
-            US_LEGACY_ARCHIVE: {
-                currencySymbol: 'млрд $',
-                currencySymbolEn: '$B',
-                gdpBase: 30400, // Nominal US GDP ~$30.4 Trillion ($30,400B)
-                baselineExpenditure: 6850, // Federal outlays ~$6.85 Trillion ($6,850B)
-                sourceBadge: { ru: 'IRS • U.S. Treasury FY2026', en: 'IRS • U.S. Treasury FY2026' },
+            AZ: {
+                autoBalance: true,
+                currencySymbol: 'млрд ₼',
+                currencySymbolEn: 'B AZN',
+                gdpBase: 134.1, // Nominal GDP 2026 (~134.1B AZN; 38.609B = 28.8% of GDP)
+                baselineRevenue: 38.6090, // Approved state budget revenue (38,609.0M AZN)
+                baselineTaxRevenue: 23.2090, // Final-law taxes and customs duties
+                baselineExpenditure: 41.7036, // Approved state budget outlays (41,703.6M AZN)
+                sourceBadge: {
+                    ru: 'Закон АР №292-VIIQ • ГНС / ГТК / ГНФАР',
+                    en: 'AR Law No. 292-VIIQ • STS / SCC / SOFAZ'
+                },
                 pools: [
                     {
-                        id: 'us_general',
-                        color: '#38bdf8',
-                        name: { ru: 'Общий федеральный фонд', en: 'Federal General Fund' },
+                        id: 'az_tax_customs', color: '#38bdf8',
+                        name: { ru: 'Налоги и таможенные сборы', en: 'Taxes & Customs Duties' },
                         desc: {
-                            ru: 'Основной счёт Казначейства США (U.S. Treasury), куда поступают подоходные налоги граждан и корпораций, тарифы и доходы ФРС для дискреционных и обязательных программ.',
-                            en: 'Primary U.S. Treasury account receiving individual and corporate income taxes, tariffs, and Fed earnings.'
+                            ru: 'Налоги и таможенные пошлины по окончательной таблице Закона №292-VIIQ — 23,209 млрд ₼. НДС на импорт включён в общий НДС и повторно здесь не считается.',
+                            en: 'Taxes and customs duties in the final table of Law No. 292-VIIQ total AZN 23.209B. Import VAT is included in total VAT and is not counted twice.'
                         },
-                        legal: { ru: 'Internal Revenue Code (Title 26 U.S.C.)', en: 'Internal Revenue Code (Title 26 U.S.C.)' }
+                        legal: { ru: 'Закон АР №292-VIIQ, ст. 2 • НК АР', en: 'AR Law No. 292-VIIQ, Art. 2 • Tax Code' }
                     },
                     {
-                        id: 'us_trust_ss',
-                        color: '#818cf8',
-                        name: { ru: 'Траст-фонды Social Security и Medicare', en: 'Social Security & Medicare Trust Funds' },
+                        id: 'az_sofaz_nontax', color: '#818cf8',
+                        name: { ru: 'Трансферт ГНФАР и неналоговые', en: 'SOFAZ Transfer & Non-Tax' },
                         desc: {
-                            ru: 'Целевые трастовые фонды (OASDI и HI), финансируемые исключительно за счёт целевых налогов на фонд оплаты труда (FICA / SECA).',
-                            en: 'Dedicated trust funds (OASDI & Hospital Insurance) financed strictly by earmarked FICA/SECA payroll taxes.'
+                            ru: 'Трансферт из Государственного нефтяного фонда (ГНФАР — 12,835 млрд ₼) и прочие доходы окончательной бюджетной таблицы — 2,565 млрд ₼.',
+                            en: 'State Oil Fund transfer (SOFAZ — AZN 12.835B) plus other receipts in the final budget table — AZN 2.565B.'
                         },
-                        legal: { ru: 'Social Security Act / IRC Chapter 21', en: 'Social Security Act / IRC Chapter 21' }
+                        legal: { ru: 'Закон АР №292-VIIQ • Бюджет ГНФАР 2026', en: 'AR Law No. 292-VIIQ • SOFAZ 2026 Budget' }
                     },
                     {
-                        id: 'us_special',
-                        color: '#f59e0b',
-                        name: { ru: 'Целевые инфраструктурные и акцизные фонды', en: 'Highway & Special Trust Funds' },
+                        id: 'az_deficit_financing', color: '#f59e0b',
+                        name: { ru: 'Финансирование дефицита', en: 'Deficit Financing' },
                         desc: {
-                            ru: 'Федеральный дорожный фонд (Highway Trust Fund), фонд гражданской авиации и фонд страхования от безработицы (FUTA).',
-                            en: 'Federal Highway Trust Fund, Airport & Airway Trust Fund, and Federal Unemployment Trust Fund.'
+                            ru: 'Автоматически закрывает разницу между расходами (41,7036 млрд ₼) и доходами. Базовый дефицит — 3,0946 млрд ₼ (~2,3% ВВП); законом предусмотрены заимствования, приватизация и остатки казначейства.',
+                            en: 'Automatically covers the gap between outlays (AZN 41.7036B) and revenue. Baseline deficit is AZN 3.0946B (~2.3% of GDP); the law lists borrowing, privatization and treasury balances.'
                         },
-                        legal: { ru: 'IRC Subtitle D & Chapter 23', en: 'IRC Subtitle D & Chapter 23' }
+                        legal: { ru: 'Закон АР №292-VIIQ, ст. 1 и 3', en: 'AR Law No. 292-VIIQ, Arts. 1 & 3' }
                     }
                 ],
                 spending: [
                     {
-                        id: 'us_sp_ss_med',
-                        color: '#10b981',
-                        share: 0.37,
-                        name: { ru: 'Social Security и Medicare', en: 'Social Security & Medicare' },
+                        id: 'az_sp_social', color: '#10b981', baseAmount: 4.872958194,
+                        name: { ru: 'Социальная защита и обеспечение', en: 'Social Protection & Welfare' },
+                        shortName: { ru: 'Социальная защита', en: 'Social protection' },
                         desc: {
-                            ru: 'Пенсионное обеспечение пожилых граждан, выплаты по инвалидности (OASDI) и медицинское страхование граждан старше 65 лет.',
-                            en: 'Retirement and disability benefits (OASDI) plus federal health insurance for seniors aged 65+.'
+                            ru: 'Адресная социальная помощь, пособия семьям шехидов и ветеранам, субсидирование пенсионного фонда (ГФСЗ) и соцвыплаты.',
+                            en: 'Targeted social assistance, benefits for veterans and martyrs’ families, pension fund (SSPF) transfers, and welfare allowances.'
                         },
-                        legal: { ru: 'Mandatory Outlays • U.S. Treasury', en: 'Mandatory Outlays • U.S. Treasury' }
+                        legal: { ru: 'Закон №292-VIIQ • Социальная защита: 4 872,958 млн ₼', en: 'Law No. 292-VIIQ • Social protection: AZN 4,872.958M' }
                     },
                     {
-                        id: 'us_sp_medicaid',
-                        color: '#ec4899',
-                        share: 0.19,
-                        name: { ru: 'Medicaid и соцподдержка', en: 'Medicaid & Income Security' },
+                        id: 'az_sp_edu', color: '#3b82f6', baseAmount: 5.245896460,
+                        name: { ru: 'Образование и наука', en: 'Education & Science' },
+                        shortName: { ru: 'Образование + наука', en: 'Education + science' },
                         desc: {
-                            ru: 'Медицинская помощь семьям с низким доходом, продовольственные программы (SNAP), налоговые вычеты EITC и пособия.',
-                            en: 'Low-income healthcare (Medicaid), nutrition assistance (SNAP), refundable tax credits, and unemployment aid.'
+                            ru: 'Дошкольное, общее среднее, профессиональное и высшее образование, госзаказ на подготовку кадров, стипендии и научные исследования.',
+                            en: 'Preschool, general secondary, vocational, and higher education, state-funded university seats, scholarships, and R&D.'
                         },
-                        legal: { ru: 'U.S. Dept. of Health & Human Services', en: 'U.S. Dept. of Health & Human Services' }
+                        legal: { ru: 'Закон №292-VIIQ • Образование 5 016,398 млн ₼ + наука 229,499 млн ₼', en: 'Law No. 292-VIIQ • Education AZN 5,016.398M + science AZN 229.499M' }
                     },
                     {
-                        id: 'us_sp_defense',
-                        color: '#f97316',
-                        share: 0.14,
-                        name: { ru: 'Национальная оборона (DoD)', en: 'National Defense (DoD)' },
+                        id: 'az_sp_health', color: '#ec4899', baseAmount: 2.024314550,
+                        name: { ru: 'Здравоохранение (ОМС)', en: 'Healthcare (Mandatory Insurance)' },
+                        shortName: { ru: 'Здравоохранение', en: 'Healthcare' },
                         desc: {
-                            ru: 'Финансирование Вооружённых сил США, оборонных НИОКР, закупок вооружений и программ обеспечения ветеранов.',
-                            en: 'U.S. Armed Forces operations, defense R&D, procurement, and national security programs.'
+                            ru: 'Финансирование обязательного медицинского страхования (İTS) за счёт госбюджета, государственные целевые программы здравоохранения и клиники.',
+                            en: 'State budget funding for Mandatory Health Insurance (İTS), national public health programs, and medical facilities.'
                         },
-                        legal: { ru: 'National Defense Authorization Act', en: 'National Defense Authorization Act' }
+                        legal: { ru: 'Закон №292-VIIQ • Здравоохранение: 2 024,315 млн ₼', en: 'Law No. 292-VIIQ • Healthcare: AZN 2,024.315M' }
                     },
                     {
-                        id: 'us_sp_interest',
-                        color: '#ef4444',
-                        share: 0.14,
-                        name: { ru: 'Обслуживание госдолга США', en: 'Net Interest on Public Debt' },
+                        id: 'az_sp_defense', color: '#f97316', baseAmount: 8.717581860,
+                        name: { ru: 'Оборона и нацбезопасность', en: 'Defense & National Security' },
+                        shortName: { ru: 'Оборона и безопасность', en: 'Defense & security' },
                         desc: {
-                            ru: 'Процентные выплаты держателям казначейских облигаций США (U.S. Treasuries) по федеральному долгу.',
-                            en: 'Interest payments to holders of U.S. Treasury securities on the federal national debt.'
+                            ru: 'Вооружённые силы, пограничная служба, национальная безопасность и специальные проекты оборонного назначения. Суд, прокуратура и правоохранительные органы относятся к отдельной функциональной группе и включены в «Прочие расходы».',
+                            en: 'Armed forces, border service, national security and special defense projects. Courts, prosecution and law enforcement form a separate functional group included under “Other outlays”.'
                         },
-                        legal: { ru: 'U.S. Treasury Debt Service', en: 'U.S. Treasury Debt Service' }
+                        legal: { ru: 'Закон №292-VIIQ • Оборона и безопасность: 8 717,582 млн ₼', en: 'Law No. 292-VIIQ • Defense & security: AZN 8,717.582M' }
                     },
                     {
-                        id: 'us_sp_infra',
-                        color: '#3b82f6',
-                        share: 0.16,
-                        name: { ru: 'Образование, инфраструктура и наука', en: 'Education, Infrastructure & Non-Defense' },
+                        id: 'az_sp_econ', color: '#a855f7', baseAmount: 20.842848936,
+                        name: { ru: 'Экономика, Карабах, долг и прочее', en: 'Economy, Karabakh, Debt & Other' },
+                        shortName: { ru: 'Прочие расходы', en: 'Other outlays' },
                         desc: {
-                            ru: 'Федеральные гранты на образование, транспортные магистрали, энергетика, NASA, NIH и поддержка ветеранов.',
-                            en: 'Federal student aid, interstate highways, energy, NASA, NIH research, and veterans’ care.'
+                            ru: 'Остаточная совокупность всех других функциональных групп: суд и правоохранительные органы, госуправление, экономика, восстановление Карабаха и Восточного Зангезура, АПК, транспорт, ЖКХ, культура, обслуживание долга и резервы.',
+                            en: 'Residual total of all other functional groups: courts and law enforcement, administration, economic affairs, Karabakh and East Zangezur reconstruction, agriculture, transport, utilities, culture, debt service and reserves.'
                         },
-                        legal: { ru: 'Discretionary Appropriations', en: 'Discretionary Appropriations' }
+                        legal: { ru: 'Закон №292-VIIQ • Экономическая деятельность и капрасходы', en: 'Law No. 292-VIIQ • Economic Affairs & CapEx' }
                     }
                 ],
                 taxes: [
-                    // TOP 3 CORE TAXES (USA)
+                    // TOP 3 CORE REVENUE SOURCES (AZERBAIJAN)
                     {
-                        id: 'us_iit',
-                        group: 'core',
-                        color: '#00e5ff',
-                        min: 5, max: 45, step: 0.5, baseline: 22.0,
-                        baseRevenue: 2480, // ~48.6% of ~$5,100B
-                        elasticity: 0.26,
-                        unit: '%',
-                        name: { ru: 'Индивидуальный подоходный налог (IRS Form 1040)', en: 'Individual Income Tax (Form 1040)' },
-                        shortName: { ru: 'Подоходный (IIT)', en: 'Individual Income' },
-                        allocation: { us_general: 1.0, us_trust_ss: 0.0, us_special: 0.0 },
+                        id: 'az_sofa_transfer', group: 'core', color: '#f59e0b',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 12.8350,
+                        elasticity: 0, isTax: false, modelType: 'index', unit: '%',
+                        name: { ru: 'Трансферт из ГНФАР (ARDNF)', en: 'SOFAZ Transfer (ARDNF)' },
+                        shortName: { ru: 'ГНФАР (индекс)', en: 'SOFAZ Transfer' },
+                        allocation: { az_tax_customs: 0, az_sofaz_nontax: 1, az_deficit_financing: 0 },
                         desc: {
-                            ru: 'Крупнейший источник доходов федерального бюджета США (~49%). Прогрессивная 7-ступенчатая шкала ставок от 10% до 37% (в модели отображена средневзвешенная предельная ставка 22%).',
-                            en: 'Largest source of U.S. federal revenue (~49%). Progressive 7-bracket structure ranging from 10% to 37% (slider reflects representative 22% marginal rate).'
+                            ru: 'Крупнейший отдельный источник доходов госбюджета — 12,835 млрд ₼ (~33,2%). Это трансферт из совокупных ресурсов ГНФАР: нефтегазовых доходов, бонусов, дивидендов и дохода от управления активами; он не является прямым переводом конкретного PSA-платежа. Ползунок — индекс трансферта.',
+                            en: 'Largest single state-budget revenue source — AZN 12.835B (~33.2%). It is a transfer from SOFAZ’s pooled resources, including oil and gas proceeds, bonuses, dividends and investment income; it is not a direct pass-through of a specific PSA payment. The slider is a transfer index.'
                         },
-                        legal: { ru: 'IRC § 1 • Шкала 10%–37%', en: 'IRC § 1 • Brackets 10%–37%' }
+                        legal: { ru: 'Закон АР №292-VIIQ • Бюджет ГНФАР 2026 (12 835,0 млн ₼)', en: 'AR Law No. 292-VIIQ • SOFAZ 2026 (AZN 12,835.0M)' }
                     },
                     {
-                        id: 'us_ss_payroll',
-                        group: 'core',
-                        color: '#818cf8',
-                        min: 4, max: 20, step: 0.2, baseline: 12.4,
-                        baseRevenue: 1320, // ~25.9%
-                        elasticity: 0.14,
-                        unit: '%',
-                        name: { ru: 'Взносы Social Security (OASDI Payroll)', en: 'Social Security Payroll Tax (OASDI)' },
-                        shortName: { ru: 'Social Security (12.4%)', en: 'Social Security' },
-                        allocation: { us_general: 0.0, us_trust_ss: 1.0, us_special: 0.0 },
+                        id: 'az_vat', group: 'core', color: '#00e5ff',
+                        min: 0, max: 25, step: 0.5, baseline: 18, baseRevenue: 9.2163,
+                        elasticity: 0, isTax: true, unit: '%',
+                        name: { ru: 'НДС (Əlavə dəyər vergisi, 18%)', en: 'VAT (Əlavə dəyər vergisi, 18%)' },
+                        shortName: { ru: 'НДС (18%)', en: 'VAT (18%)' },
+                        allocation: { az_tax_customs: 1, az_sofaz_nontax: 0, az_deficit_financing: 0 },
                         desc: {
-                            ru: 'Целевой налог на фонд оплаты труда (6.2% с работника + 6.2% с работодателя = 12.4%) в пределах предельной годовой базы заработка (Wage Base Cap).',
-                            en: 'Earmarked FICA payroll tax (6.2% employee + 6.2% employer = 12.4%) up to the annual taxable wage base limit.'
+                            ru: 'Главный налоговый источник бюджета — 9,2163 млрд ₼ (включая внутренний НДС по линии ГНС и НДС на импорт по линии ГТК). Базовая ставка в Азербайджане — 18% (0% на экспорт).',
+                            en: 'Primary tax revenue pillar — AZN 9.2163B (covering domestic VAT via DVX and import VAT via DGK). Standard statutory rate is 18% (0% on exports).'
                         },
-                        legal: { ru: 'IRC § 3101(a) & § 3111(a) • 12.4%', en: 'IRC § 3101(a) & § 3111(a) • 12.4%' }
+                        legal: { ru: 'НК АР, ст. 173 • Ставка 18% • Закон №292-VIIQ', en: 'Tax Code Art. 173 • 18% Rate • Law No. 292-VIIQ' }
                     },
                     {
-                        id: 'us_cit',
-                        group: 'core',
-                        color: '#3b82f6',
-                        min: 5, max: 35, step: 0.5, baseline: 21.0,
-                        baseRevenue: 530, // ~10.4%
-                        elasticity: 0.34,
-                        unit: '%',
-                        name: { ru: 'Корпоративный подоходный налог (Form 1120)', en: 'Corporate Income Tax (Form 1120)' },
-                        shortName: { ru: 'Корп. налог (21%)', en: 'Corporate Tax' },
-                        allocation: { us_general: 1.0, us_trust_ss: 0.0, us_special: 0.0 },
+                        id: 'az_cit', group: 'core', color: '#3b82f6',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 6.5800,
+                        elasticity: 0, isTax: true, modelType: 'index', unit: '%',
+                        name: { ru: 'Налог на прибыль юрлиц (Mənfəət vergisi)', en: 'Corporate Profit Tax (Mənfəət vergisi)' },
+                        shortName: { ru: 'Прибыль (индекс)', en: 'Profit tax index' },
+                        allocation: { az_tax_customs: 1, az_sofaz_nontax: 0, az_deficit_financing: 0 },
                         desc: {
-                            ru: 'Федеральный налог на чистую прибыль корпораций США по единой плоской ставке 21%, установленной Законом о налоговых сокращениях и рабочих местах (TCJA).',
-                            en: 'Federal tax on C-corporation net profits levied at a flat 21% statutory rate under the Internal Revenue Code.'
+                            ru: 'Прогноз поступлений — 6,580 млрд ₼. Стандартная ставка по НК АР — 20%, но часть нефтегазовых подрядчиков облагается по договорным условиям PSA, а также действуют льготы. Поэтому ползунок показывает индекс поступлений, а не единую ставку для всей суммы.',
+                            en: 'Forecast receipts are AZN 6.580B. The standard Tax Code rate is 20%, but some oil and gas contractors operate under PSA tax terms and exemptions also apply. The control therefore shows a receipts index, not one statutory rate for the entire amount.'
                         },
-                        legal: { ru: 'IRC § 11 • Плоская ставка 21%', en: 'IRC § 11 • Flat 21% rate' }
+                        legal: { ru: 'НК АР, ст. 105 • Ставка 20% • Закон №292-VIIQ', en: 'Tax Code Art. 105 • 20% Rate • Law No. 292-VIIQ' }
                     },
-                    // GROUP B: 7 ADDITIONAL TAXES, TARIFFS & EXCISES (USA)
+                    // GROUP B: ADDITIONAL TAXES, CUSTOMS & FINANCING (7 ITEMS)
                     {
-                        id: 'us_medicare',
-                        group: 'other',
-                        color: '#a855f7',
-                        min: 1.0, max: 8.0, step: 0.1, baseline: 2.9,
-                        baseRevenue: 390, // ~7.6%
-                        elasticity: 0.12,
-                        unit: '%',
-                        name: { ru: 'Взносы Medicare (Hospital Insurance)', en: 'Medicare Payroll Tax (HI)' },
-                        shortName: { ru: 'Medicare (2.9%)', en: 'Medicare Tax' },
-                        allocation: { us_general: 0.0, us_trust_ss: 1.0, us_special: 0.0 },
+                        id: 'az_pit', group: 'other', color: '#a855f7',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 2.3793,
+                        elasticity: 0, isTax: true, modelType: 'index', unit: '%',
+                        name: { ru: 'Подоходный налог физлиц (Gəlir vergisi)', en: 'Personal Income Tax (Gəlir vergisi)' },
+                        shortName: { ru: 'НДФЛ (индекс)', en: 'Income Tax Index' },
+                        allocation: { az_tax_customs: 1, az_sofaz_nontax: 0, az_deficit_financing: 0 },
                         desc: {
-                            ru: 'Налог на медицинское страхование пожилых граждан: 1.45% с работника + 1.45% с работодателя (2.9%) без верхнего порога зарплаты (+0.9% для высоких доходов).',
-                            en: 'Hospital Insurance payroll tax: 1.45% employee + 1.45% employer (2.9%) with no wage cap, plus 0.9% surtax for high earners.'
+                            ru: 'Прогноз поступлений — 2,3793 млрд ₼. В 2026 году для частного ненефтяного сектора действует шкала 3% / 10% / 14%, а для госсектора и нефтегаза — 14% / 25%. Поэтому ползунок задан как индекс поступлений.',
+                            en: 'Budget forecast: AZN 2.3793B. In 2026 the private non-oil sector uses 3% / 10% / 14% brackets, while public and oil-sector employment uses 14% / 25%. The control is therefore a receipts index.'
                         },
-                        legal: { ru: 'IRC § 3101(b) • 2.9% + 0.9%', en: 'IRC § 3101(b) • 2.9% + 0.9%' }
+                        legal: { ru: 'НК АР, ст. 101 • Закон №292-VIIQ (2 379,3 млн ₼)', en: 'Tax Code Art. 101 • Law No. 292-VIIQ (AZN 2,379.3M)' }
                     },
                     {
-                        id: 'us_capgains',
-                        group: 'other',
-                        color: '#06b6d4',
-                        min: 0, max: 30, step: 0.5, baseline: 15.0,
-                        baseRevenue: 115, // ~2.3%
-                        elasticity: 0.38,
-                        unit: '%',
-                        name: { ru: 'Налог на прирост капитала и дивиденды', en: 'Long-Term Capital Gains & Dividends' },
-                        shortName: { ru: 'Прирост капитала', en: 'Capital Gains' },
-                        allocation: { us_general: 1.0, us_trust_ss: 0.0, us_special: 0.0 },
+                        id: 'az_excise', group: 'other', color: '#ec4899',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 1.8180,
+                        elasticity: 0, isTax: true, modelType: 'index', unit: '%',
+                        name: { ru: 'Акцизы (Aksizlər)', en: 'Excise Taxes (Aksizlər)' },
+                        shortName: { ru: 'Акцизы (индекс)', en: 'Excises Index' },
+                        allocation: { az_tax_customs: 1, az_sofaz_nontax: 0, az_deficit_financing: 0 },
                         desc: {
-                            ru: 'Льготные ставки на долгосрочный прирост капитала (акции, недвижимость) и квалифицированные дивиденды: 0%, 15% или 20% (+3.8% NIIT).',
-                            en: 'Preferential federal rates on long-term capital gains and qualified dividends: 0%, 15%, or 20% (+3.8% NIIT).'
+                            ru: 'Косвенные налоги на нефтепродукты, табачные изделия, алкоголь, энергетические напитки и импортные легковые автомобили — 1,818 млрд ₼. Используется индекс из-за разных ставок по товарным группам.',
+                            en: 'Indirect taxes on refined fuels, tobacco, spirits, energy drinks, and imported passenger cars — AZN 1.818B. Modeled as an index due to varied product rates.'
                         },
-                        legal: { ru: 'IRC § 1(h) • Ставки 0% / 15% / 20%', en: 'IRC § 1(h) • 0% / 15% / 20%' }
+                        legal: { ru: 'НК АР, гл. XII • Закон №292-VIIQ (1 818,0 млн ₼)', en: 'Tax Code Ch. XII • Law No. 292-VIIQ (AZN 1,818.0M)' }
                     },
                     {
-                        id: 'us_customs',
-                        group: 'other',
-                        color: '#10b981',
-                        min: 0, max: 25, step: 0.5, baseline: 4.5,
-                        baseRevenue: 95, // ~1.9%
-                        elasticity: 0.32,
-                        unit: '%',
-                        name: { ru: 'Таможенные пошлины и торговые тарифы', en: 'Customs Duties & Import Tariffs' },
-                        shortName: { ru: 'Тарифы и пошлины', en: 'Customs Tariffs' },
-                        allocation: { us_general: 0.85, us_trust_ss: 0.0, us_special: 0.15 },
+                        id: 'az_customs', group: 'other', color: '#10b981',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 1.8180,
+                        elasticity: 0, isTax: true, modelType: 'index', unit: '%',
+                        name: { ru: 'Таможенные пошлины (Gömrük rüsumları)', en: 'Customs Duties (Gömrük rüsumları)' },
+                        shortName: { ru: 'Тамож. пошлины', en: 'Customs Duties' },
+                        allocation: { az_tax_customs: 1, az_sofaz_nontax: 0, az_deficit_financing: 0 },
                         desc: {
-                            ru: 'Импортные тарифы и таможенные пошлины, взимаемые Таможенно-пограничной службой США (CBP) при ввозе товаров на территорию Соединённых Штатов.',
-                            en: 'Import tariffs and customs duties assessed by U.S. Customs and Border Protection (CBP) on foreign merchandise.'
+                            ru: 'Ввозные и вывозные таможенные пошлины по линии Государственного таможенного комитета (DGK) — 1,818 млрд ₼. Импортный НДС и акцизы сюда не входят, чтобы не было двойного счёта.',
+                            en: 'Import and export customs duties collected by the State Customs Committee (DGK) total AZN 1.818B. Import VAT and excises are excluded to prevent double-counting.'
                         },
-                        legal: { ru: 'Harmonized Tariff Schedule (HTSUS)', en: 'Harmonized Tariff Schedule (HTSUS)' }
+                        legal: { ru: 'Таможенный кодекс АР • Закон №292-VIIQ', en: 'Customs Code of AR • Law No. 292-VIIQ' }
                     },
                     {
-                        id: 'us_excise',
-                        group: 'other',
-                        color: '#ec4899',
-                        min: 0, max: 25, step: 0.5, baseline: 8.0,
-                        baseRevenue: 92, // ~1.8%
-                        elasticity: 0.22,
-                        unit: '%',
-                        name: { ru: 'Федеральные акцизы (топливо, авиа, табак)', en: 'Federal Excise Taxes (Fuel, Air, Tobacco)' },
-                        shortName: { ru: 'Фед. акцизы', en: 'Excise Taxes' },
-                        allocation: { us_general: 0.25, us_trust_ss: 0.0, us_special: 0.75 },
+                        id: 'az_simplified', group: 'other', color: '#14b8a6',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 1.0030,
+                        elasticity: 0, isTax: true, modelType: 'index', unit: '%',
+                        name: { ru: 'Упрощённый, имущественный и промысловый налоги', en: 'Simplified, Property & Mining Taxes' },
+                        shortName: { ru: 'Упрощ. и имущ. налоги', en: 'Simplified & Property' },
+                        allocation: { az_tax_customs: 1, az_sofaz_nontax: 0, az_deficit_financing: 0 },
                         desc: {
-                            ru: 'Федеральный акциз на бензин ($0.184/галлон), дизельное топливо, авиабилеты, табак и алкоголь. Основная доля питает дорожный траст-фонд.',
-                            en: 'Federal excise taxes on motor fuels ($0.184/gal), airline tickets, tobacco, and alcohol funding the Highway Trust Fund.'
+                            ru: 'Упрощённый налог (429 млн ₼), налог на имущество организаций (376 млн ₼), земельный налог организаций (47 млн ₼) и промысловый налог (151 млн ₼) — всего 1,003 млрд ₼.',
+                            en: 'Simplified tax (AZN 429M), corporate property tax (AZN 376M), corporate land tax (AZN 47M) and mining tax (AZN 151M) total AZN 1.003B.'
                         },
-                        legal: { ru: 'IRC Subtitle D • Form 720', en: 'IRC Subtitle D • Form 720' }
+                        legal: { ru: 'НК АР, гл. XIII–XVII • Закон №292-VIIQ', en: 'Tax Code Ch. XIII–XVII • Law No. 292-VIIQ' }
                     },
                     {
-                        id: 'us_estate',
-                        group: 'other',
-                        color: '#f59e0b',
-                        min: 0, max: 55, step: 1.0, baseline: 40.0,
-                        baseRevenue: 38, // ~0.7%
-                        elasticity: 0.25,
-                        unit: '%',
-                        name: { ru: 'Налог на наследство и дарение (Estate & Gift)', en: 'Estate & Gift Taxes (Form 706)' },
-                        shortName: { ru: 'Наследство (40%)', en: 'Estate & Gift' },
-                        allocation: { us_general: 1.0, us_trust_ss: 0.0, us_special: 0.0 },
+                        id: 'az_road', group: 'other', color: '#6366f1',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 0.3944,
+                        elasticity: 0, isTax: true, modelType: 'index', unit: '%',
+                        name: { ru: 'Дорожный налог (Yol vergisi)', en: 'Road Tax (Yol vergisi)' },
+                        shortName: { ru: 'Дорожный налог', en: 'Road Tax' },
+                        allocation: { az_tax_customs: 1, az_sofaz_nontax: 0, az_deficit_financing: 0 },
                         desc: {
-                            ru: 'Федеральный налог на передачу крупного состояния по наследству или в дар сверх базового освобождённого порога. Максимальная ставка — 40%.',
-                            en: 'Federal transfer tax on estates and gifts exceeding the lifetime exemption threshold. Top statutory rate is 40%.'
+                            ru: 'Дорожный налог с автомобильного топлива, произведённого в АР или ввезённого в страну, а также с иностранных автотранспортных средств — 0,3944 млрд ₼.',
+                            en: 'Road tax levied on domestically produced/imported motor fuels and foreign-registered transit vehicles — AZN 0.3944B.'
                         },
-                        legal: { ru: 'IRC § 2001 • Макс. ставка 40%', en: 'IRC § 2001 • Top rate 40%' }
+                        legal: { ru: 'НК АР, ст. 211 • Закон №292-VIIQ (394,4 млн ₼)', en: 'Tax Code Art. 211 • Law No. 292-VIIQ (AZN 394.4M)' }
                     },
                     {
-                        id: 'us_futa',
-                        group: 'other',
-                        color: '#14b8a6',
-                        min: 0, max: 6.0, step: 0.1, baseline: 0.6,
-                        baseRevenue: 24, // ~0.5%
-                        elasticity: 0.10,
-                        unit: '%',
-                        name: { ru: 'Налог FUTA (страхование от безработицы)', en: 'FUTA Unemployment Tax (Form 940)' },
-                        shortName: { ru: 'Налог FUTA (0.6%)', en: 'FUTA Payroll' },
-                        allocation: { us_general: 0.0, us_trust_ss: 0.0, us_special: 1.0 },
+                        id: 'az_nontax', group: 'other', color: '#f97316',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 2.5650,
+                        elasticity: 0, isTax: false, modelType: 'index', unit: '%',
+                        name: { ru: 'Неналоговые доходы, госпошлины и сборы', en: 'Non-Tax Revenues, State Duties & Fees' },
+                        shortName: { ru: 'Неналоговые и пошлины', en: 'Non-Tax & Duties' },
+                        allocation: { az_tax_customs: 0, az_sofaz_nontax: 1, az_deficit_financing: 0 },
                         desc: {
-                            ru: 'Федеральный налог работодателей (эффективная ставка 0.6% с первых $7,000 зарплаты сотрудника) на финансирование пособий по безработице.',
-                            en: 'Federal Unemployment Tax Act employer levy (effective 0.6% on first $7,000 of wages) funding unemployment insurance.'
+                            ru: 'Прочие доходы окончательной таблицы — 2,565 млрд ₼: дивиденды госпредприятий, аренда имущества и земли, госпошлина, платные услуги бюджетных организаций, целевые фонды и иные поступления.',
+                            en: 'Other receipts in the final table total AZN 2.565B: SOE dividends, property and land rent, state duties, paid services of budget organizations, earmarked funds and miscellaneous receipts.'
                         },
-                        legal: { ru: 'IRC § 3301 • Эффективная ставка 0.6%', en: 'IRC § 3301 • Effective 0.6%' }
+                        legal: { ru: 'Закон АР №292-VIIQ • Неналоговые поступления', en: 'AR Law No. 292-VIIQ • Non-Tax Receipts' }
                     },
                     {
-                        id: 'us_misc',
-                        group: 'other',
-                        color: '#84cc16',
-                        min: 0, max: 10, step: 0.2, baseline: 2.0,
-                        baseRevenue: 36, // ~0.7%
-                        elasticity: 0.08,
-                        unit: '%',
-                        name: { ru: 'Доходы ФРС и федеральные сборы', en: 'Fed Remittances & Misc. Treasury Fees' },
-                        shortName: { ru: 'Доходы ФРС и сборы', en: 'Fed & Misc. Fees' },
-                        allocation: { us_general: 0.80, us_trust_ss: 0.0, us_special: 0.20 },
+                        id: 'az_deficit', group: 'other', color: '#84cc16',
+                        min: 100, max: 100, step: 1, baseline: 100, baseRevenue: 3.0946,
+                        elasticity: 0, modelType: 'index', isFinancing: true, computed: true, unit: '%',
+                        name: { ru: 'Финансирование дефицита (авто)', en: 'Deficit Financing (Auto)' },
+                        shortName: { ru: 'Дефицит (авто)', en: 'Deficit (Auto)' },
+                        allocation: { az_tax_customs: 0, az_sofaz_nontax: 0, az_deficit_financing: 1 },
                         desc: {
-                            ru: 'Перечисления чистой прибыли Федеральной резервной системы (Federal Reserve) в Казначейство США, патентные, иммиграционные и регуляторные сборы.',
-                            en: 'Federal Reserve earnings remittances to the U.S. Treasury, patent fees, immigration fees, and regulatory fines.'
+                            ru: 'Автоматически равно разнице между расходами (41,7036 млрд ₼) и доходами. Базовый дефицит — 3,0946 млрд ₼ (~2,3% ВВП); источники покрытия включают заимствования, приватизацию и остатки казначейства.',
+                            en: 'Automatically equals the gap between outlays (AZN 41.7036B) and revenue. Baseline deficit is AZN 3.0946B (~2.3% of GDP), financed through borrowing, privatization and treasury balances.'
                         },
-                        legal: { ru: 'Federal Reserve Act § 7', en: 'Federal Reserve Act § 7' }
+                        legal: { ru: 'Закон АР №292-VIIQ, ст. 1 и 3', en: 'AR Law No. 292-VIIQ, Arts. 1 & 3' }
+                    }
+                ]
+            },
+
+            // =====================================================================
+            // UNITED STATES FY2026 ACTUAL CASH BUDGET (TREASURY / CBO)
+            // =====================================================================
+            US: {
+                autoBalance: true,
+                burdenMode: 'revenue',
+                currencySymbol: 'млрд $',
+                currencySymbolEn: '$B',
+                gdpBase: 32200,
+                baselineRevenue: 5403,
+                baselineTaxRevenue: 5403,
+                baselineExpenditure: 7396,
+                sourceBadge: {
+                    ru: 'U.S. Treasury • CBO • факт FY2026',
+                    en: 'U.S. Treasury • CBO • FY2026 actual'
+                },
+                pools: [
+                    {
+                        id: 'us_general_receipts', color: '#38bdf8',
+                        name: { ru: 'Общие поступления', en: 'General Receipts' },
+                        desc: {
+                            ru: 'Аналитическая группа федеральных поступлений общего назначения. Это не отдельный банковский счёт и не означает юридическое закрепление каждого доллара за конкретной программой.',
+                            en: 'Analytical grouping of general-purpose federal receipts. It is not a separate bank account and does not imply that each dollar is legally earmarked to a specific program.'
+                        },
+                        legal: { ru: 'U.S. Treasury MTS • единый федеральный контур', en: 'U.S. Treasury MTS • unified federal budget contour' }
+                    },
+                    {
+                        id: 'us_social_receipts', color: '#818cf8',
+                        name: { ru: 'Социальное страхование', en: 'Social Insurance Receipts' },
+                        desc: {
+                            ru: 'Поступления налогов и взносов социального страхования: прежде всего OASDI и Medicare HI, а также страхование от безработицы и другие пенсионные сборы.',
+                            en: 'Social-insurance tax receipts, chiefly OASDI and Medicare HI, plus unemployment insurance and other retirement receipts.'
+                        },
+                        legal: { ru: 'Social Security Act • IRC Chapters 21–23', en: 'Social Security Act • IRC Chapters 21–23' }
+                    },
+                    {
+                        id: 'us_deficit_financing', color: '#f59e0b',
+                        name: { ru: 'Финансирование дефицита', en: 'Deficit Financing' },
+                        desc: {
+                            ru: 'Разница между федеральными расходами и поступлениями. В диаграмме рассчитывается автоматически; на практике покрывается в основном заимствованиями Казначейства.',
+                            en: 'The gap between federal outlays and receipts. Calculated automatically here and financed mainly through Treasury borrowing.'
+                        },
+                        legal: { ru: 'U.S. Treasury MTS • Means of Financing', en: 'U.S. Treasury MTS • Means of Financing' }
+                    }
+                ],
+                spending: [
+                    {
+                        id: 'us_sp_social_security', color: '#10b981', baseAmount: 1654,
+                        name: { ru: 'Social Security', en: 'Social Security' },
+                        desc: {
+                            ru: 'Пенсионные выплаты, выплаты пережившим членам семьи и по инвалидности (OASDI).',
+                            en: 'Old-age, survivors, and disability benefits (OASDI).'
+                        },
+                        legal: { ru: 'CBO • FY2026: $1 654 млрд', en: 'CBO • FY2026: $1,654B' }
+                    },
+                    {
+                        id: 'us_sp_health', color: '#ec4899', baseAmount: 1792,
+                        name: { ru: 'Medicare + Medicaid', en: 'Medicare + Medicaid' },
+                        desc: {
+                            ru: 'Medicare ($1 069 млрд) + Medicaid ($723 млрд).',
+                            en: 'Medicare ($1,069B) plus Medicaid ($723B).'
+                        },
+                        legal: { ru: 'CBO • расходы Medicare показаны за вычетом встречных поступлений', en: 'CBO • Medicare outlays are net of offsetting receipts' }
+                    },
+                    {
+                        id: 'us_sp_defense', color: '#f97316', baseAmount: 917,
+                        name: { ru: 'Оборона (DoD)', en: 'Defense (DoD)' },
+                        desc: {
+                            ru: 'Военная деятельность Министерства обороны США (Department of Defense).',
+                            en: 'Military activities of the U.S. Department of Defense.'
+                        },
+                        legal: { ru: 'CBO • FY2026: $917 млрд', en: 'CBO • FY2026: $917B' }
+                    },
+                    {
+                        id: 'us_sp_interest', color: '#ef4444', baseAmount: 1142,
+                        name: { ru: 'Чистые проценты', en: 'Net Interest' },
+                        desc: {
+                            ru: 'Чистые процентные расходы федерального бюджета.',
+                            en: 'Net interest outlays of the federal budget.'
+                        },
+                        legal: { ru: 'CBO • FY2026: $1 142 млрд', en: 'CBO • FY2026: $1,142B' }
+                    },
+                    {
+                        id: 'us_sp_other', color: '#3b82f6', baseAmount: 1891,
+                        name: { ru: 'Прочие расходы', en: 'Other Outlays' },
+                        desc: {
+                            ru: 'Остальные федеральные расходы: ветераны (VA), образование, SNAP, транспорт, правосудие и гражданские ведомства.',
+                            en: 'All other federal outlays, including VA, education, SNAP, transportation, justice, and civilian agencies.'
+                        },
+                        legal: { ru: 'Остаток до общего итога CBO $7 396 млрд', en: 'Residual to CBO total outlays of $7,396B' }
+                    }
+                ],
+                taxes: [
+                    {
+                        id: 'us_iit', group: 'core', color: '#00e5ff',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 2846,
+                        elasticity: 0, modelType: 'index', isTax: true, unit: '%',
+                        name: { ru: 'Подоходный налог физлиц (IIT)', en: 'Individual Income Tax (IIT)' },
+                        shortName: { ru: 'Подоходный (IIT)', en: 'Individual income' },
+                        allocation: { us_general_receipts: 1, us_social_receipts: 0, us_deficit_financing: 0 },
+                        desc: {
+                            ru: 'Крупнейший источник федеральных поступлений (включает прирост капитала и дивиденды). Шкала 2026 года: 10–37%. Ползунок — индекс поступлений.',
+                            en: 'Largest federal receipt source (includes capital gains and dividends). 2026 statutory brackets: 10%–37%. Control is a receipts index.'
+                        },
+                        legal: { ru: 'CBO FY2026 • $2 846 млрд • IRC §1', en: 'CBO FY2026 • $2,846B • IRC §1' }
+                    },
+                    {
+                        id: 'us_oasdi', group: 'core', color: '#818cf8',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 1341,
+                        elasticity: 0, modelType: 'index', isTax: true, unit: '%',
+                        name: { ru: 'Взносы Social Security (OASDI)', en: 'Social Security Payroll (OASDI)' },
+                        shortName: { ru: 'OASDI payroll', en: 'OASDI payroll' },
+                        allocation: { us_general_receipts: 0, us_social_receipts: 1, us_deficit_financing: 0 },
+                        desc: {
+                            ru: 'Взносы FICA (6,2% работник + 6,2% работодатель) и SECA; потолок базы в 2026 году — $184 500.',
+                            en: 'FICA (6.2% employee + 6.2% employer) and SECA; 2026 wage cap is $184,500.'
+                        },
+                        legal: { ru: 'IRS Pub. 15 (2026) • FICA/SECA • 12,4%', en: 'IRS Pub. 15 (2026) • FICA/SECA • 12.4%' }
+                    },
+                    {
+                        id: 'us_cit', group: 'core', color: '#3b82f6',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 381,
+                        elasticity: 0, modelType: 'index', isTax: true, unit: '%',
+                        name: { ru: 'Корпоративный налог (CIT)', en: 'Corporate Income Tax (CIT)' },
+                        shortName: { ru: 'Корп. налог (CIT)', en: 'Corporate income' },
+                        allocation: { us_general_receipts: 1, us_social_receipts: 0, us_deficit_financing: 0 },
+                        desc: {
+                            ru: 'Федеральный налог на прибыль корпораций (базовая ставка 21%). Ползунок показывает индекс поступлений.',
+                            en: 'Federal corporate income tax (21% statutory rate). Control is a receipts index.'
+                        },
+                        legal: { ru: 'CBO FY2026 • $381 млрд • IRC §11', en: 'CBO FY2026 • $381B • IRC §11' }
+                    },
+                    {
+                        id: 'us_other_social', group: 'other', color: '#a855f7',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 471,
+                        elasticity: 0, modelType: 'index', isTax: true, unit: '%',
+                        name: { ru: 'Прочее соцстрахование (HI и др.)', en: 'Other Social Insurance (HI etc.)' },
+                        shortName: { ru: 'HI и прочие', en: 'HI & other' },
+                        allocation: { us_general_receipts: 0, us_social_receipts: 1, us_deficit_financing: 0 },
+                        desc: {
+                            ru: 'Medicare HI (1,45% + 1,45% + 0,9% для высоких доходов), страхование от безработицы и прочие пенсионные поступления.',
+                            en: 'Medicare HI (1.45% + 1.45% + 0.9% surtax), unemployment insurance, and other retirement receipts.'
+                        },
+                        legal: { ru: 'CBO payroll total $1 812 млрд • IRS Pub. 15', en: 'CBO payroll total $1,812B • IRS Pub. 15' }
+                    },
+                    {
+                        id: 'us_customs', group: 'other', color: '#10b981',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 173,
+                        elasticity: 0, modelType: 'index', isTax: true, unit: '%',
+                        name: { ru: 'Таможенные пошлины и тарифы', en: 'Customs Duties & Tariffs' },
+                        shortName: { ru: 'Таможенные тарифы', en: 'Customs duties' },
+                        allocation: { us_general_receipts: 1, us_social_receipts: 0, us_deficit_financing: 0 },
+                        desc: {
+                            ru: 'Чистые поступления от импортных пошлин по шкале HTSUS.',
+                            en: 'Net import-duty receipts under HTSUS.'
+                        },
+                        legal: { ru: 'CBO FY2026 • $173 млрд • HTSUS', en: 'CBO FY2026 • $173B • HTSUS' }
+                    },
+                    {
+                        id: 'us_excise', group: 'other', color: '#ec4899',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 106,
+                        elasticity: 0, modelType: 'index', isTax: true, unit: '%',
+                        name: { ru: 'Федеральные акцизы', en: 'Federal Excise Taxes' },
+                        shortName: { ru: 'Акцизы', en: 'Excise taxes' },
+                        allocation: { us_general_receipts: 1, us_social_receipts: 0, us_deficit_financing: 0 },
+                        desc: {
+                            ru: 'Акцизы на топливо, авиаперевозки, табак, алкоголь и прочие товары.',
+                            en: 'Excises on motor fuels, air transportation, tobacco, alcohol, and other items.'
+                        },
+                        legal: { ru: 'U.S. Treasury MTS • около $106 млрд', en: 'U.S. Treasury MTS • about $106B' }
+                    },
+                    {
+                        id: 'us_estate', group: 'other', color: '#f59e0b',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 38,
+                        elasticity: 0, modelType: 'index', isTax: true, unit: '%',
+                        name: { ru: 'Налоги на наследство и дарение', en: 'Estate & Gift Taxes' },
+                        shortName: { ru: 'Наследство/дарение', en: 'Estate & gift' },
+                        allocation: { us_general_receipts: 1, us_social_receipts: 0, us_deficit_financing: 0 },
+                        desc: {
+                            ru: 'Федеральные налоги на крупные наследства и дарения (верхняя ставка 40%, порог 2026 г. — $15 млн).',
+                            en: 'Federal estate and gift transfer taxes (40% top rate, $15M threshold in 2026).'
+                        },
+                        legal: { ru: 'IRS • IRC §2001 • около $38 млрд', en: 'IRS • IRC §2001 • about $38B' }
+                    },
+                    {
+                        id: 'us_fed', group: 'other', color: '#14b8a6',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 10,
+                        elasticity: 0, modelType: 'index', isTax: false, unit: '%',
+                        name: { ru: 'Перечисления Федеральной резервной системы', en: 'Federal Reserve Remittances' },
+                        shortName: { ru: 'ФРС', en: 'Federal Reserve' },
+                        allocation: { us_general_receipts: 1, us_social_receipts: 0, us_deficit_financing: 0 },
+                        desc: {
+                            ru: 'Перечисления чистого дохода Федеральных резервных банков в Казначейство США.',
+                            en: 'Remittances of Federal Reserve Banks’ net earnings to the U.S. Treasury.'
+                        },
+                        legal: { ru: 'Federal Reserve Act §7 • около $10 млрд', en: 'Federal Reserve Act §7 • about $10B' }
+                    },
+                    {
+                        id: 'us_misc', group: 'other', color: '#84cc16',
+                        min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 37,
+                        elasticity: 0, modelType: 'index', isTax: false, unit: '%',
+                        name: { ru: 'Прочие поступления', en: 'Miscellaneous Receipts' },
+                        shortName: { ru: 'Прочие поступления', en: 'Misc. receipts' },
+                        allocation: { us_general_receipts: 1, us_social_receipts: 0, us_deficit_financing: 0 },
+                        desc: {
+                            ru: 'Остальные сборы, штрафы и неналоговые поступления.',
+                            en: 'Remaining fees, fines, and other miscellaneous receipts.'
+                        },
+                        legal: { ru: 'CBO FY2026 • балансирующая детализация Other Receipts', en: 'CBO FY2026 • reconciliation of Other Receipts' }
+                    },
+                    {
+                        id: 'us_deficit', group: 'other', color: '#f97316',
+                        min: 100, max: 100, step: 1, baseline: 100, baseRevenue: 1993,
+                        elasticity: 0, modelType: 'index', isFinancing: true, computed: true, unit: '%',
+                        name: { ru: 'Финансирование дефицита (авто)', en: 'Deficit Financing (Auto)' },
+                        shortName: { ru: 'Дефицит (авто)', en: 'Deficit (auto)' },
+                        allocation: { us_general_receipts: 0, us_social_receipts: 0, us_deficit_financing: 1 },
+                        desc: {
+                            ru: 'Автоматически равно расходам минус поступления. Базовый FY2026: $7 396 − $5 403 = $1 993 млрд (~6,2% ВВП).',
+                            en: 'Automatically equals outlays minus receipts. FY2026 baseline: $7,396B − $5,403B = $1,993B (~6.2% of GDP).'
+                        },
+                        legal: { ru: 'CBO • U.S. Treasury • итог FY2026', en: 'CBO • U.S. Treasury • FY2026 final' }
                     }
                 ]
             }
-        };
-
-        // Corrected Kazakhstan 2026 dataset: one internally consistent contour —
-        // the republican budget approved by Law No. 239-VIII of 8 December 2025.
-        // The visual design is unchanged; only the data scope and accounting logic
-        // are replaced. Amounts are trillion tenge.
-        FISCAL_DATA.KZ = {
-            autoBalance: true,
-            currencySymbol: 'трлн ₸',
-            currencySymbolEn: 'Tln ₸',
-            gdpBase: 183.8,
-            baselineRevenue: 22.889278204,
-            baselineTaxRevenue: 18.886018913,
-            baselineExpenditure: 27.483983361,
-            sourceBadge: {
-                ru: 'Закон РК №239-VIII • Бюджет-2026',
-                en: 'RK Law No. 239-VIII • Budget 2026'
-            },
-            pools: [
-                {
-                    id: 'tax_revenue', color: '#38bdf8',
-                    name: { ru: 'Налоговые поступления', en: 'Tax Revenue' },
-                    desc: {
-                        ru: 'Налоговые доходы республиканского бюджета на 2026 год — 18,886 трлн ₸. Налоги не закреплены за отдельными расходными программами.',
-                        en: 'Official 2026 republican-budget tax revenue is KZT 18.886tn. Taxes are not earmarked to individual programmes.'
-                    },
-                    legal: { ru: 'Закон РК №239-VIII, приложение 1', en: 'RK Law No. 239-VIII, Annex 1' }
-                },
-                {
-                    id: 'other_revenue', color: '#818cf8',
-                    name: { ru: 'Трансферты и прочие доходы', en: 'Transfers & Other Revenue' },
-                    desc: {
-                        ru: 'Трансферт из Нацфонда — 2,770 трлн ₸; изъятия из местных бюджетов — 0,880 трлн ₸; неналоговые и иные поступления — 0,353 трлн ₸.',
-                        en: 'National Fund transfer: KZT 2.770tn; local-budget withdrawals: KZT 0.880tn; non-tax and other receipts: KZT 0.353tn.'
-                    },
-                    legal: { ru: 'Закон РК №239-VIII, статьи 1, 5 и 6', en: 'RK Law No. 239-VIII, Arts. 1, 5 and 6' }
-                },
-                {
-                    id: 'deficit_financing', color: '#f59e0b',
-                    name: { ru: 'Финансирование дефицита', en: 'Deficit Financing' },
-                    desc: {
-                        ru: 'Автоматически закрывает разницу между утверждёнными расходами и доходами. В базовом бюджете — 4,595 трлн ₸.',
-                        en: 'Automatically covers the gap between approved outlays and revenue. Baseline: KZT 4.595tn.'
-                    },
-                    legal: { ru: 'Закон РК №239-VIII, статья 1', en: 'RK Law No. 239-VIII, Art. 1' }
-                }
-            ],
-            spending: [
-                {
-                    id: 'sp_social', color: '#10b981', baseAmount: 6.833009502,
-                    name: { ru: 'Социальная помощь и пенсии', en: 'Social Welfare & Pensions' },
-                    desc: { ru: 'Пенсии, пособия и иные программы социальной помощи и социального обеспечения.', en: 'Pensions, benefits and other social-welfare programmes.' },
-                    legal: { ru: 'Закон №239-VIII • Функциональная группа 06', en: 'Law No. 239-VIII • Functional Group 06' }
-                },
-                {
-                    id: 'sp_edu', color: '#3b82f6', baseAmount: 0.812335098,
-                    name: { ru: 'Образование и наука', en: 'Education & Science' },
-                    desc: { ru: 'Расходы республиканского уровня на образование и науку; местные школьные бюджеты сюда не включены.', en: 'Republican-level education and science spending; local school budgets are excluded.' },
-                    legal: { ru: 'Закон №239-VIII • Функциональная группа 04', en: 'Law No. 239-VIII • Functional Group 04' }
-                },
-                {
-                    id: 'sp_health', color: '#ec4899', baseAmount: 2.731840059,
-                    name: { ru: 'Здравоохранение (ГОБМП)', en: 'Healthcare System' },
-                    desc: { ru: 'Трансферты ФСМС, ГОБМП, охрана общественного здоровья и инфраструктура здравоохранения.', en: 'SHIF transfers, guaranteed care, public health and healthcare infrastructure.' },
-                    legal: { ru: 'Закон №239-VIII • Функциональная группа 05', en: 'Law No. 239-VIII • Functional Group 05' }
-                },
-                {
-                    id: 'sp_defense', color: '#f97316', baseAmount: 2.931671224,
-                    name: { ru: 'Оборона, ЧС и правопорядок', en: 'Defense & Public Safety' },
-                    desc: { ru: 'Оборона, чрезвычайные ситуации, общественный порядок, безопасность и судебно-правовая деятельность.', en: 'Defense, emergencies, public order, security and justice.' },
-                    legal: { ru: 'Закон №239-VIII • Функциональные группы 02–03', en: 'Law No. 239-VIII • Functional Groups 02–03' }
-                },
-                {
-                    id: 'sp_econ', color: '#a855f7', baseAmount: 14.175127478,
-                    name: { ru: 'Экономика, регионы, долг и прочее', en: 'Economy, Regions, Debt & Other' },
-                    desc: {
-                        ru: 'Трансферты регионам, обслуживание долга, инфраструктура, АПК, транспорт, ЖКХ, культура, госуправление, бюджетное кредитование и финансовые активы.',
-                        en: 'Regional transfers, debt service, infrastructure, agriculture, transport, utilities, culture, public administration, net lending and financial assets.'
-                    },
-                    legal: { ru: 'Закон №239-VIII • Приложение 1', en: 'Law No. 239-VIII • Annex 1' }
-                }
-            ],
-            taxes: [
-                {
-                    id: 'kz_vat', group: 'core', color: '#00e5ff',
-                    min: 0, max: 25, step: 0.5, baseline: 16, baseRevenue: 10.013328870,
-                    elasticity: 0, isTax: true, unit: '%',
-                    name: { ru: 'НДС (Налог на добавленную стоимость)', en: 'VAT (Value Added Tax)' },
-                    shortName: { ru: 'НДС (16%)', en: 'VAT (16%)' },
-                    allocation: { tax_revenue: 1, other_revenue: 0, deficit_financing: 0 },
-                    desc: { ru: 'Официальный прогноз НДС — 10,013 трлн ₸. Ползунок — статический сценарий при неизменной налоговой базе.', en: 'Official VAT forecast: KZT 10.013tn. The slider is a static fixed-base scenario.' },
-                    legal: { ru: 'НК РК, ст. 503 • Закон №239-VIII', en: 'Tax Code Art. 503 • Law No. 239-VIII' }
-                },
-                {
-                    id: 'kz_cit', group: 'core', color: '#3b82f6',
-                    min: 5, max: 30, step: 0.5, baseline: 20, baseRevenue: 5.184046488,
-                    elasticity: 0, isTax: true, unit: '%',
-                    name: { ru: 'КПН крупного бизнеса', en: 'Large-Business CIT' },
-                    shortName: { ru: 'КПН (20%)', en: 'CIT (20%)' },
-                    allocation: { tax_revenue: 1, other_revenue: 0, deficit_financing: 0 },
-                    desc: { ru: 'КПН, зачисляемый в республиканский бюджет, — 5,184 трлн ₸. Нефтяной КПН Нацфонда не включён.', en: 'Republican-budget CIT: KZT 5.184tn. National Fund oil-sector CIT is excluded.' },
-                    legal: { ru: 'НК РК • Базовая ставка 20% • Закон №239-VIII', en: 'Tax Code • 20% base rate • Law No. 239-VIII' }
-                },
-                {
-                    id: 'kz_customs', group: 'core', color: '#10b981',
-                    min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 2.493762965,
-                    elasticity: 0, isTax: true, modelType: 'index', unit: '%',
-                    name: { ru: 'Таможенные платежи и внешняя торговля', en: 'Customs & International Trade Taxes' },
-                    shortName: { ru: 'Таможня (индекс)', en: 'Customs Index' },
-                    allocation: { tax_revenue: 1, other_revenue: 0, deficit_financing: 0 },
-                    desc: { ru: 'Налоги на международную торговлю — 2,494 трлн ₸. Это индекс поступлений, а не единая ставка.', en: 'International-trade taxes: KZT 2.494tn. This is a revenue index, not a single tariff.' },
-                    legal: { ru: 'Закон №239-VIII • Международная торговля', en: 'Law No. 239-VIII • International trade' }
-                },
-                {
-                    id: 'kz_resources', group: 'other', color: '#f59e0b',
-                    min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 1.038096355,
-                    elasticity: 0, isTax: true, modelType: 'index', unit: '%',
-                    name: { ru: 'Платежи за природные ресурсы', en: 'Natural-Resource Payments' },
-                    shortName: { ru: 'Ресурсы (индекс)', en: 'Resources Index' },
-                    allocation: { tax_revenue: 1, other_revenue: 0, deficit_financing: 0 },
-                    desc: { ru: 'Ресурсные платежи республиканского бюджета — 1,038 трлн ₸. Нефтяные доходы Нацфонда не смешиваются с этим контуром.', en: 'Republican-budget resource receipts: KZT 1.038tn. National Fund oil revenue is excluded.' },
-                    legal: { ru: 'Закон №239-VIII, приложение 1', en: 'Law No. 239-VIII, Annex 1' }
-                },
-                {
-                    id: 'kz_excise_other_tax', group: 'other', color: '#ec4899',
-                    min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 0.156784235,
-                    elasticity: 0, isTax: true, modelType: 'index', unit: '%',
-                    name: { ru: 'Акцизы и прочие налоги', en: 'Excises & Other Taxes' },
-                    shortName: { ru: 'Акцизы (индекс)', en: 'Excise Index' },
-                    allocation: { tax_revenue: 1, other_revenue: 0, deficit_financing: 0 },
-                    desc: { ru: 'Акцизы и небольшие прочие налоги — 0,157 трлн ₸. Индекс используется из-за разных ставок по товарам.', en: 'Excises and minor other taxes: KZT 0.157tn. An index is used because product rates differ.' },
-                    legal: { ru: 'Закон №239-VIII, приложение 1', en: 'Law No. 239-VIII, Annex 1' }
-                },
-                {
-                    id: 'kz_nontax', group: 'other', color: '#6366f1',
-                    min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 0.330736775,
-                    elasticity: 0, modelType: 'index', unit: '%',
-                    name: { ru: 'Неналоговые поступления', en: 'Non-Tax Revenue' },
-                    shortName: { ru: 'Неналоговые', en: 'Non-Tax' },
-                    allocation: { tax_revenue: 0, other_revenue: 1, deficit_financing: 0 },
-                    desc: { ru: 'Доходы от госсобственности, аренды, дивидендов, госуслуг, грантов и иные поступления — 0,331 трлн ₸.', en: 'State-property income, rent, dividends, public services, grants and other receipts: KZT 0.331tn.' },
-                    legal: { ru: 'Закон №239-VIII, приложение 1', en: 'Law No. 239-VIII, Annex 1' }
-                },
-                {
-                    id: 'kz_special_capital', group: 'other', color: '#14b8a6',
-                    min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 0.022575447,
-                    elasticity: 0, modelType: 'index', unit: '%',
-                    name: { ru: 'Специальные и капитальные поступления', en: 'Special & Capital Receipts' },
-                    shortName: { ru: 'Спец. поступления', en: 'Special Receipts' },
-                    allocation: { tax_revenue: 0, other_revenue: 1, deficit_financing: 0 },
-                    desc: { ru: 'Специальные поступления и продажа основного капитала — 0,0226 трлн ₸.', en: 'Special receipts and fixed-capital sales: KZT 0.0226tn.' },
-                    legal: { ru: 'Закон №239-VIII, статья 1', en: 'Law No. 239-VIII, Art. 1' }
-                },
-                {
-                    id: 'kz_nf_transfer', group: 'other', color: '#f59e0b',
-                    min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 2.770000000,
-                    elasticity: 0, modelType: 'index', unit: '%',
-                    name: { ru: 'Трансферт из Национального фонда', en: 'National Fund Transfer' },
-                    shortName: { ru: 'Нацфонд (индекс)', en: 'National Fund' },
-                    allocation: { tax_revenue: 0, other_revenue: 1, deficit_financing: 0 },
-                    desc: { ru: 'Гарантированный трансферт из Нацфонда в республиканский бюджет — 2,770 трлн ₸. Нацфонд не показан прямым плательщиком расходов.', en: 'Guaranteed National Fund transfer: KZT 2.770tn. The Fund is not shown as a direct payer of outlays.' },
-                    legal: { ru: 'Закон №239-VIII, статья 6', en: 'Law No. 239-VIII, Art. 6' }
-                },
-                {
-                    id: 'kz_local_withdrawals', group: 'other', color: '#f97316',
-                    min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 0.879947069,
-                    elasticity: 0, modelType: 'index', unit: '%',
-                    name: { ru: 'Изъятия из местных бюджетов', en: 'Withdrawals from Local Budgets' },
-                    shortName: { ru: 'Местные бюджеты', en: 'Local Withdrawals' },
-                    allocation: { tax_revenue: 0, other_revenue: 1, deficit_financing: 0 },
-                    desc: { ru: 'Изъятия из Атырауской области, Алматы и Астаны — 0,880 трлн ₸.', en: 'Withdrawals from Atyrau Region, Almaty and Astana: KZT 0.880tn.' },
-                    legal: { ru: 'Закон №239-VIII, статья 5', en: 'Law No. 239-VIII, Art. 5' }
-                },
-                {
-                    id: 'kz_deficit', group: 'other', color: '#84cc16',
-                    min: 100, max: 100, step: 1, baseline: 100, baseRevenue: 4.594705157,
-                    elasticity: 0, modelType: 'index', isFinancing: true, computed: true, unit: '%',
-                    name: { ru: 'Финансирование дефицита (авто)', en: 'Deficit Financing (Auto)' },
-                    shortName: { ru: 'Дефицит (авто)', en: 'Deficit (Auto)' },
-                    allocation: { tax_revenue: 0, other_revenue: 0, deficit_financing: 1 },
-                    desc: { ru: 'Автоматически равно разнице между расходами и доходами. Базовый уровень — 4,595 трлн ₸, или 2,5% ВВП.', en: 'Automatically equals the gap between outlays and revenue. Baseline: KZT 4.595tn, or 2.5% of GDP.' },
-                    legal: { ru: 'Закон №239-VIII, статья 1', en: 'Law No. 239-VIII, Art. 1' }
-                }
-            ]
-        };
-
-        // Corrected United States FY2026 dataset. The baseline uses the final
-        // federal cash-budget totals reported by CBO and the U.S. Treasury for
-        // the fiscal year ended 30 September 2026. Amounts are $ billions.
-        // Revenue subcomponents are rounded to the nearest $1bn and reconcile
-        // exactly to the official $5,403bn total; the balancing item reconciles
-        // resources exactly to $7,396bn of federal outlays.
-        FISCAL_DATA.US = {
-            autoBalance: true,
-            burdenMode: 'revenue',
-            currencySymbol: 'млрд $',
-            currencySymbolEn: '$B',
-            gdpBase: 32200,
-            baselineRevenue: 5403,
-            baselineTaxRevenue: 5403,
-            baselineExpenditure: 7396,
-            sourceBadge: {
-                ru: 'U.S. Treasury • CBO • факт FY2026',
-                en: 'U.S. Treasury • CBO • FY2026 actual'
-            },
-            pools: [
-                {
-                    id: 'us_general_receipts', color: '#38bdf8',
-                    name: { ru: 'Общие поступления', en: 'General Receipts' },
-                    desc: {
-                        ru: 'Аналитическая группа федеральных поступлений общего назначения. Это не отдельный банковский счёт и не означает юридическое закрепление каждого доллара за конкретной программой.',
-                        en: 'Analytical grouping of general-purpose federal receipts. It is not a separate bank account and does not imply that each dollar is legally earmarked to a specific program.'
-                    },
-                    legal: { ru: 'U.S. Treasury MTS • единый федеральный контур', en: 'U.S. Treasury MTS • unified federal budget contour' }
-                },
-                {
-                    id: 'us_social_receipts', color: '#818cf8',
-                    name: { ru: 'Социальное страхование', en: 'Social Insurance Receipts' },
-                    desc: {
-                        ru: 'Поступления налогов и взносов социального страхования: прежде всего OASDI и Medicare HI, а также страхование от безработицы и другие пенсионные сборы. Это укрупнённая бюджетная группа, а не утверждение, что все выплаты Social Security и Medicare финансируются только налогом на зарплату.',
-                        en: 'Social-insurance tax receipts, chiefly OASDI and Medicare HI, plus unemployment insurance and other retirement receipts. This is a budget grouping, not a claim that all Social Security and Medicare benefits are funded only by payroll taxes.'
-                    },
-                    legal: { ru: 'Social Security Act • IRC Chapters 21–23', en: 'Social Security Act • IRC Chapters 21–23' }
-                },
-                {
-                    id: 'us_deficit_financing', color: '#f59e0b',
-                    name: { ru: 'Финансирование дефицита', en: 'Deficit Financing' },
-                    desc: {
-                        ru: 'Разница между федеральными расходами и поступлениями. В диаграмме рассчитывается автоматически; на практике покрывается в основном заимствованиями Казначейства и изменением денежных остатков.',
-                        en: 'The gap between federal outlays and receipts. It is calculated automatically here and is financed mainly through Treasury borrowing and changes in cash balances.'
-                    },
-                    legal: { ru: 'U.S. Treasury MTS • Means of Financing', en: 'U.S. Treasury MTS • Means of Financing' }
-                }
-            ],
-            spending: [
-                {
-                    id: 'us_sp_social_security', color: '#10b981', baseAmount: 1654,
-                    name: { ru: 'Social Security', en: 'Social Security' },
-                    desc: {
-                        ru: 'Пенсионные выплаты, выплаты пережившим членам семьи и по инвалидности. OASDI означает Old-Age, Survivors, and Disability Insurance.',
-                        en: 'Old-age, survivors, and disability benefits. OASDI means Old-Age, Survivors, and Disability Insurance.'
-                    },
-                    legal: { ru: 'CBO • FY2026: $1 654 млрд', en: 'CBO • FY2026: $1,654B' }
-                },
-                {
-                    id: 'us_sp_health', color: '#ec4899', baseAmount: 1792,
-                    name: { ru: 'Medicare + Medicaid', en: 'Medicare + Medicaid' },
-                    desc: {
-                        ru: 'Medicare — федеральное медицинское страхование главным образом для пожилых и некоторых людей с инвалидностью; Medicaid — совместная федерально-штатная программа для групп с низкими доходами. Сумма: Medicare $1 069 млрд + Medicaid $723 млрд.',
-                        en: 'Medicare is federal health insurance mainly for older people and certain people with disabilities; Medicaid is a joint federal-state program for eligible low-income groups. Total: Medicare $1,069B plus Medicaid $723B.'
-                    },
-                    legal: { ru: 'CBO • расходы Medicare показаны за вычетом встречных поступлений', en: 'CBO • Medicare outlays are net of offsetting receipts' }
-                },
-                {
-                    id: 'us_sp_defense', color: '#f97316', baseAmount: 917,
-                    name: { ru: 'Оборона (DoD)', en: 'Defense (DoD)' },
-                    desc: {
-                        ru: 'Военная деятельность Министерства обороны США. DoD = Department of Defense. Гражданские программы министерства в этой строке не учитываются.',
-                        en: 'Military activities of the U.S. Department of Defense. DoD means Department of Defense; the small amount of DoD civil-program spending is excluded.'
-                    },
-                    legal: { ru: 'CBO • FY2026: $917 млрд', en: 'CBO • FY2026: $917B' }
-                },
-                {
-                    id: 'us_sp_interest', color: '#ef4444', baseAmount: 1142,
-                    name: { ru: 'Чистые проценты', en: 'Net Interest' },
-                    desc: {
-                        ru: 'Чистые процентные расходы федерального бюджета. Это более широкая бюджетная категория, чем только купонные выплаты по рыночным облигациям Казначейства.',
-                        en: 'Net interest outlays of the federal budget. This budget category is broader than coupon payments on marketable Treasury securities alone.'
-                    },
-                    legal: { ru: 'CBO • FY2026: $1 142 млрд', en: 'CBO • FY2026: $1,142B' }
-                },
-                {
-                    id: 'us_sp_other', color: '#3b82f6', baseAmount: 1891,
-                    name: { ru: 'Прочие расходы', en: 'Other Outlays' },
-                    desc: {
-                        ru: 'Остальные федеральные расходы: ветераны, образование, продовольственная помощь, транспорт, правосудие, гражданские ведомства и другие программы. Включает VA, SNAP, HUD и прочие категории, не показанные отдельными узлами.',
-                        en: 'All other federal outlays, including veterans, education, nutrition assistance, transportation, justice, civilian agencies, and other programs. This includes VA, SNAP, HUD, and categories not shown separately.'
-                    },
-                    legal: { ru: 'Остаток до общего итога CBO $7 396 млрд', en: 'Residual to CBO total outlays of $7,396B' }
-                }
-            ],
-            taxes: [
-                {
-                    id: 'us_iit', group: 'core', color: '#00e5ff',
-                    min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 2846,
-                    elasticity: 0, modelType: 'index', isTax: true, unit: '%',
-                    name: { ru: 'Подоходный налог физлиц (IIT)', en: 'Individual Income Tax (IIT)' },
-                    shortName: { ru: 'Подоходный (IIT)', en: 'Individual income' },
-                    allocation: { us_general_receipts: 1, us_social_receipts: 0, us_deficit_financing: 0 },
-                    desc: {
-                        ru: 'Крупнейший источник федеральных поступлений. IIT = Individual Income Tax. В сумму уже входят налоги с прироста капитала и дивидендов, поэтому отдельный узел для них создавал бы двойной счёт. Ползунок — индекс поступлений, а не единая ставка; шкала 2026 года остаётся прогрессивной: 10–37%.',
-                        en: 'The largest federal receipt source. IIT means Individual Income Tax. It already includes tax on capital gains and dividends, so a separate node would double-count them. The control is a receipts index, not a single tax rate; 2026 statutory brackets remain 10%–37%.'
-                    },
-                    legal: { ru: 'CBO FY2026 • $2 846 млрд • IRC §1', en: 'CBO FY2026 • $2,846B • IRC §1' }
-                },
-                {
-                    id: 'us_oasdi', group: 'core', color: '#818cf8',
-                    min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 1341,
-                    elasticity: 0, modelType: 'index', isTax: true, unit: '%',
-                    name: { ru: 'Взносы Social Security (OASDI)', en: 'Social Security Payroll (OASDI)' },
-                    shortName: { ru: 'OASDI payroll', en: 'OASDI payroll' },
-                    allocation: { us_general_receipts: 0, us_social_receipts: 1, us_deficit_financing: 0 },
-                    desc: {
-                        ru: 'OASDI = страхование по старости, потере кормильца и инвалидности. Основные поступления дают FICA (работник 6,2% + работодатель 6,2%) и SECA для самозанятых; база Social Security в 2026 году ограничена $184 500. Сумма — укрупнённая часть официальных payroll receipts.',
-                        en: 'OASDI is Old-Age, Survivors, and Disability Insurance. Main receipts come from FICA (6.2% employee plus 6.2% employer) and SECA for self-employed workers; the 2026 Social Security wage base is $184,500. The amount is a rounded component of official payroll receipts.'
-                    },
-                    legal: { ru: 'IRS Pub. 15 (2026) • FICA/SECA • 12,4%', en: 'IRS Pub. 15 (2026) • FICA/SECA • 12.4%' }
-                },
-                {
-                    id: 'us_cit', group: 'core', color: '#3b82f6',
-                    min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 381,
-                    elasticity: 0, modelType: 'index', isTax: true, unit: '%',
-                    name: { ru: 'Корпоративный налог (CIT)', en: 'Corporate Income Tax (CIT)' },
-                    shortName: { ru: 'Корп. налог (CIT)', en: 'Corporate income' },
-                    allocation: { us_general_receipts: 1, us_social_receipts: 0, us_deficit_financing: 0 },
-                    desc: {
-                        ru: 'CIT = Corporate Income Tax, федеральный налог на прибыль корпораций. Базовая федеральная ставка для C-corporations — 21%; ползунок показывает индекс поступлений, поскольку сумма зависит не только от ставки, но и от прибыли, вычетов и кредитов.',
-                        en: 'CIT means Corporate Income Tax. The federal C-corporation rate is 21%; the control is a receipts index because collections also depend on profits, deductions, and credits.'
-                    },
-                    legal: { ru: 'CBO FY2026 • $381 млрд • IRC §11', en: 'CBO FY2026 • $381B • IRC §11' }
-                },
-                {
-                    id: 'us_other_social', group: 'other', color: '#a855f7',
-                    min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 471,
-                    elasticity: 0, modelType: 'index', isTax: true, unit: '%',
-                    name: { ru: 'Прочее соцстрахование (HI и др.)', en: 'Other Social Insurance (HI etc.)' },
-                    shortName: { ru: 'HI и прочие', en: 'HI & other' },
-                    allocation: { us_general_receipts: 0, us_social_receipts: 1, us_deficit_financing: 0 },
-                    desc: {
-                        ru: 'Остальная часть официальных payroll taxes: прежде всего Medicare HI, а также страхование от безработицы и прочие пенсионные поступления. HI = Hospital Insurance (Medicare Part A). Стандартный Medicare tax — 1,45% с работника и 1,45% с работодателя; дополнительный налог 0,9% удерживается с высоких заработков работника.',
-                        en: 'The rest of official payroll taxes: chiefly Medicare HI, plus unemployment insurance and other retirement receipts. HI means Hospital Insurance (Medicare Part A). The standard Medicare tax is 1.45% each for employee and employer; an additional 0.9% is withheld from high employee wages.'
-                    },
-                    legal: { ru: 'CBO payroll total $1 812 млрд • IRS Pub. 15', en: 'CBO payroll total $1,812B • IRS Pub. 15' }
-                },
-                {
-                    id: 'us_customs', group: 'other', color: '#10b981',
-                    min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 173,
-                    elasticity: 0, modelType: 'index', isTax: true, unit: '%',
-                    name: { ru: 'Таможенные пошлины и тарифы', en: 'Customs Duties & Tariffs' },
-                    shortName: { ru: 'Таможенные тарифы', en: 'Customs duties' },
-                    allocation: { us_general_receipts: 1, us_social_receipts: 0, us_deficit_financing: 0 },
-                    desc: {
-                        ru: 'Чистые поступления от импортных пошлин после учтённых возвратов. CBP = U.S. Customs and Border Protection. Единой ставки 4,5% не существует: применяются многочисленные ставки HTSUS, поэтому ползунок — индекс поступлений.',
-                        en: 'Net import-duty receipts after recorded refunds. CBP means U.S. Customs and Border Protection. There is no single 4.5% rate; the HTSUS contains many rates, so the control is a receipts index.'
-                    },
-                    legal: { ru: 'CBO FY2026 • $173 млрд • HTSUS', en: 'CBO FY2026 • $173B • HTSUS' }
-                },
-                {
-                    id: 'us_excise', group: 'other', color: '#ec4899',
-                    min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 106,
-                    elasticity: 0, modelType: 'index', isTax: true, unit: '%',
-                    name: { ru: 'Федеральные акцизы', en: 'Federal Excise Taxes' },
-                    shortName: { ru: 'Акцизы', en: 'Excise taxes' },
-                    allocation: { us_general_receipts: 1, us_social_receipts: 0, us_deficit_financing: 0 },
-                    desc: {
-                        ru: 'Акцизы на моторное топливо, авиаперевозки, табак, алкоголь и другие объекты. У них разные специфические и адвалорные ставки; единой ставки 8% нет. Входит в официальную группу Other Receipts.',
-                        en: 'Excises on motor fuels, air transportation, tobacco, alcohol, and other items. They use different specific and ad valorem rates; there is no single 8% rate. Included in official Other Receipts.'
-                    },
-                    legal: { ru: 'U.S. Treasury MTS • около $106 млрд', en: 'U.S. Treasury MTS • about $106B' }
-                },
-                {
-                    id: 'us_estate', group: 'other', color: '#f59e0b',
-                    min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 38,
-                    elasticity: 0, modelType: 'index', isTax: true, unit: '%',
-                    name: { ru: 'Налоги на наследство и дарение', en: 'Estate & Gift Taxes' },
-                    shortName: { ru: 'Наследство/дарение', en: 'Estate & gift' },
-                    allocation: { us_general_receipts: 1, us_social_receipts: 0, us_deficit_financing: 0 },
-                    desc: {
-                        ru: 'Федеральные transfer taxes на крупные наследства и дарения. Верхняя ставка — 40%; порог подачи декларации estate tax для умерших в 2026 году — $15 млн. Ползунок — индекс фактических поступлений.',
-                        en: 'Federal transfer taxes on large estates and gifts. The top rate is 40%; the 2026 estate-tax filing threshold is $15 million. The control is an actual-receipts index.'
-                    },
-                    legal: { ru: 'IRS • IRC §2001 • около $38 млрд', en: 'IRS • IRC §2001 • about $38B' }
-                },
-                {
-                    id: 'us_fed', group: 'other', color: '#14b8a6',
-                    min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 10,
-                    elasticity: 0, modelType: 'index', isTax: false, unit: '%',
-                    name: { ru: 'Перечисления Федеральной резервной системы', en: 'Federal Reserve Remittances' },
-                    shortName: { ru: 'ФРС', en: 'Federal Reserve' },
-                    allocation: { us_general_receipts: 1, us_social_receipts: 0, us_deficit_financing: 0 },
-                    desc: {
-                        ru: 'Перечисления чистого дохода Федеральных резервных банков в Казначейство. ФРС = Federal Reserve System; это неналоговые поступления и не налоговая ставка.',
-                        en: 'Remittances of Federal Reserve Banks’ net earnings to the Treasury. These are nontax receipts, not a tax rate.'
-                    },
-                    legal: { ru: 'Federal Reserve Act §7 • около $10 млрд', en: 'Federal Reserve Act §7 • about $10B' }
-                },
-                {
-                    id: 'us_misc', group: 'other', color: '#84cc16',
-                    min: 50, max: 150, step: 1, baseline: 100, baseRevenue: 37,
-                    elasticity: 0, modelType: 'index', isTax: false, unit: '%',
-                    name: { ru: 'Прочие поступления', en: 'Miscellaneous Receipts' },
-                    shortName: { ru: 'Прочие поступления', en: 'Misc. receipts' },
-                    allocation: { us_general_receipts: 1, us_social_receipts: 0, us_deficit_financing: 0 },
-                    desc: {
-                        ru: 'Остальные сборы, штрафы и прочие поступления. Вместе с акцизами, налогами на наследство и перечислениями ФРС эта строка доводит официальную категорию Other Receipts до $191 млрд.',
-                        en: 'Remaining fees, fines, and other receipts. Together with excises, estate and gift taxes, and Federal Reserve remittances, this reconciles official Other Receipts to $191B.'
-                    },
-                    legal: { ru: 'CBO FY2026 • балансирующая детализация Other Receipts', en: 'CBO FY2026 • detailed reconciliation of Other Receipts' }
-                },
-                {
-                    id: 'us_deficit', group: 'other', color: '#f97316',
-                    min: 100, max: 100, step: 1, baseline: 100, baseRevenue: 1993,
-                    elasticity: 0, modelType: 'index', isFinancing: true, computed: true, unit: '%',
-                    name: { ru: 'Финансирование дефицита (авто)', en: 'Deficit Financing (Auto)' },
-                    shortName: { ru: 'Дефицит (авто)', en: 'Deficit (auto)' },
-                    allocation: { us_general_receipts: 0, us_social_receipts: 0, us_deficit_financing: 1 },
-                    desc: {
-                        ru: 'Автоматически равно расходам минус поступления. Базовый FY2026: $7 396 − $5 403 = $1 993 млрд, около 6,2% ВВП.',
-                        en: 'Automatically equals outlays minus receipts. FY2026 baseline: $7,396B − $5,403B = $1,993B, about 6.2% of GDP.'
-                    },
-                    legal: { ru: 'CBO • U.S. Treasury • итог FY2026', en: 'CBO • U.S. Treasury • FY2026 final' }
-                }
-            ]
         };
 
         // =========================================================================
@@ -1409,35 +1108,41 @@
         // =========================================================================
         let currentCountry = 'KZ';
         let currentLang = 'ru';
-        let currentRates = {}; // Map of tax.id -> current rate
+        let currentRates = {};
+        const currencyModeByCountry = { KZ: 'local', AZ: 'local', US: 'usd' };
+        const FX_RATES = {
+            KZ: { localPerUsd: 463.09, localLabel: '₸', date: '09.12.2026', sourceRu: 'НБК', sourceEn: 'NBK' },
+            AZ: { localPerUsd: 1.7000, localLabel: '₼', date: '08.12.2026', sourceRu: 'ЦБА', sourceEn: 'CBA' }
+        };
 
         const UI_TEXT = {
             ru: {
                 appTitle: 'Фискальная политика: Симулятор налогов и бюджета',
                 appSubtitle: 'Интерактивное моделирование налоговых ставок, таможенных сборов и распределения государственных расходов (2026)',
-                tabKZText: 'Казахстан (КГД МФ РК)',
-                tabUSText: 'США (IRS / U.S. Treasury)',
-                resetBtnText: 'Сбросить ставки',
+                tabKZText: 'Казахстан (Бюджет-2026)',
+                tabAZText: 'Азербайджан (Минфин / ГНС)',
+                tabUSText: 'США (Treasury / CBO)',
+                resetBtnText: 'Сбросить сценарий',
                 sourceLabel: 'База данных:',
-                groupATitle: 'Топ-3 ключевых налога бюджета',
-                groupBTitle: 'Таможня, акцизы и прочие сборы',
-                kpiRevLabel: 'Совокупные доходы',
+                groupATitle: 'Топ-3 ключевых источника',
+                groupBTitle: 'Прочие доходы и финансирование',
+                kpiRevLabel: 'Доходы бюджета',
                 kpiExpLabel: 'Плановые расходы',
-                kpiExpTag: 'ГОСПЛАН',
+                kpiExpTag: 'УТВЕРЖДЕНО',
                 kpiExpSub: 'Утверждённый бюджет обязательств',
-                kpiBalLabel: 'Сальдо бюджета',
-                kpiBalSub: 'Разница доходов и плановых расходов',
+                kpiBalLabel: 'Дефицит / профицит',
+                kpiBalSub: 'Доходы минус утверждённые расходы',
                 kpiBurdenLabel: 'Налоговая нагрузка',
-                sankeyMainHeading: 'Потоки формирования и распределения государственного бюджета',
+                sankeyMainHeading: 'Формирование и использование государственного бюджета',
                 sankeySubHeading: 'Наведите курсор на любой узел или поток для просмотра ставки, суммы и правовой базы',
-                legendStage1: '1. Налоги и сборы',
-                legendStage2: '2. Бюджетные фонды',
-                legendStage3: '3. Статьи расходов',
-                colTitle1: 'Источники доходов (10)',
-                colTitle2: 'Консолидация бюджета',
-                colTitle3: 'Направления расходов',
-                elasticityTag: 'Эффект Лаффера учтён',
-                elasticityNote: 'При чрезмерном повышении ставок налоговая база умеренно сжимается из-за ухода в тень и снижения деловой активности.',
+                legendStage1: '1. Источники',
+                legendStage2: '2. Ресурсы бюджета',
+                legendStage3: '3. Расходы',
+                colTitle1: 'Доходы и финансирование (10)',
+                colTitle2: 'Структура ресурсов',
+                colTitle3: 'Утверждённые расходы',
+                elasticityTag: 'Статический сценарий',
+                elasticityNote: 'Для плоских ставок база фиксирована; остальные ползунки — индексы поступлений. Расходы не закреплены за отдельными налогами.',
                 surplus: 'ПРОФИЦИТ',
                 deficit: 'ДЕФИЦИТ',
                 balanced: 'СБАЛАНСИРОВАН',
@@ -1445,39 +1150,37 @@
                 burdenBase: 'БАЗОВАЯ',
                 burdenHigh: 'ПОВЫШЕННАЯ',
                 baseForecast: 'Базовый прогноз:',
-                burdenIndex: 'Индекс фискального давления:',
                 gdpSuffix: '% ВВП',
                 ttAmount: 'Сумма потока',
-                ttShare: 'Доля бюджета',
-                ttRate: 'Ставка',
-                ttBaseRate: 'База'
+                ttShare: 'Доля ресурсов'
             },
             en: {
                 appTitle: 'Fiscal Policy: Tax & Budget Flow Simulator',
                 appSubtitle: 'Interactive simulation of statutory tax rates, customs tariffs, and public expenditure allocation (2026)',
-                tabKZText: 'Kazakhstan (SRC MoF RK)',
-                tabUSText: 'USA (IRS / U.S. Treasury)',
-                resetBtnText: 'Reset to Baseline',
+                tabKZText: 'Kazakhstan (Budget 2026)',
+                tabAZText: 'Azerbaijan (MoF / STS 2026)',
+                tabUSText: 'USA (Treasury / CBO)',
+                resetBtnText: 'Reset scenario',
                 sourceLabel: 'Dataset:',
-                groupATitle: 'Top 3 Core Budget Taxes',
-                groupBTitle: 'Customs, Excises & Other Levies',
-                kpiRevLabel: 'Total Budget Revenue',
-                kpiExpLabel: 'Baseline Expenditure',
-                kpiExpTag: 'STATUTORY',
+                groupATitle: 'Top 3 Core Revenue Sources',
+                groupBTitle: 'Other Revenue & Financing',
+                kpiRevLabel: 'Budget Revenue',
+                kpiExpLabel: 'Approved Outlays',
+                kpiExpTag: 'ENACTED',
                 kpiExpSub: 'Enacted public spending commitments',
-                kpiBalLabel: 'Fiscal Balance',
-                kpiBalSub: 'Net difference: Revenue minus Outlays',
+                kpiBalLabel: 'Deficit / Surplus',
+                kpiBalSub: 'Revenue minus approved outlays',
                 kpiBurdenLabel: 'Effective Tax Burden',
                 sankeyMainHeading: 'Three-Stage Public Revenue Consolidation & Expenditure Flows',
-                sankeySubHeading: 'Hover over any tax node, budget fund, spending block, or flow ribbon for details',
-                legendStage1: '1. Taxes & Customs',
-                legendStage2: '2. Budget Funds',
-                legendStage3: '3. Spending Categories',
-                colTitle1: 'Revenue Sources (10)',
-                colTitle2: 'Budget Consolidation',
-                colTitle3: 'Expenditure Allocation',
-                elasticityTag: 'Laffer Elasticity Active',
-                elasticityNote: 'Sharp rate hikes induce modest tax-base erosion via behavioral response and reduced economic activity.',
+                sankeySubHeading: 'Hover over any source node, budget pool, spending block, or flow ribbon for details',
+                legendStage1: '1. Sources',
+                legendStage2: '2. Budget Resources',
+                legendStage3: '3. Outlays',
+                colTitle1: 'Revenue & Financing (10)',
+                colTitle2: 'Resource Structure',
+                colTitle3: 'Approved Outlays',
+                elasticityTag: 'Static Scenario',
+                elasticityNote: 'Flat statutory rates use a fixed base; other controls are receipt indices. Outlays are not legally earmarked to individual taxes.',
                 surplus: 'SURPLUS',
                 deficit: 'DEFICIT',
                 balanced: 'BALANCED',
@@ -1485,47 +1188,92 @@
                 burdenBase: 'BASELINE',
                 burdenHigh: 'CONTRACTIONARY',
                 baseForecast: 'Baseline forecast:',
-                burdenIndex: 'Fiscal pressure index:',
                 gdpSuffix: '% GDP',
                 ttAmount: 'Flow Volume',
-                ttShare: 'Budget Share',
-                ttRate: 'Active Rate',
-                ttBaseRate: 'Base'
+                ttShare: 'Resource Share'
             }
         };
 
-        // Initialize rates for both countries
         function initRates() {
-            ['KZ', 'US'].forEach(country => {
+            Object.keys(FISCAL_DATA).forEach(country => {
                 FISCAL_DATA[country].taxes.forEach(tax => {
                     currentRates[tax.id] = tax.baseline;
                 });
             });
         }
 
-        // Compute a transparent static scenario. Index controls represent changes
-        // in receipts, not fictitious unified statutory rates or an uncalibrated
-        // Laffer curve.
         function computeTaxRevenue(tax) {
             const rate = currentRates[tax.id];
             if (rate <= 0 || tax.baseline === 0) return 0;
             const ratio = rate / tax.baseline;
-            if (tax.modelType === 'index' || FISCAL_DATA[currentCountry].autoBalance) {
-                return tax.baseRevenue * ratio;
-            }
-            const behavioralMultiplier = Math.max(0.35, 1 - tax.elasticity * (ratio - 1) * 0.45);
-            return tax.baseRevenue * ratio * behavioralMultiplier;
+            return tax.baseRevenue * ratio;
         }
 
         function formatMoney(val, country) {
-            const unit = currentLang === 'ru' ? FISCAL_DATA[country].currencySymbol : FISCAL_DATA[country].currencySymbolEn;
-            if (country === 'KZ') {
-                return `${val.toFixed(2)} ${unit}`;
-            } else {
-                if (currentLang === 'ru') return `${Math.round(val).toLocaleString('ru-RU')} ${unit}`;
-                const sign = val < 0 ? '-' : '';
-                return `${sign}$${Math.round(Math.abs(val)).toLocaleString('en-US')}B`;
+            const data = FISCAL_DATA[country];
+            const unit = currentLang === 'ru' ? data.currencySymbol : data.currencySymbolEn;
+
+            if ((country === 'KZ' || country === 'AZ') && currencyModeByCountry[country] === 'usd') {
+                const usdBillions = country === 'KZ'
+                    ? val * 1000 / FX_RATES.KZ.localPerUsd
+                    : val / FX_RATES.AZ.localPerUsd;
+                const sign = usdBillions < 0 ? '-' : '';
+                return currentLang === 'ru'
+                    ? `${sign}$${Math.abs(usdBillions).toFixed(2)} млрд`
+                    : `${sign}$${Math.abs(usdBillions).toFixed(2)}B`;
             }
+
+            if (country === 'KZ' || country === 'AZ') return `${val.toFixed(2)} ${unit}`;
+            if (currentLang === 'ru') return `${Math.round(val).toLocaleString('ru-RU')} ${unit}`;
+            const sign = val < 0 ? '-' : '';
+            return `${sign}$${Math.round(Math.abs(val)).toLocaleString('en-US')}B`;
+        }
+
+        function updateCurrencyControls() {
+            const switcher = document.getElementById('currencySwitcher');
+            const note = document.getElementById('fxRateNote');
+            const localBtn = document.getElementById('currencyLocalBtn');
+            const usdBtn = document.getElementById('currencyUsdBtn');
+            const localText = document.getElementById('currencyLocalText');
+            if (!switcher || !note || !localBtn || !usdBtn || !localText) return;
+
+            if (currentCountry === 'US') {
+                switcher.classList.add('hidden');
+                note.classList.add('hidden');
+                switcher.style.display = 'none';
+                note.style.display = 'none';
+                return;
+            }
+
+            switcher.classList.remove('hidden');
+            note.classList.remove('hidden');
+            switcher.style.display = 'inline-flex';
+            note.style.display = 'block';
+            const fx = FX_RATES[currentCountry];
+            const mode = currencyModeByCountry[currentCountry];
+            localText.textContent = fx.localLabel;
+            const activeCls = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all bg-slate-700 text-white';
+            const inactiveCls = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition-all text-slate-400 hover:text-white';
+            localBtn.className = mode === 'local' ? activeCls : inactiveCls;
+            usdBtn.className = mode === 'usd' ? activeCls : inactiveCls;
+
+            const source = currentLang === 'ru' ? fx.sourceRu : fx.sourceEn;
+            const rateText = fx.localPerUsd.toLocaleString(currentLang === 'ru' ? 'ru-RU' : 'en-US', {
+                minimumFractionDigits: currentCountry === 'AZ' ? 4 : 2,
+                maximumFractionDigits: currentCountry === 'AZ' ? 4 : 2
+            });
+            note.textContent = currentLang === 'ru'
+                ? `Конвертация: 1 USD = ${rateText} ${fx.localLabel} • ${source} • ${fx.date}`
+                : `Conversion: 1 USD = ${rateText} ${fx.localLabel} • ${source} • ${fx.date}`;
+        }
+
+        function switchCurrency(mode) {
+            if (currentCountry === 'US' || !['local', 'usd'].includes(mode)) return;
+            currencyModeByCountry[currentCountry] = mode;
+            updateCurrencyControls();
+            renderSliders();
+            updateSimulation();
+            syncPanelHeights();
         }
 
         // =========================================================================
@@ -1574,7 +1322,6 @@
                         </div>
                     </div>
 
-                    <!-- Vintage Radio-Receiver Tuner -->
                     <div class="tuner-housing">
                         <div class="tuner-scale-ticks">
                             <span class="major"></span><span></span><span></span><span></span>
@@ -1620,7 +1367,6 @@
             const val = parseFloat(rawValue);
             currentRates[taxId] = val;
 
-            // Update slider visual bar & numeric badge immediately
             const pct = ((val - tax.min) / (tax.max - tax.min)) * 100;
             const fillEl = document.getElementById(`fill-${taxId}`);
             const rateEl = document.getElementById(`rate-val-${taxId}`);
@@ -1637,40 +1383,24 @@
             const data = FISCAL_DATA[currentCountry];
             const t = UI_TEXT[currentLang];
 
-            // 1. Calculate the ten displayed sources. In the corrected Kazakhstan
-            // contour, deficit financing is the automatic balancing item.
             let taxResults = data.taxes.map(tax => {
                 const rev = computeTaxRevenue(tax);
                 return { ...tax, rev };
             });
 
-            let totalRev;
-            let baselineRev;
-            let totalResources;
-            let taxRevenue;
-            let baselineTaxRevenue;
+            const totalRev = taxResults.filter(item => !item.isFinancing).reduce((acc, item) => acc + item.rev, 0);
+            const baselineRev = data.baselineRevenue;
+            const financing = Math.max(0, data.baselineExpenditure - totalRev);
+            taxResults = taxResults.map(item => item.isFinancing ? { ...item, rev: financing } : item);
+            const totalResources = totalRev + financing;
 
-            if (data.autoBalance) {
-                totalRev = taxResults.filter(item => !item.isFinancing).reduce((acc, item) => acc + item.rev, 0);
-                baselineRev = data.baselineRevenue;
-                const financing = Math.max(0, data.baselineExpenditure - totalRev);
-                taxResults = taxResults.map(item => item.isFinancing ? { ...item, rev: financing } : item);
-                totalResources = totalRev + financing;
-                taxRevenue = data.burdenMode === 'revenue'
-                    ? totalRev
-                    : taxResults.filter(item => item.isTax).reduce((acc, item) => acc + item.rev, 0);
-                baselineTaxRevenue = data.burdenMode === 'revenue'
-                    ? data.baselineRevenue
-                    : data.baselineTaxRevenue;
-            } else {
-                totalRev = taxResults.reduce((acc, item) => acc + item.rev, 0);
-                baselineRev = data.taxes.reduce((acc, item) => acc + item.baseRevenue, 0);
-                totalResources = totalRev;
-                taxRevenue = totalRev;
-                baselineTaxRevenue = baselineRev;
-            }
+            const taxRevenue = data.burdenMode === 'revenue'
+                ? totalRev
+                : taxResults.filter(item => item.isTax).reduce((acc, item) => acc + item.rev, 0);
+            const baselineTaxRevenue = data.burdenMode === 'revenue'
+                ? data.baselineRevenue
+                : data.baselineTaxRevenue;
 
-            // Update per-slider revenue & share readouts
             let coreRevSum = 0;
             let otherRevSum = 0;
             taxResults.forEach(item => {
@@ -1689,7 +1419,7 @@
             document.getElementById('groupAShare').textContent = `${coreSharePct.toFixed(1)}%`;
             document.getElementById('groupBShare').textContent = `${otherSharePct.toFixed(1)}%`;
 
-            // 2. Update Top 4 KPI Cards
+            // Update Top 4 KPI Cards
             const revDeltaPct = ((totalRev - baselineRev) / baselineRev) * 100;
             const deltaSign = revDeltaPct >= 0 ? '+' : '';
             const deltaEl = document.getElementById('kpiRevDelta');
@@ -1706,7 +1436,6 @@
             const expVal = data.baselineExpenditure;
             document.getElementById('kpiExpValue').textContent = formatMoney(expVal, currentCountry);
 
-            // Balance = Total Revenue - Baseline Expenditure
             const balance = totalRev - expVal;
             const balValEl = document.getElementById('kpiBalValue');
             const balBadgeEl = document.getElementById('kpiBalBadge');
@@ -1727,13 +1456,12 @@
                 balBadgeEl.className = 'px-1.5 py-0.5 rounded mono text-[10px] font-bold bg-sky-500/15 text-sky-400';
             }
 
-            // Tax revenue as a share of GDP (not a claim about the broader total tax burden).
             const burdenPct = (taxRevenue / data.gdpBase) * 100;
             const burdenIndex = (taxRevenue / baselineTaxRevenue) * 100;
             document.getElementById('kpiBurdenValue').textContent = `${burdenPct.toFixed(1)}${t.gdpSuffix}`;
-            const burdenPrefix = currentCountry === 'KZ'
-                ? (currentLang === 'ru' ? 'Индекс налоговых поступлений:' : 'Tax-revenue index:')
-                : (currentLang === 'ru' ? 'Индекс федеральных поступлений:' : 'Federal-receipts index:');
+            const burdenPrefix = currentCountry === 'US'
+                ? (currentLang === 'ru' ? 'Индекс федеральных поступлений:' : 'Federal-receipts index:')
+                : (currentLang === 'ru' ? 'Индекс налоговых поступлений:' : 'Tax-revenue index:');
             document.getElementById('kpiBurdenSub').textContent = `${burdenPrefix} ${burdenIndex.toFixed(1)}`;
 
             const burdenStatusEl = document.getElementById('kpiBurdenStatus');
@@ -1748,7 +1476,6 @@
                 burdenStatusEl.className = 'px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 mono text-[10px] font-bold';
             }
 
-            // 3. Draw 3-Stage Sankey Diagram
             drawSankey(taxResults, totalResources);
         }
 
@@ -1757,24 +1484,23 @@
             const data = FISCAL_DATA[currentCountry];
             const safeTotal = Math.max(totalRev, 0.001);
 
-            const W = 1160;
             const H = 640;
             const padTop = 18;
             const padBottom = 18;
             const usableH = H - padTop - padBottom;
 
-            const col1X = 185; // Left nodes right edge
+            const col1X = 185;
             const nodeW = 22;
-            const col2X = 569; // Middle nodes left edge
-            const col3X = 953; // Right nodes left edge
+            const col2X = 569;
+            const col3X = 953;
 
-            // --- STAGE 1 NODES (10 Taxes) ---
+            // --- STAGE 1 NODES ---
             const gap1 = 10;
             const availH1 = usableH - gap1 * (taxResults.length - 1);
             let y1 = padTop;
             const stage1Nodes = taxResults.map(tax => {
                 const rawH = (tax.rev / safeTotal) * availH1;
-                const h = Math.max(14, rawH); // Minimum height so labels remain crisp
+                const h = Math.max(14, rawH);
                 const node = {
                     ...tax,
                     x: col1X - nodeW,
@@ -1787,7 +1513,6 @@
                 return node;
             });
 
-            // Normalize Stage 1 total vertical height if min-heights expanded it
             const actualEnd1 = y1 - gap1;
             const scale1 = usableH / (actualEnd1 - padTop);
             let curY1 = padTop;
@@ -1797,7 +1522,7 @@
                 curY1 += n.h + gap1 * scale1;
             });
 
-            // --- STAGE 2 NODES (3 Budget Pools) ---
+            // --- STAGE 2 NODES ---
             const poolTotals = {};
             data.pools.forEach(p => poolTotals[p.id] = 0);
             stage1Nodes.forEach(tax => {
@@ -1836,7 +1561,7 @@
                 curY2 += n.h + gap2 * scale2;
             });
 
-            // --- STAGE 3 NODES (5 Spending Categories; add surplus only if needed) ---
+            // --- STAGE 3 NODES ---
             let spendingData = data.spending.map(sp => ({
                 ...sp,
                 val: sp.baseAmount != null ? sp.baseAmount : safeTotal * sp.share
@@ -1879,11 +1604,9 @@
                 curY3 += n.h + gap3 * scale3;
             });
 
-            // --- BUILD SVG MARKUP ---
             let defsHtml = `<defs>`;
             let ribbonsHtml = `<g id="ribbonsLayer">`;
             let nodesHtml = `<g id="nodesLayer">`;
-
             let linkIdx = 0;
 
             // Links: Stage 1 -> Stage 2
@@ -1895,7 +1618,7 @@
                     const tNode = stage2Nodes.find(n => n.id === p.id);
                     const flowVal = sNode.rev * allocShare;
 
-                    const sThick = (allocShare) * sNode.h;
+                    const sThick = allocShare * sNode.h;
                     const tThick = tNode.val > 0 ? (flowVal / tNode.val) * tNode.h : 0;
 
                     const sy0 = sNode.y + sNode.outOffset;
@@ -1934,8 +1657,6 @@
             // Links: Stage 2 -> Stage 3
             stage2Nodes.forEach(pNode => {
                 stage3Nodes.forEach(spNode => {
-                    // Budget revenue is fungible. Ribbons therefore show a clearly
-                    // proportional accounting allocation, not legal earmarking.
                     const spendingShare = spNode.val / safeTotal;
                     const flowVal = pNode.val * spendingShare;
                     if (flowVal <= 0) return;
@@ -1979,7 +1700,7 @@
             defsHtml += `</defs>`;
             ribbonsHtml += `</g>`;
 
-            // Draw Stage 1 Nodes + Left Labels
+            // Draw Stage 1 Nodes
             stage1Nodes.forEach(n => {
                 const sharePct = ((n.rev / safeTotal) * 100).toFixed(1);
                 const midY = n.y + n.h / 2;
@@ -2004,7 +1725,7 @@
                 `;
             });
 
-            // Draw Stage 2 Nodes + Center Pill Labels
+            // Draw Stage 2 Nodes
             stage2Nodes.forEach(n => {
                 const sharePct = ((n.val / safeTotal) * 100).toFixed(1);
                 const midY = n.y + n.h / 2;
@@ -2019,7 +1740,7 @@
                         <rect x="${n.x - 95}" y="${midY - 21}" width="212" height="42" rx="8"
                             fill="#121620" fill-opacity="0.92" stroke="${n.color}" stroke-opacity="0.65" stroke-width="1.2"/>
                         <text x="${n.x + 11}" y="${midY - 4}" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">
-                            ${n.name[currentLang]}
+                            ${(n.shortName || n.name)[currentLang]}
                         </text>
                         <text x="${n.x + 11}" y="${midY + 12}" text-anchor="middle" fill="${n.color}" font-size="11" font-weight="700" class="mono">
                             ${formatMoney(n.val, currentCountry)} • ${sharePct}%
@@ -2028,7 +1749,7 @@
                 `;
             });
 
-            // Draw Stage 3 Nodes + Right Labels
+            // Draw Stage 3 Nodes
             stage3Nodes.forEach(n => {
                 const sharePct = ((n.val / safeTotal) * 100).toFixed(1);
                 const midY = n.y + n.h / 2;
@@ -2041,7 +1762,7 @@
                         <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="4"
                             fill="${n.color}" stroke="#0f172a" stroke-width="1.2" class="sankey-node-rect"/>
                         <text x="${n.x + n.w + 10}" y="${midY - 3}" text-anchor="start" fill="#f1f5f9" font-size="11.5" font-weight="700">
-                            ${n.name[currentLang]}
+                            ${(n.shortName || n.name)[currentLang]}
                         </text>
                         <text x="${n.x + n.w + 10}" y="${midY + 11}" text-anchor="start" fill="#94a3b8" font-size="10.5" class="mono">
                             ${formatMoney(n.val, currentCountry)} (${sharePct}%)
@@ -2106,9 +1827,7 @@
             const rev = tax.computed && data.autoBalance
                 ? Math.max(0, data.baselineExpenditure - operatingRevenue)
                 : computeTaxRevenue(tax);
-            const totalResources = data.autoBalance
-                ? operatingRevenue + Math.max(0, data.baselineExpenditure - operatingRevenue)
-                : data.taxes.reduce((acc, item) => acc + computeTaxRevenue(item), 0);
+            const totalResources = operatingRevenue + Math.max(0, data.baselineExpenditure - operatingRevenue);
             const sharePct = totalResources > 0 ? ((rev / totalResources) * 100).toFixed(1) + '%' : '0.0%';
             const rateStr = tax.computed
                 ? (currentLang === 'ru' ? 'АВТО' : 'AUTO')
@@ -2180,23 +1899,42 @@
         // =========================================================================
         // 6. COUNTRY SWITCHER, LANGUAGE SWITCHER & RESET
         // =========================================================================
+        let panelSyncFrame = null;
+        function syncPanelHeights() {
+            if (panelSyncFrame !== null) cancelAnimationFrame(panelSyncFrame);
+            panelSyncFrame = requestAnimationFrame(() => {
+                panelSyncFrame = null;
+                const sliderPanel = document.getElementById('sliderPanel');
+                const resultsPanel = document.getElementById('resultsPanel');
+                if (!sliderPanel || !resultsPanel) return;
+
+                if (window.innerWidth >= 1024) {
+                    const targetHeight = Math.ceil(resultsPanel.getBoundingClientRect().height);
+                    sliderPanel.style.height = `${targetHeight}px`;
+                    sliderPanel.style.maxHeight = 'none';
+                } else {
+                    sliderPanel.style.height = '';
+                    sliderPanel.style.maxHeight = '';
+                    sliderPanel.scrollTop = 0;
+                }
+            });
+        }
+
         function switchCountry(country) {
             currentCountry = country;
 
-            const tabKZ = document.getElementById('tabKZ');
-            const tabUS = document.getElementById('tabUS');
+            const activeCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-sky-500/20 text-sky-300 border border-sky-400/40 shadow-sm';
+            const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent';
 
-            if (country === 'KZ') {
-                tabKZ.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-sky-500/20 text-sky-300 border border-sky-400/40 shadow-sm';
-                tabUS.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent';
-            } else {
-                tabUS.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-sky-500/20 text-sky-300 border border-sky-400/40 shadow-sm';
-                tabKZ.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent';
-            }
+            ['KZ', 'AZ', 'US'].forEach(code => {
+                const btn = document.getElementById(`tab${code}`);
+                if (btn) btn.className = (code === country) ? activeCls : inactiveCls;
+            });
 
             applyTranslations();
             renderSliders();
             updateSimulation();
+            syncPanelHeights();
         }
 
         function switchLang(lang) {
@@ -2217,33 +1955,23 @@
             applyTranslations();
             renderSliders();
             updateSimulation();
+            syncPanelHeights();
         }
 
         function applyTranslations() {
             const t = UI_TEXT[currentLang];
             const data = FISCAL_DATA[currentCountry];
+            const ru = currentLang === 'ru';
 
             document.getElementById('appTitle').textContent = t.appTitle;
-            document.getElementById('appSubtitle').textContent = t.appSubtitle;
             document.getElementById('tabKZText').textContent = t.tabKZText;
+            document.getElementById('tabAZText').textContent = t.tabAZText;
             document.getElementById('tabUSText').textContent = t.tabUSText;
             document.getElementById('resetBtnText').textContent = t.resetBtnText;
             document.getElementById('sourceLabel').textContent = t.sourceLabel;
             document.getElementById('sourceBadge').textContent = data.sourceBadge[currentLang];
+            updateCurrencyControls();
 
-            document.getElementById('groupATitle').textContent = t.groupATitle;
-            document.getElementById('groupBTitle').textContent = t.groupBTitle;
-
-            document.getElementById('kpiRevLabel').textContent = t.kpiRevLabel;
-            document.getElementById('kpiExpLabel').textContent = t.kpiExpLabel;
-            document.getElementById('kpiExpTag').textContent = t.kpiExpTag;
-            document.getElementById('kpiExpSub').textContent = t.kpiExpSub;
-            document.getElementById('kpiBalLabel').textContent = t.kpiBalLabel;
-            document.getElementById('kpiBalSub').textContent = t.kpiBalSub;
-            document.getElementById('kpiBurdenLabel').textContent = t.kpiBurdenLabel;
-
-            document.getElementById('sankeyMainHeading').textContent = t.sankeyMainHeading;
-            document.getElementById('sankeySubHeading').textContent = t.sankeySubHeading;
             document.getElementById('legendStage1').textContent = t.legendStage1;
             document.getElementById('legendStage2').textContent = t.legendStage2;
             document.getElementById('legendStage3').textContent = t.legendStage3;
@@ -2251,20 +1979,14 @@
             document.getElementById('colTitle2').textContent = t.colTitle2;
             document.getElementById('colTitle3').textContent = t.colTitle3;
 
-            document.getElementById('elasticityTag').textContent = t.elasticityTag;
-            document.getElementById('elasticityNote').textContent = t.elasticityNote;
             const glossary = document.getElementById('abbrGlossary');
             glossary.className = 'hidden mt-2 pt-2 border-t border-[#202838] text-[10.5px] leading-relaxed text-slate-500';
             glossary.textContent = '';
 
-            // Country-specific wording for the corrected Kazakhstan contour.
             if (currentCountry === 'KZ') {
-                const ru = currentLang === 'ru';
                 document.getElementById('appSubtitle').textContent = ru
                     ? 'Республиканский бюджет Казахстана: доходы, трансферты, дефицит и расходы (2026)'
                     : 'Kazakhstan republican budget: revenue, transfers, deficit and outlays (2026)';
-                document.getElementById('tabKZText').textContent = ru ? 'Казахстан (Бюджет-2026)' : 'Kazakhstan (Budget 2026)';
-                document.getElementById('resetBtnText').textContent = ru ? 'Сбросить сценарий' : 'Reset scenario';
                 document.getElementById('groupATitle').textContent = ru ? 'Топ-3 налоговых источника' : 'Top 3 tax sources';
                 document.getElementById('groupBTitle').textContent = ru ? 'Прочие доходы и финансирование' : 'Other revenue & financing';
                 document.getElementById('kpiRevLabel').textContent = ru ? 'Доходы бюджета' : 'Budget Revenue';
@@ -2286,27 +2008,47 @@
                 document.getElementById('sankeySubHeading').textContent = ru
                     ? 'Единый контур 2026 года: официальные доходы, трансферты, финансирование дефицита и расходы'
                     : 'One consistent 2026 contour: official revenue, transfers, deficit financing and outlays';
-                document.getElementById('legendStage1').textContent = ru ? '1. Источники' : '1. Sources';
-                document.getElementById('legendStage2').textContent = ru ? '2. Ресурсы бюджета' : '2. Budget resources';
-                document.getElementById('legendStage3').textContent = ru ? '3. Расходы' : '3. Outlays';
-                document.getElementById('colTitle1').textContent = ru
-                    ? 'Доходы и финансирование (10)'
-                    : 'Revenue & financing (10)';
-                document.getElementById('colTitle2').textContent = ru ? 'Структура ресурсов' : 'Resource structure';
-                document.getElementById('colTitle3').textContent = ru ? 'Утверждённые расходы' : 'Approved outlays';
                 document.getElementById('elasticityTag').textContent = ru ? 'Статический сценарий' : 'Static scenario';
                 document.getElementById('elasticityNote').textContent = ru
                     ? 'Для НДС и КПН база фиксирована; остальные ползунки — индексы поступлений. Расходы не закреплены за отдельными налогами.'
                     : 'VAT and CIT use a fixed base; other controls are receipt indices. Outlays are not earmarked to individual taxes.';
+            } else if (currentCountry === 'AZ') {
+                document.getElementById('appSubtitle').textContent = ru
+                    ? 'Государственный бюджет Азербайджана: ГНС (DVX), ГТК (DGK), трансферт ГНФАР и расходы (2026)'
+                    : 'Azerbaijan state budget: STS (DVX), Customs (DGK), SOFAZ transfer and outlays (2026)';
+                document.getElementById('groupATitle').textContent = ru ? 'Топ-3 источника бюджета' : 'Top 3 budget pillars';
+                document.getElementById('groupBTitle').textContent = ru ? 'Налоги, таможня и финансирование' : 'Taxes, customs & financing';
+                document.getElementById('kpiRevLabel').textContent = ru ? 'Доходы госбюджета' : 'State Budget Revenue';
+                document.getElementById('kpiExpLabel').textContent = ru ? 'Расходы госбюджета' : 'State Budget Outlays';
+                document.getElementById('kpiExpTag').textContent = ru ? 'УТВЕРЖДЕНО' : 'APPROVED';
+                document.getElementById('kpiExpSub').textContent = ru
+                    ? 'Закон АР №292-VIIQ (вкл. восстановление Карабаха)'
+                    : 'AR Law No. 292-VIIQ (incl. Karabakh reconstruction)';
+                document.getElementById('kpiBalLabel').textContent = ru ? 'Дефицит / профицит' : 'Deficit / Surplus';
+                document.getElementById('kpiBalSub').textContent = ru
+                    ? 'Доходы минус утверждённые расходы'
+                    : 'Revenue minus approved outlays';
+                document.getElementById('kpiBurdenLabel').textContent = ru
+                    ? 'Налоги и таможня / ВВП'
+                    : 'Taxes & Customs / GDP';
+                document.getElementById('sankeyMainHeading').textContent = ru
+                    ? 'Формирование и распределение государственного бюджета Азербайджана'
+                    : 'Formation and allocation of Azerbaijan’s state budget';
+                document.getElementById('sankeySubHeading').textContent = ru
+                    ? 'Единый контур 2026 года: ГНС, ГТК, трансферт ГНФАР (ARDNF), дефицит и расходы'
+                    : 'One consistent 2026 contour: DVX, DGK, SOFAZ (ARDNF) transfer, deficit financing and outlays';
+                document.getElementById('elasticityTag').textContent = ru ? 'Статический сценарий' : 'Static scenario';
+                document.getElementById('elasticityNote').textContent = ru
+                    ? 'Для НДС (18%) используется статическая фиксированная база; налог на прибыль и остальные ползунки — индексы поступлений. Импортный НДС учтён в общем НДС без двойного счёта.'
+                    : 'VAT (18%) uses a static fixed base; profit tax and the other controls are receipt indices. Import VAT is included in total VAT without double-counting.';
+                glossary.className = 'mt-2 pt-2 border-t border-[#202838] text-[10.5px] leading-relaxed text-slate-500';
+                glossary.textContent = ru
+                    ? 'Сокращения: DVX (ГНС) — Государственная налоговая служба при Минэкономики АР; DGK (ГТК) — Государственный таможенный комитет; ARDNF (ГНФАР) — Государственный нефтяной фонд АР; ƏDV — НДС; PSA — соглашения о разделе продукции (АЧГ, Шах-Дениз); İTS — обязательное медицинское страхование.'
+                    : 'Abbreviations: DVX (STS)—State Tax Service under the Ministry of Economy; DGK—State Customs Committee; ARDNF (SOFAZ)—State Oil Fund of Azerbaijan; ƏDV—VAT; PSA—Production Sharing Agreements (ACG, Shah Deniz); İTS—Mandatory Health Insurance.';
             } else {
-                const ru = currentLang === 'ru';
                 document.getElementById('appSubtitle').textContent = ru
                     ? 'Федеральный бюджет США: фактические поступления, дефицит и расходы за FY2026'
                     : 'U.S. federal budget: actual receipts, deficit, and outlays for FY2026';
-                document.getElementById('tabUSText').textContent = ru
-                    ? 'США (Treasury / CBO)'
-                    : 'USA (Treasury / CBO)';
-                document.getElementById('resetBtnText').textContent = ru ? 'Сбросить сценарий' : 'Reset scenario';
                 document.getElementById('groupATitle').textContent = ru
                     ? 'Топ-3 источника поступлений'
                     : 'Top 3 receipt sources';
@@ -2332,18 +2074,10 @@
                 document.getElementById('sankeySubHeading').textContent = ru
                     ? 'Единый фактический контур FY2026: поступления + автоматический дефицит = расходы'
                     : 'One actual FY2026 contour: receipts + automatic deficit financing = outlays';
-                document.getElementById('legendStage1').textContent = ru ? '1. Источники' : '1. Sources';
-                document.getElementById('legendStage2').textContent = ru ? '2. Ресурсы бюджета' : '2. Budget resources';
-                document.getElementById('legendStage3').textContent = ru ? '3. Расходы' : '3. Outlays';
-                document.getElementById('colTitle1').textContent = ru
-                    ? 'Поступления и дефицит (10)'
-                    : 'Receipts & deficit (10)';
-                document.getElementById('colTitle2').textContent = ru ? 'Структура ресурсов' : 'Resource structure';
-                document.getElementById('colTitle3').textContent = ru ? 'Фактические расходы' : 'Actual outlays';
                 document.getElementById('elasticityTag').textContent = ru ? 'Статический сценарий' : 'Static scenario';
                 document.getElementById('elasticityNote').textContent = ru
-                    ? 'Ползунки — индексы поступлений, а не единые налоговые ставки. Дефицит пересчитывается автоматически; потоки к расходам показывают пропорциональное бюджетное финансирование, а не юридическое закрепление налогов.'
-                    : 'Controls are receipt indices, not single tax rates. Deficit financing recalculates automatically; flows to outlays show proportional budget funding, not legal earmarking.';
+                    ? 'Ползунки — индексы поступлений, а не единые налоговые ставки. Дефицит пересчитывается автоматически; потоки к расходам показывают пропорциональное бюджетное финансирование.'
+                    : 'Controls are receipt indices, not single tax rates. Deficit financing recalculates automatically; flows to outlays show proportional budget funding.';
                 glossary.className = 'mt-2 pt-2 border-t border-[#202838] text-[10.5px] leading-relaxed text-slate-500';
                 glossary.textContent = ru
                     ? 'Сокращения: FY — финансовый год; IRS — Налоговая служба США; CBO — Бюджетное управление Конгресса; OASDI — страхование по старости, потере кормильца и инвалидности; HI — Hospital Insurance, Medicare Part A; FICA/SECA — налоги на зарплату работников и самозанятых; DoD — Министерство обороны; VA — дела ветеранов; SNAP — продовольственная помощь; EITC — налоговый кредит на трудовой доход; HUD — жилищное ведомство.'
@@ -2357,6 +2091,7 @@
             });
             renderSliders();
             updateSimulation();
+            syncPanelHeights();
         }
 
         // Boot
@@ -2365,6 +2100,14 @@
             applyTranslations();
             renderSliders();
             updateSimulation();
+            syncPanelHeights();
+
+            window.addEventListener('load', syncPanelHeights, { once: true });
+            window.addEventListener('resize', syncPanelHeights);
+            if ('ResizeObserver' in window) {
+                const resultsPanel = document.getElementById('resultsPanel');
+                if (resultsPanel) new ResizeObserver(syncPanelHeights).observe(resultsPanel);
+            }
         });
     </script>
 </body>
