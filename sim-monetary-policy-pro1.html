@@ -23,7 +23,7 @@
             --title-green: #34d399;
         }
 
-        * {
+- {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
@@ -63,17 +63,17 @@
             gap: 14px;
         }
 
-        /* Круглая белая плашка под логотип AlmaU */
+        /* Увеличенная круглая белая плашка под логотип AlmaU */
         .almau-logo-frame {
             background: #ffffff;
-            border: 2px solid #fbbf24;
-            box-shadow: 0 4px 14px rgba(234, 179, 8, 0.35), inset 0 0 6px rgba(0, 0, 0, 0.08);
+            border: 2.5px solid #fbbf24;
+            box-shadow: 0 4px 16px rgba(234, 179, 8, 0.4), inset 0 0 6px rgba(0, 0, 0, 0.08);
             border-radius: 50%;
-            width: 54px;
-            height: 54px;
-            min-width: 54px;
-            min-height: 54px;
-            padding: 5px;
+            width: 64px;
+            height: 64px;
+            min-width: 64px;
+            min-height: 64px;
+            padding: 4px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -943,9 +943,10 @@
 
     <header class="vault-header">
         <div class="crest-block">
-            <!-- Круглая белая плашка под логотип AlmaU -->
+            <!-- Увеличенная круглая белая плашка под логотип AlmaU -->
             <div class="almau-logo-frame" title="Almaty Management University">
-                <span id="almauFallback" class="almau-logo-fallback">AlmaU</span>
+                <img src="almau.jpg" alt="AlmaU" onerror="this.style.display='none'; document.getElementById('almauFallback').style.display='block';">
+                <span id="almauFallback" class="almau-logo-fallback" style="display:none;">AlmaU</span>
             </div>
             <div class="title-stack">
                 <h1 id="uiTitle">Монетарная политика, Правило Тейлора и Создание депозитов</h1>
