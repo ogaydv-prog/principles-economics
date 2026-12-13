@@ -4,9 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Монетарная политика, Правило Тейлора и Создание депозитов | AlmaU 2026</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-obsidian: #0d1117;
@@ -23,6 +20,7 @@
             --stream-gold: #f59e0b;
             --stream-violet: #8b5cf6;
             --stream-coral: #f43f5e;
+            --title-green: #34d399;
         }
 
         * {
@@ -37,7 +35,7 @@
                 radial-gradient(circle at 15% 10%, rgba(20, 184, 166, 0.08) 0%, transparent 45%),
                 radial-gradient(circle at 85% 5%, rgba(234, 179, 8, 0.08) 0%, transparent 45%);
             color: var(--text-ivory);
-            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-family: Arial, 'Segoe UI', system-ui, -apple-system, sans-serif;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
@@ -92,7 +90,7 @@
         }
 
         .almau-logo-fallback {
-            font-family: 'Playfair Display', 'Georgia', serif;
+            font-family: Arial, 'Segoe UI', sans-serif;
             font-weight: 800;
             font-size: 13px;
             color: #0f172a;
@@ -100,18 +98,19 @@
         }
 
         .title-stack h1 {
-            font-family: 'Playfair Display', 'Georgia', serif;
+            font-family: Arial, 'Segoe UI', sans-serif;
             font-size: 22px;
-            font-weight: 800;
+            font-weight: 700;
             line-height: 1.22;
-            letter-spacing: 0.3px;
-            background: linear-gradient(180deg, #ffffff 0%, #fde68a 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            letter-spacing: 0;
+            color: var(--title-green);
+            background: none;
+            -webkit-text-fill-color: currentColor;
+            text-shadow: 0 0 18px rgba(52, 211, 153, 0.14);
         }
 
         .title-stack p {
-            font-size: 12.2px;
+            font-size: 12px;
             color: var(--text-slate);
             margin-top: 2px;
         }
@@ -119,22 +118,22 @@
         .nav-controls {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
         }
 
         .tabs-row {
             display: flex;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
             flex-wrap: wrap;
         }
 
         .region-tab {
             border: 1px solid rgba(255, 255, 255, 0.16);
             border-radius: 9px;
-            padding: 8px 12px;
-            font-size: 12.4px;
+            padding: 7px 11px;
+            font-size: 12.2px;
             font-weight: 700;
             color: #e2e8f0;
             background: linear-gradient(180deg, #242f40 0%, #151c27 100%);
@@ -165,6 +164,14 @@
             border-color: #6ee7b7;
             color: #ffffff;
             box-shadow: 0 3px 0 #064e3b, 0 0 16px rgba(16, 185, 129, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .region-tab[data-region="az"] { border-bottom: 2px solid #06b6d4; }
+        .region-tab[data-region="az"].active {
+            background: linear-gradient(180deg, #06b6d4 0%, #0e7490 100%);
+            border-color: #67e8f9;
+            color: #ffffff;
+            box-shadow: 0 3px 0 #164e63, 0 0 16px rgba(6, 182, 212, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
         }
 
         .region-tab[data-region="us"] { border-bottom: 2px solid #ef4444; }
@@ -229,7 +236,7 @@
             border: 1px solid var(--border-vault);
             box-shadow: 0 3px 0 #090d12, inset 0 1px 0 rgba(255, 255, 255, 0.14);
             color: #fde68a;
-            padding: 7px 12px;
+            padding: 7px 11px;
             border-radius: 9px;
             font-size: 12px;
             font-weight: 700;
@@ -268,7 +275,7 @@
         }
 
         .metric-val {
-            font-family: 'Playfair Display', 'Georgia', serif;
+            font-family: Arial, 'Segoe UI', sans-serif;
             font-size: 20px;
             font-weight: 700;
             margin: 3px 0 2px;
@@ -306,7 +313,7 @@
         }
 
         .pyramid-card h3 {
-            font-family: 'Playfair Display', 'Georgia', serif;
+            font-family: Arial, 'Segoe UI', sans-serif;
             font-size: 14.5px;
             color: #ffffff;
             margin-bottom: 4px;
@@ -321,9 +328,10 @@
         /* Основной рабочий блок */
         .main-grid {
             display: grid;
-            grid-template-columns: 350px 1fr;
+            grid-template-columns: minmax(340px, 365px) minmax(0, 1fr);
             gap: 14px;
             margin-bottom: 12px;
+            align-items: stretch;
         }
 
         .radio-deck {
@@ -335,6 +343,7 @@
             flex-direction: column;
             gap: 9px;
             box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.45);
+            height: 100%;
         }
 
         .deck-section-title {
@@ -377,6 +386,7 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            min-width: 0;
         }
 
         .jewel-dot {
@@ -387,7 +397,7 @@
         }
 
         .tuner-label {
-            font-size: 12.2px;
+            font-size: 12.1px;
             font-weight: 700;
             color: #f8fafc;
         }
@@ -417,9 +427,9 @@
 
         .help-bubble {
             position: absolute;
-            left: -8px;
-            top: 20px;
-            width: 260px;
+            left: -95px;
+            top: 22px;
+            width: 245px;
             background: #080b10;
             color: #f8fafc;
             border: 1px solid var(--gold-accent);
@@ -548,6 +558,7 @@
             display: flex;
             flex-direction: column;
             gap: 12px;
+            min-width: 0;
         }
 
         .panel-box {
@@ -561,6 +572,7 @@
         .sankey-columns {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr;
+            min-width: 760px;
             padding-bottom: 8px;
             margin-bottom: 6px;
             border-bottom: 1px solid var(--border-steel);
@@ -578,6 +590,34 @@
             width: 100%;
             height: 335px;
             display: block;
+            min-width: 760px;
+        }
+
+        svg#depositSankeySvg {
+            width: 100%;
+            height: 230px;
+            display: block;
+            min-width: 760px;
+        }
+
+        .sankey-viewport,
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-color: #475569 #0b0f15;
+            scrollbar-width: thin;
+        }
+
+        .stream-ribbon {
+            stroke: none;
+            fill-opacity: 0.42;
+            transition: fill-opacity 0.18s ease;
+            cursor: pointer;
+        }
+
+        .stream-ribbon:hover {
+            fill-opacity: 0.78;
         }
 
         .stream-path {
@@ -621,7 +661,7 @@
             line-height: 1.4;
         }
 
-        /* Компактный двухколоночный аналитический блок (уменьшена высота!) */
+        /* Компактный двухколоночный аналитический блок */
         .analytics-split {
             display: grid;
             grid-template-columns: 1.22fr 0.78fr;
@@ -648,7 +688,7 @@
         }
 
         .box-heading h2 {
-            font-family: 'Playfair Display', 'Georgia', serif;
+            font-family: Arial, 'Segoe UI', sans-serif;
             font-size: 15.5px;
             color: #ffffff;
         }
@@ -722,7 +762,7 @@
         }
 
         .taylor-res-num {
-            font-family: 'Playfair Display', 'Georgia', serif;
+            font-family: Arial, 'Segoe UI', sans-serif;
             font-size: 21px;
             font-weight: 700;
             color: #fbbf24;
@@ -736,7 +776,7 @@
             border-radius: 7px;
         }
 
-        /* Компактная кривая доходности без пустого пространства */
+        /* Кривая доходности */
         svg#yieldCurveSvg {
             width: 100%;
             height: 138px;
@@ -749,7 +789,7 @@
 
         .dep-lab-grid {
             display: grid;
-            grid-template-columns: 350px 1fr;
+            grid-template-columns: minmax(340px, 365px) minmax(0, 1fr);
             gap: 14px;
         }
 
@@ -757,7 +797,7 @@
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .dep-stat {
@@ -776,15 +816,24 @@
         }
 
         .dep-stat strong {
-            font-family: 'Playfair Display', 'Georgia', serif;
+            font-family: Arial, 'Segoe UI', sans-serif;
             font-size: 19px;
             color: #ffffff;
             margin-top: 2px;
             display: block;
         }
 
+        .dep-sankey-box {
+            background: var(--bg-recess);
+            border: 1px solid var(--border-steel);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+
         .dep-table {
             width: 100%;
+            min-width: 860px;
             border-collapse: collapse;
             font-size: 12.2px;
         }
@@ -847,7 +896,7 @@
         }
 
         .basel-item h4 {
-            font-family: 'Playfair Display', 'Georgia', serif;
+            font-family: Arial, 'Segoe UI', sans-serif;
             font-size: 14px;
             color: #ffffff;
             margin-bottom: 5px;
@@ -872,7 +921,7 @@
             transition: opacity 0.12s ease;
             z-index: 999;
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
-            max-width: 300px;
+            max-width: 310px;
         }
 
         @media (max-width: 1180px) {
@@ -884,6 +933,9 @@
 
         @media (max-width: 640px) {
             .metrics-row, .basel-cards, .taylor-grid, .dep-summary-cards { grid-template-columns: 1fr; }
+            body { padding-left: 9px; padding-right: 9px; }
+            .title-stack h1 { font-size: 19px; }
+            .panel-box { padding-left: 10px; padding-right: 10px; }
         }
     </style>
 </head>
@@ -893,20 +945,18 @@
         <div class="crest-block">
             <!-- Круглая белая плашка под логотип AlmaU -->
             <div class="almau-logo-frame" title="Almaty Management University">
-                <img src="almau.jpeg"
-                     alt="AlmaU Logo"
-                     onerror="if(!this.dataset.t1){this.dataset.t1=1;this.src='AlmaU.jpeg';}else if(!this.dataset.t2){this.dataset.t2=1;this.src='almau.jpg';}else if(!this.dataset.t3){this.dataset.t3=1;this.src='almau.png';}else{this.style.display='none';document.getElementById('almauFallback').style.display='block';}">
-                <span id="almauFallback" class="almau-logo-fallback" style="display:none;">AlmaU</span>
+                <span id="almauFallback" class="almau-logo-fallback">AlmaU</span>
             </div>
             <div class="title-stack">
                 <h1 id="uiTitle">Монетарная политика, Правило Тейлора и Создание депозитов</h1>
-                <p id="uiSubtitle">Интерактивный симулятор центрального банка (НБРК / ФРС США / ЕЦБ / Модель создания депозитов)</p>
+                <p id="uiSubtitle">Интерактивный симулятор центрального банка (НБРК / ЦБА / ФРС / ЕЦБ / Модель создания депозитов)</p>
             </div>
         </div>
 
         <div class="nav-controls">
             <div class="tabs-row">
                 <button type="button" class="region-tab active" data-region="kz" id="tabKz">🇰🇿 Казахстан (НБРК)</button>
+                <button type="button" class="region-tab" data-region="az" id="tabAz">🇦🇿 Азербайджан (ЦБА)</button>
                 <button type="button" class="region-tab" data-region="us" id="tabUs">🇺🇸 США (ФРС)</button>
                 <button type="button" class="region-tab" data-region="eu" id="tabEu">🇪🇺 Еврозона (ЕЦБ)</button>
                 <button type="button" class="region-tab" data-region="global" id="tabGl">🌐 Мировые кейсы</button>
@@ -922,7 +972,7 @@
         </div>
     </header>
 
-    <!-- ================= ВИД 1: РЕГИОНЫ МОНЕТАРНОЙ ПОЛИТИКИ (РК / США / ЕС / МИР) ================= -->
+    <!-- ================= ВИД 1: РЕГИОНЫ МОНЕТАРНОЙ ПОЛИТИКИ ================= -->
     <div id="policyMainView">
         <section class="metrics-row">
             <div class="metric-tile">
@@ -956,12 +1006,14 @@
 
             <div class="right-stage">
                 <section class="panel-box">
-                    <div class="sankey-columns">
-                        <div id="col1Lbl">I. Денежная база ЦБ (Резервы + Наличные)</div>
-                        <div id="col2Lbl">II. Банковская система и Канал ставок</div>
-                        <div id="col3Lbl">III. Официальные денежные агрегаты</div>
+                    <div class="sankey-viewport">
+                        <div class="sankey-columns">
+                            <div id="col1Lbl">I. Компоненты денежной массы</div>
+                            <div id="col2Lbl">II. Вложенные слои агрегатов</div>
+                            <div id="col3Lbl">III. Итоговый агрегат</div>
+                        </div>
+                        <svg id="moneyFlowSvg" viewBox="0 0 920 335" preserveAspectRatio="xMidYMid meet"></svg>
                     </div>
-                    <svg id="moneyFlowSvg" viewBox="0 0 920 335" preserveAspectRatio="xMidYMid meet"></svg>
                     <div class="sankey-footnote" id="sankeyFootnote"></div>
                 </section>
 
@@ -969,7 +1021,7 @@
                     <!-- Калькулятор Правила Тейлора -->
                     <section class="panel-box">
                         <div class="box-heading">
-                            <h2 id="taylorTitle">Калькулятор Правила Тейлора</h2>
+                    <h2 id="taylorTitle">Сценарный калькулятор правила Тейлора</h2>
                             <span class="math-badge">i = r* + π + 0.5(π - π*) + 0.5(y - y*)</span>
                         </div>
 
@@ -1025,7 +1077,7 @@
 
                         <div class="taylor-verdict">
                             <div>
-                                <div style="font-size: 10.5px; color: #94a3b8; text-transform: uppercase; font-weight: 700;" id="lblTaylorEq">Равновесная ставка по Тейлору:</div>
+                                <div style="font-size: 10.5px; color: #94a3b8; text-transform: uppercase; font-weight: 700;" id="lblTaylorEq">Сценарная ставка по Тейлору:</div>
                                 <div class="taylor-res-num" id="valTaylorRes">15.30%</div>
                             </div>
                             <div id="taylorStanceBadge" class="stance-pill"></div>
@@ -1067,7 +1119,7 @@
 
                 <div class="dep-summary-cards">
                     <div class="dep-stat">
-                        <span id="ds1Lbl">Первичный вклад (D₀)</span>
+                        <span id="ds1Lbl">Прирост денежной базы (ΔB)</span>
                         <strong id="ds1Val" style="color: #fbbf24;">1 000</strong>
                     </div>
                     <div class="dep-stat">
@@ -1079,11 +1131,24 @@
                         <strong id="ds3Val" style="color: #2dd4bf;">4.36x</strong>
                     </div>
                     <div class="dep-stat">
-                        <span id="ds4Lbl">Итого создано денег (ΔM)</span>
+                        <span id="ds4Lbl">Совокупный прирост денег (ΔM)</span>
                         <strong id="ds4Val" style="color: #34d399;">4 357</strong>
                     </div>
                 </div>
 
+                <!-- Диаграмма Санки депозитного мультипликатора -->
+                <div class="dep-sankey-box">
+                    <div class="sankey-viewport">
+                        <div class="sankey-columns" style="margin-bottom: 4px; padding-bottom: 6px;">
+                            <div id="depCol1Lbl">I. База и расширение</div>
+                            <div id="depCol2Lbl">II. Депозиты и наличность</div>
+                            <div id="depCol3Lbl">III. Денежная масса</div>
+                        </div>
+                        <svg id="depositSankeySvg" viewBox="0 0 920 230" preserveAspectRatio="xMidYMid meet"></svg>
+                    </div>
+                </div>
+
+                <div class="table-scroll">
                 <table class="dep-table">
                     <thead>
                         <tr>
@@ -1098,6 +1163,7 @@
                     </thead>
                     <tbody id="roundsBody"></tbody>
                 </table>
+                </div>
 
                 <div class="formula-explain-box" id="formulaExplainBox"></div>
             </section>
@@ -1107,37 +1173,32 @@
     <div class="cursor-tip" id="cursorTip"></div>
 
     <script>
-        /*
-         * Калибровка моделей и индивидуального масштаба Sankey по юрисдикциям:
-         * - Казахстан (НБРК): sankeyScale = 0.70 (-30% по высоте полос, чтобы все 3 агрегата M3/M2/M1 свободно входили в блок)
-         * - США (ФРС H.6): sankeyScale = 0.90 (-10%)
-         * - Еврозона (ЕЦБ): sankeyScale = 0.80 (-20%)
-         * - Мировые кейсы (НБК Китая): sankeyScale = 0.85 (-15%)
-         */
         const DATA_MODELS = {
             kz: {
                 unitRu: "трлн ₸",
                 unitEn: "KZT tn",
-                sankeyScale: 0.70,
+                sankeyScale: 0.72,
                 baseMB: 11.49,
+                official: { dateRu: "31.10.2026", dateEn: "31 Oct 2026", mb: 11.49, m0: 4.906, m1: 11.929, m2: 50.660, m3: 57.774 },
                 broadLabel: "M3",
                 broadRatio: 57.774 / 50.660,
                 m1ShareOfDep: (11.929 - 4.906) / (50.660 - 4.906),
                 piTarget: 5.0,
-                defaultTaylor: { rStar: 3.5, pi: 9.2, gap: 1.0 },
+                defaultTaylor: { rStar: 4.8, pi: 9.2, gap: 0.0 },
                 inflationText: { ru: "9.2% → Цель 5.0%", en: "9.2% → Target 5.0%" },
                 inflationNote: { ru: "Актуальные данные НБРК (nationalbank.kz)", en: "Current NBK data (nationalbank.kz)" },
-                yieldTitle: { ru: "Кривая доходности ГЦБ МФ РК", en: "Yield Curve: MinFin RK Gov. Bonds" },
+                yieldTitle: { ru: "Сценарная кривая доходности ГЦБ МФ РК", en: "Illustrative MinFin RK Yield Curve" },
                 longBondBase: 13.6,
+                yieldBase: [15.75, 14.95, 14.25, 13.85, 13.60],
                 cols: {
-                    ru: ["I. Денежная база (Наличные M0 + Резервы)", "II. Банковская система и Канал ставок", "III. Официальные агрегаты НБРК (M3 / M2 / M1)"],
-                    en: ["I. Monetary Base (Cash M0 + Reserves)", "II. Banking System & Rate Channel", "III. Official NBK Aggregates (M3 / M2 / M1)"]
+                    ru: ["I. Непересекающиеся компоненты M3", "II. Вложенные слои M1 → M2 → M3", "III. Широкая денежная масса"],
+                    en: ["I. Non-overlapping M3 Components", "II. Nested Layers M1 → M2 → M3", "III. Broad Money Total"]
                 },
                 sankeyNodes: {
                     ru: {
                         c1_cash: "Наличные вне банков (M0)",
                         c1_res: "Резервы БВУ в НБРК (rr + e)",
-                        c2_cred: "Кредитный мультипликатор БВУ",
+                        c2_cred: "Кредитно-депозитная экспансия БВУ",
                         c2_res: "Резервы и ноты НБРК",
                         c2_cash: "Наличный оборот (M0)",
                         c3_broad: "Широкая масса M3 (вкл. FX)",
@@ -1147,7 +1208,7 @@
                     en: {
                         c1_cash: "Currency Outside Banks (M0)",
                         c1_res: "Bank Reserves at NBK (rr + e)",
-                        c2_cred: "Bank Credit Multiplier",
+                        c2_cred: "Bank Credit & Deposit Expansion",
                         c2_res: "NBK Reserves & Notes",
                         c2_cash: "Cash Circulation (M0)",
                         c3_broad: "Broad Money M3 (incl. FX)",
@@ -1156,8 +1217,8 @@
                     }
                 },
                 footnote: {
-                    ru: "Методология НБРК (31.10.2026): в Казахстане официально публикуются M0 (4,91 трлн ₸), M1 (11,93 трлн ₸), M2 (50,66 трлн ₸) и широкий агрегат M3 (57,77 трлн ₸, включающий срочные валютные депозиты).",
-                    en: "NBK Methodology (31 Oct 2026): Kazakhstan officially publishes M0 (KZT 4.91tn), M1 (11.93tn), M2 (50.66tn), and broad money M3 (57.77tn, including FX time deposits)."
+                    ru: "НБРК, 31.10.2026. Диаграмма показывает состав запаса M3 без двойного счёта: M0 + депозиты до востребования + (M2−M1) + (M3−M2) = M3. При исходных настройках значения точно совпадают с официальными M0, M1, M2 и M3; изменение ползунков формирует сценарий, а не официальный прогноз.",
+                    en: "NBK, 31 Oct 2026. The diagram decomposes the M3 stock without double counting: M0 + demand deposits + (M2−M1) + (M3−M2) = M3. Defaults match official aggregates; slider changes are scenarios, not an official forecast."
                 },
                 colors: { cash: "#f59e0b", reserves: "#3b82f6", credit: "#14b8a6" },
                 goals: [
@@ -1201,26 +1262,26 @@
                     },
                     {
                         id: "rr", group: "policy", color: "#3b82f6",
-                        name: { ru: "Норма обязательных резервов (rr)", en: "Required Reserve Ratio (rr)" },
-                        val: 4.0, min: 1, max: 15, step: 0.5, unit: "%",
+                        name: { ru: "Сценарная норма резервов (rr)", en: "Scenario Reserve Ratio (rr)" },
+                        val: 5.0, min: 1, max: 15, step: 0.5, unit: "%",
                         desc: {
-                            ru: "Минимальные резервные требования НБРК (дифференцированы: 2–4% по тенговым обязательствам и до 10–15% по валютным обязательствам БВУ).",
-                            en: "NBK minimum reserve requirements (differentiated: 2–4% for tenge liabilities and up to 10–15% for FX liabilities)."
+                            ru: "Сценарный параметр модели. С 01.09.2026 основные МРТ НБРК составляют 5% по тенговым и 15% по валютным обязательствам; для долгосрочной категории — 3,5% и 10%.",
+                            en: "Scenario parameter. Since 1 Sep 2026, core NBK reserve ratios are 5% for KZT and 15% for FX liabilities; long-term funding uses 3.5% and 10%."
                         }
                     },
                     {
                         id: "er", group: "policy", color: "#06b6d4",
-                        name: { ru: "Избыточные резервы банков (e)", en: "Excess Reserve Ratio (e)" },
-                        val: 2.0, min: 0, max: 12, step: 0.5, unit: "%",
+                        name: { ru: "Сценарный коэффициент ликвидности (e)", en: "Scenario Liquidity Ratio (e)" },
+                        val: 9.39, min: 0, max: 20, step: 0.1, unit: "%",
                         desc: {
-                            ru: "Свободная ликвидность БВУ на корсчетах и депозитах в НБРК сверх обязательных резервов (rr). Рост e сжимает мультипликатор.",
-                            en: "Commercial bank liquidity held at the NBK above required reserves (rr). Higher excess reserves compress the money multiplier."
+                            ru: "Калибровочный сценарный параметр осторожности и дополнительной ликвидности банков. Это не отдельный официальный норматив НБРК; исходное значение согласует модель с агрегатами 31.10.2026.",
+                            en: "Calibrated scenario parameter for bank liquidity preference. It is not an official NBK ratio; its default aligns the model with 31 Oct 2026 aggregates."
                         }
                     },
                     {
                         id: "cash_ratio", group: "mult", color: "#f59e0b",
                         name: { ru: "Коэффициент наличности (c = M0/D)", en: "Currency-to-Deposit Ratio (c)" },
-                        val: 22, min: 5, max: 50, step: 1, unit: "%",
+                        val: 10.72, min: 3, max: 50, step: 0.1, unit: "%",
                         desc: {
                             ru: "Отношение наличных тенге вне банков (M0) к депозитам БВУ. Развитие QR-платежей снижает c и повышает мультипликатор.",
                             en: "Ratio of cash outside banks (M0) to commercial bank deposits. Digital/QR payment adoption lowers c and boosts the money multiplier."
@@ -1262,11 +1323,170 @@
                         }
                     },
                     {
-                        tag: "ПЕРЕХОД К БАЗЕЛЬ IV",
-                        title: { ru: "Новые стандарты оценки рисков (2025–2027)", en: "Basel IV Risk Standards (2025–2027)" },
+                        tag: "РАЗВИТИЕ РИСК-ОРИЕНТИРОВАННОГО НАДЗОРА",
+                        title: { ru: "Обновление методов оценки рисков", en: "Modernisation of Risk Assessment" },
                         desc: {
-                            ru: "Поэтапное внедрение стандартов Базель IV в банковском секторе Казахстана: детализированная шкала риск-весов по ипотеке, МСБ и операционному риску.",
-                            en: "Phased adoption of Basel IV across Kazakhstan's banking sector: granular risk weights for mortgages, SME lending, and operational risk."
+                            ru: "АРРФР развивает SREP/AQR и риск-ориентированный надзор. Конкретные сроки и коэффициенты финальных стандартов Базеля следует брать только из действующих нормативных актов, поэтому здесь не задан фиктивный календарь внедрения.",
+                            en: "ARDFM is developing SREP/AQR and risk-based supervision. Timelines and coefficients for final Basel standards must follow enacted regulations, so no speculative implementation calendar is shown."
+                        }
+                    }
+                ]
+            },
+
+            az: {
+                unitRu: "млрд ₼",
+                unitEn: "AZN bn",
+                sankeyScale: 0.74,
+                baseMB: 25.1461,
+                official: { dateRu: "31.10.2026", dateEn: "31 Oct 2026", mb: 25.1461, m0: 19.2194, m1: 34.5076, m2: 45.6834, m3: 56.5726 },
+                broadLabel: "M3",
+                broadRatio: 56.5726 / 45.6834,
+                m1ShareOfDep: (34.5076 - 19.2194) / (45.6834 - 19.2194),
+                piTarget: 4.0,
+                defaultTaylor: { rStar: 1.75, pi: 5.2, gap: 0.2 },
+                inflationText: { ru: "5.2% → Цель 4.0% ±2", en: "5.2% → Target 4.0% ±2" },
+                inflationNote: { ru: "ЦБА: октябрь 2026; цель 4% ±2 п.п.", en: "CBAR: October 2026; 4% ±2 pp target" },
+                yieldTitle: { ru: "Сценарная кривая нот ЦБА и ГЦБ МФ АР", en: "Illustrative CBAR Notes & T-Bills Curve" },
+                longBondBase: 7.45,
+                yieldBase: [6.50, 6.65, 6.90, 7.15, 7.45],
+                cols: {
+                    ru: ["I. Непересекающиеся компоненты M3", "II. Вложенные слои M1 → M2 → M3", "III. Широкая денежная масса"],
+                    en: ["I. Non-overlapping M3 Components", "II. Nested Layers M1 → M2 → M3", "III. Broad Money Total"]
+                },
+                sankeyNodes: {
+                    ru: {
+                        c1_cash: "Наличные манаты вне банков (M0)",
+                        c1_res: "Резервы банков в ЦБА (rr + e)",
+                        c2_cred: "Кредитно-депозитный канал банков АР",
+                        c2_res: "Обязат. резервы и ноты ЦБА",
+                        c2_cash: "Наличный оборот маната (M0)",
+                        c3_broad: "Широкая масса M3 (вкл. депозиты FX)",
+                        c3_mid: "Манатная масса M2 (M1 + срочн. ₼)",
+                        c3_narrow: "Узкие деньги M1 (M0 + до востр. ₼)"
+                    },
+                    en: {
+                        c1_cash: "Currency Outside Banks (M0)",
+                        c1_res: "Bank Reserves at CBAR (rr + e)",
+                        c2_cred: "Azerbaijan Bank Credit Channel",
+                        c2_res: "Required Reserves & CBAR Notes",
+                        c2_cash: "Physical AZN Circulation (M0)",
+                        c3_broad: "Broad Money M3 (incl. FX deposits)",
+                        c3_mid: "Manat Broad Money M2 (M1 + time AZN)",
+                        c3_narrow: "Narrow Money M1 (M0 + demand AZN)"
+                    }
+                },
+                footnote: {
+                    ru: "ЦБА, 31.10.2026: M0 19,219; M1 34,508; M2 45,683; M3 56,573 млрд ₼. Диаграмма использует непересекающиеся слои и сохраняет сумму потоков. Денежная база ноября (24,931 млрд ₼) не смешивается с октябрьскими агрегатами; исходный срез остаётся датированным и согласованным.",
+                    en: "CBAR, 31 Oct 2026: M0 19.219; M1 34.508; M2 45.683; M3 56.573 AZN bn. The chart uses non-overlapping layers and conserves totals. November base money is not mixed into the October aggregate snapshot."
+                },
+                colors: { cash: "#f59e0b", reserves: "#06b6d4", credit: "#14b8a6" },
+                goals: [
+                    {
+                        step: { ru: "1. Стратегическая цель", en: "1. Strategic Goal" },
+                        color: "#06b6d4",
+                        title: { ru: "Ценовая стабильность (Таргет 4% ± 2 п.п.)", en: "Price Stability (Target 4% ± 2 pp)" },
+                        desc: {
+                            ru: "Удержание годовой инфляции в целевом диапазоне 4% ± 2 п.п. (факт 5,2% в октябре 2026 года) и поддержание стабильности обменного курса маната (1,70 AZN/USD).",
+                            en: "Keeping annual inflation within the 4% ± 2 pp target band (5.2% in October 2026) while maintaining manat exchange rate stability (1.70 AZN/USD)."
+                        }
+                    },
+                    {
+                        step: { ru: "2. Промежуточная цель", en: "2. Intermediate Target" },
+                        color: "#3b82f6",
+                        title: { ru: "Агрегаты M2 / M3 и дедолларизация", en: "M2 / M3 Aggregates & De-dollarization" },
+                        desc: {
+                            ru: "Управление манатной денежной массой M2 (45,68 млрд ₼), стимулирование безналичных расчётов и снижение доли валютных вкладов в M3.",
+                            en: "Managing manat money supply M2 (AZN 45.68bn), expanding cashless payments, and reducing FX deposit share in M3."
+                        }
+                    },
+                    {
+                        step: { ru: "3. Операционная цель", en: "3. Operational Target" },
+                        color: "#f59e0b",
+                        title: { ru: "Межбанковская ставка AZIR внутри коридора", en: "AZIR Rate within Policy Corridor" },
+                        desc: {
+                            ru: "Удержание однодневной межбанковской ставки AZIR вблизи учётной ставки ЦБА (6,50%, коридор 5,00%–7,50%) через стерилизационные ноты ЦБА и аукционы РЕПО.",
+                            en: "Steering the overnight Azerbaijan Interbank Rate (AZIR) near the CBAR policy rate (6.50%, corridor 5.00%–7.50%) via CBAR notes and REPO auctions."
+                        }
+                    }
+                ],
+                controls: [
+                    {
+                        id: "rate", group: "policy", color: "#06b6d4",
+                        name: { ru: "Учётная ставка ЦБА (Refinancing Rate)", en: "CBAR Refinancing Policy Rate" },
+                        val: 6.50, min: 3.0, max: 14.0, step: 0.25, unit: "%",
+                        desc: {
+                            ru: "Ключевая ставка Центрального банка Азербайджана (6,50%, действующий коридор 5,00%–7,50%). Формирует ориентир для межбанковского рынка AZIR и доходности нот ЦБА.",
+                            en: "Benchmark refinancing rate of the Central Bank of Azerbaijan (6.50%, current corridor 5.00%–7.50%). Anchors AZIR and CBAR note yields."
+                        }
+                    },
+                    {
+                        id: "rr", group: "policy", color: "#3b82f6",
+                        name: { ru: "Норма обязательных резервов ЦБА (rr)", en: "CBAR Required Reserve Ratio (rr)" },
+                        val: 5.0, min: 1.0, max: 15.0, step: 0.5, unit: "%",
+                        desc: {
+                            ru: "Сценарная нижняя ставка. Фактические нормы ЦБА дифференцированы: 5%/6% для базовой группы и 10%/12% для крупных либо более концентрированных обязательств в зависимости от валюты.",
+                            en: "Scenario lower tier. Actual CBAR ratios are differentiated: 5%/6% for the base tier and 10%/12% for larger or more concentrated liabilities, depending on currency."
+                        }
+                    },
+                    {
+                        id: "er", group: "policy", color: "#14b8a6",
+                        name: { ru: "Сценарный коэффициент ликвидности (e)", en: "Scenario Liquidity Ratio (e)" },
+                        val: 17.40, min: 2.0, max: 30.0, step: 0.1, unit: "%",
+                        desc: {
+                            ru: "Калибровочный сценарный параметр ликвидности и осторожности банков. Ноты ЦБА не считаются резервами в этой формуле; исходное значение согласует модель с октябрьским срезом.",
+                            en: "Calibrated scenario parameter for bank liquidity preference. CBAR notes are not treated as reserves in this formula; the default aligns the October snapshot."
+                        }
+                    },
+                    {
+                        id: "cash_ratio", group: "mult", color: "#f59e0b",
+                        name: { ru: "Коэффициент наличности (c = M0/D)", en: "Currency-to-Deposit Ratio (c = M0/D)" },
+                        val: 72.62, min: 20, max: 110, step: 0.1, unit: "%",
+                        desc: {
+                            ru: "Отношение наличных манатов вне банков (19,22 млрд ₼) к манатным депозитам в M2 (26,46 млрд ₼). Высокая доля наличных сдерживает мультипликатор (~1,82x).",
+                            en: "Ratio of physical manats outside banks (AZN 19.22bn) to manat deposits in M2 (AZN 26.46bn). High cash preference keeps the multiplier moderate (~1.82x)."
+                        }
+                    },
+                    {
+                        id: "omo", group: "mult", color: "#8b5cf6",
+                        name: { ru: "Операции открытого рынка ЦБА (Ноты/РЕПО)", en: "CBAR Open Market Ops (Notes/REPO)" },
+                        val: 100, min: 60, max: 150, step: 5, unit: "% MB",
+                        desc: {
+                            ru: "Аукционы по размещению краткосрочных нот ЦБА и операции РЕПО для регулирования структурного профицита ликвидности в банковском секторе.",
+                            en: "Short-term CBAR note auctions and REPO facilities regulating structural liquidity surplus in Azerbaijan's banking system."
+                        }
+                    }
+                ],
+                basel: [
+                    {
+                        tag: "КАПИТАЛ БАНКОВ (ЦБА / БАЗЕЛЬ III)",
+                        title: { ru: "Tier 1 ≥ 5% (СЗБ 6%); капитал ≥ 10%", en: "Tier 1 ≥ 5% (SIB 6%); Total ≥ 10%" },
+                        desc: {
+                            ru: "По действующим на 2026 год правилам: Tier 1 не ниже 5% для обычных банков и 6% для системно значимых; совокупный капитал — 10% и 12% соответственно. Новые правила 2027 года следует маркировать отдельно.",
+                            en: "Under 2026 rules: Tier 1 is at least 5% for other banks and 6% for SIBs; total capital is 10% and 12%. New 2027 rules should be labelled separately."
+                        }
+                    },
+                    {
+                        tag: "ЛИКВИДНОСТЬ (LCR / NSFR)",
+                        title: { ru: "Поэтапный переход LCR к 100%", en: "Phased LCR Transition toward 100%" },
+                        desc: {
+                            ru: "С августа 2025 года ЦБА поэтапно вводит LCR. Требование нельзя показывать как уже единые 100% для всех банков: траектории и сроки различаются для СЗБ и остальных банков.",
+                            en: "CBAR has phased in LCR since August 2025. It should not be presented as an immediate uniform 100% requirement for every bank; paths differ for SIBs and other banks."
+                        }
+                    },
+                    {
+                        tag: "ДЕДОЛЛАРИЗАЦИЯ И ОВП",
+                        title: { ru: "Лимиты открытой валютной позиции (ОВП)", en: "Open FX Position & FX Risk Limits" },
+                        desc: {
+                            ru: "Строгие лимиты совокупной открытой валютной позиции (≤ 10% капитала) и запрет на выдачу потребительских кредитов в иностранной валюте незахеджированным заёмщикам.",
+                            en: "Strict aggregate Open FX Position caps (≤ 10% of regulatory capital) and restrictions on FX consumer lending to unhedged borrowers."
+                        }
+                    },
+                    {
+                        tag: "ОТВЕТСТВЕННОЕ КРЕДИТОВАНИЕ",
+                        title: { ru: "Контроль долговой нагрузки (ПДН) и буферы", en: "Debt-to-Income Caps & Capital Buffers" },
+                        desc: {
+                            ru: "Повышенные риск-веса по необеспеченным потребительским кредитам с высокой ПДН и внедрение контрциклического буфера капитала по стандартам Базель III.",
+                            en: "Elevated risk weights on high-DTI unsecured consumer loans and countercyclical capital buffer framework aligned with Basel III."
                         }
                     }
                 ]
@@ -1275,20 +1495,22 @@
             us: {
                 unitRu: "трлн $",
                 unitEn: "USD tn",
-                sankeyScale: 0.90,
-                baseMB: 5.135,
+                sankeyScale: 0.86,
+                baseMB: 5.4602,
+                official: { dateRu: "октябрь 2026", dateEn: "October 2026", mb: 5.4602, m0: 2.4862, m1: 20.1669, m2: 23.5328, m3: 23.5328 },
                 broadLabel: "M2",
                 broadRatio: 1.0,
-                m1ShareOfDep: (20.061 - 2.397) / (23.414 - 2.397),
+                m1ShareOfDep: (20.1669 - 2.4862) / (23.5328 - 2.4862),
                 piTarget: 2.0,
-                defaultTaylor: { rStar: 1.0, pi: 2.8, gap: 0.4 },
-                inflationText: { ru: "2.8% → Цель 2.0%", en: "2.8% → Target 2.0%" },
-                inflationNote: { ru: "Двойной мандат ФРС (PCE 2% + занятость)", en: "Fed Dual Mandate (2% PCE + Max Employment)" },
-                yieldTitle: { ru: "Кривая доходности U.S. Treasuries", en: "U.S. Treasury Yield Curve" },
+                defaultTaylor: { rStar: 1.0, pi: 3.8, gap: 0.4 },
+                inflationText: { ru: "3.8% → Цель 2.0%", en: "3.8% → Target 2.0%" },
+                inflationNote: { ru: "BEA: PCE, октябрь 2026; долгосрочная цель 2%", en: "BEA: October 2026 PCE; 2% long-run goal" },
+                yieldTitle: { ru: "Сценарная кривая U.S. Treasuries", en: "Illustrative U.S. Treasury Curve" },
                 longBondBase: 4.35,
+                yieldBase: [4.25, 4.05, 4.10, 4.20, 4.35],
                 cols: {
-                    ru: ["I. Денежная база ФРС (Currency + Резервы)", "II. Банковская система США и Канал ставок", "III. Официальные агрегаты H.6 (M2 / M1)"],
-                    en: ["I. Fed Monetary Base (Currency + Reserves)", "II. U.S. Banking System & Rate Channel", "III. Official H.6 Aggregates (M2 / M1)"]
+                    ru: ["I. Непересекающиеся компоненты M2", "II. Вложенные слои M1 → M2", "III. Денежная масса M2"],
+                    en: ["I. Non-overlapping M2 Components", "II. Nested Layers M1 → M2", "III. M2 Money Stock"]
                 },
                 sankeyNodes: {
                     ru: {
@@ -1313,8 +1535,8 @@
                     }
                 },
                 footnote: {
-                    ru: "Методология ФРС США (Отчёт H.6, окт. 2026): в США НЕТ официального агрегата M0 (публикуется Monetary Base), а публикация M3 прекращена в 2006 г. С мая 2020 г. M1 ($20,06 трлн) включает сберегательные депозиты; M2 ($23,41 трлн) добавляет срочные вклады и розничные фонды MMF.",
-                    en: "Federal Reserve Methodology (H.6, Oct 2026): The US has NO official M0 aggregate (Monetary Base is reported instead), and M3 was discontinued in 2006. Since May 2020, M1 ($20.06tn) includes savings deposits; M2 ($23.41tn) adds small time deposits and retail MMFs."
+                    ru: "ФРС, H.6, октябрь 2026: наличность $2,486 трлн, M1 $20,167 трлн, M2 $23,533 трлн; денежная база $5,460 трлн. Официального M0 нет, публикация M3 прекращена в 2006 году. Диаграмма показывает состав M2 без двойного счёта.",
+                    en: "Federal Reserve H.6, October 2026: currency $2.486tn, M1 $20.167tn, M2 $23.533tn; monetary base $5.460tn. There is no official M0 and M3 was discontinued in 2006. The chart decomposes M2 without double counting."
                 },
                 colors: { cash: "#f59e0b", reserves: "#3b82f6", credit: "#14b8a6" },
                 goals: [
@@ -1339,10 +1561,10 @@
                     {
                         step: { ru: "3. Операционная цель", en: "3. Operational Target" },
                         color: "#f59e0b",
-                        title: { ru: "Ставка Federal Funds в диапазоне 3.75%–4.00%", en: "Fed Funds Target Range 3.75%–4.00%" },
+                        title: { ru: "Ставка Federal Funds в диапазоне 4,00%–4,25%", en: "Fed Funds Target Range 4.00%–4.25%" },
                         desc: {
-                            ru: "Удержание эффективной ставки EFFR (3,88%) в режиме «обильных резервов» через ставку IORB и механизм обратного РЕПО (ON RRP).",
-                            en: "Steering Effective Fed Funds Rate (3.88%) in an Ample Reserves regime via Interest on Reserve Balances (IORB) and ON RRP."
+                            ru: "Удержание эффективной ставки EFFR внутри целевого диапазона в режиме «обильных резервов» через ставку IORB и механизм обратного РЕПО (ON RRP).",
+                            en: "Steering EFFR within the target range in an ample-reserves regime through IORB and the overnight reverse-repo facility."
                         }
                     }
                 ],
@@ -1350,10 +1572,10 @@
                     {
                         id: "rate", group: "policy", color: "#14b8a6",
                         name: { ru: "Ставка ФРС (Fed Funds Upper)", en: "Fed Funds Target Rate" },
-                        val: 4.00, min: 0.25, max: 7.0, step: 0.25, unit: "%",
+                        val: 4.25, min: 0.25, max: 7.0, step: 0.25, unit: "%",
                         desc: {
-                            ru: "Верхняя граница целевого диапазона FOMC (3,75%–4,00%). Базовый ориентир мировой долларовой ликвидности.",
-                            en: "Upper bound of the FOMC target range (3.75%–4.00%). Global benchmark cost of USD liquidity."
+                            ru: "Верхняя граница целевого диапазона FOMC 4,00%–4,25%, действующего с 10 декабря 2026 года.",
+                            en: "Upper bound of the 4.00%–4.25% FOMC target range effective 10 December 2026."
                         }
                     },
                     {
@@ -1368,19 +1590,19 @@
                     {
                         id: "er", group: "policy", color: "#06b6d4",
                         name: { ru: "Избыточные резервы в ФРС (e / IORB)", en: "Excess Reserves at Fed (e / IORB)" },
-                        val: 11.0, min: 1, max: 25, step: 0.5, unit: "%",
+                        val: 14.13, min: 1, max: 25, step: 0.1, unit: "%",
                         desc: {
-                            ru: "В системе «обильных резервов» банки США держат ~11% избыточных резервов на счетах ФРС, получая процент IORB.",
-                            en: "Under the Ample Reserves regime, U.S. banks hold ~11% excess reserves at the Fed to earn IORB interest."
+                            ru: "Сценарный калибровочный коэффициент режима обильных резервов. Это не официальный постоянный норматив; исходное значение согласует модель с H.6 за октябрь 2026 года.",
+                            en: "Calibrated scenario coefficient for the ample-reserves regime. It is not a statutory constant; the default aligns the model with October 2026 H.6 data."
                         }
                     },
                     {
                         id: "cash_ratio", group: "mult", color: "#f59e0b",
                         name: { ru: "Наличность вне банков (c = C/D)", en: "Currency-to-Deposit Ratio (c)" },
-                        val: 11.5, min: 4, max: 35, step: 0.5, unit: "%",
+                        val: 11.81, min: 4, max: 35, step: 0.1, unit: "%",
                         desc: {
-                            ru: "Отношение наличных долларов в обращении ($2,40 трлн, включая международный спрос на USD) к депозитам банков США.",
-                            en: "Ratio of physical USD currency in circulation ($2.40tn, including global demand) to U.S. commercial bank deposits."
+                            ru: "Отношение наличных долларов в обращении ($2,486 трлн, включая международный спрос на USD) к депозитной части M2.",
+                            en: "Ratio of currency in circulation ($2.486tn, including international USD demand) to the deposit component of M2."
                         }
                     },
                     {
@@ -1412,10 +1634,10 @@
                     },
                     {
                         tag: "БАЗЕЛЬ III ENDGAME",
-                        title: { ru: "Американская версия Базель IV", en: "Basel III Endgame Implementation" },
+                        title: { ru: "Реформа требований находится в развитии", en: "Capital Reform Remains in Development" },
                         desc: {
-                            ru: "Пакет реформ «Basel III Endgame» унифицирует оценку рыночного и операционного риска для банков США с активами свыше $100 млрд.",
-                            en: "Basel III Endgame standardizes market and operational risk rules for U.S. banking organizations with over $100B in assets."
+                            ru: "Предложения по Basel III Endgame пересматривались; окончательные охват, сроки и величины требований нельзя подавать как уже действующую единую норму без ссылки на финальное правило регуляторов США.",
+                            en: "Basel III Endgame proposals have been revised; scope, timing and calibration should not be presented as a final uniform requirement until US regulators issue a final rule."
                         }
                     },
                     {
@@ -1432,20 +1654,22 @@
             eu: {
                 unitRu: "трлн €",
                 unitEn: "EUR tn",
-                sankeyScale: 0.80,
+                sankeyScale: 0.78,
                 baseMB: 3.018,
+                official: { dateRu: "сентябрь 2026", dateEn: "September 2026", mb: 3.018, m0: 1.618, m1: 11.334, m2: 16.492, m3: 17.717 },
                 broadLabel: "M3",
-                broadRatio: 17.716 / 16.491,
-                m1ShareOfDep: (11.333 - 1.618) / (16.491 - 1.618),
+                broadRatio: 17.717 / 16.492,
+                m1ShareOfDep: (11.334 - 1.618) / (16.492 - 1.618),
                 piTarget: 2.0,
-                defaultTaylor: { rStar: 0.75, pi: 2.1, gap: -0.2 },
-                inflationText: { ru: "2.1% → Цель 2.0%", en: "2.1% → Target 2.0%" },
-                inflationNote: { ru: "Симметричный таргет ЕЦБ по HICP", en: "ECB symmetric 2.0% HICP target" },
-                yieldTitle: { ru: "Кривая доходности гособлигаций Еврозоны", en: "Eurozone Sovereign Yield Curve (AAA)" },
+                defaultTaylor: { rStar: 0.75, pi: 3.7, gap: -0.2 },
+                inflationText: { ru: "3.7% → Цель 2.0%", en: "3.7% → Target 2.0%" },
+                inflationNote: { ru: "HICP Еврозоны, ноябрь 2026; симметричная цель 2%", en: "Euro area HICP, November 2026; symmetric 2% target" },
+                yieldTitle: { ru: "Сценарная кривая гособлигаций Еврозоны", en: "Illustrative Eurozone Sovereign Curve" },
                 longBondBase: 2.85,
+                yieldBase: [2.50, 2.40, 2.55, 2.70, 2.85],
                 cols: {
-                    ru: ["I. Денежная база Евросистемы (ЕЦБ)", "II. Банки Еврозоны и Канал ставок", "III. Иерархия агрегатов ЕЦБ (M3 / M2 / M1)"],
-                    en: ["I. Eurosystem Monetary Base (ECB)", "II. Eurozone Banks & Rate Channel", "III. ECB Nested Aggregates (M3 / M2 / M1)"]
+                    ru: ["I. Непересекающиеся компоненты M3", "II. Вложенные слои M1 → M2 → M3", "III. Широкая денежная масса"],
+                    en: ["I. Non-overlapping M3 Components", "II. Nested Layers M1 → M2 → M3", "III. Broad Money Total"]
                 },
                 sankeyNodes: {
                     ru: {
@@ -1470,8 +1694,8 @@
                     }
                 },
                 footnote: {
-                    ru: "Методология ЕЦБ (Сентябрь 2026): в Еврозоне НЕТ агрегата M0, используется вложенная иерархия M1 (€11,33 трлн: наличные €1,62 трлн + депозиты овернайт €9,72 трлн) → M2 (€16,49 трлн) → M3 (€17,72 трлн: M2 + РЕПО, паи MMF и бумаги до 2 лет).",
-                    en: "ECB Methodology (Sep 2026): The Euro area has NO M0 aggregate; it uses a nested ladder M1 (€11.33tn: currency €1.62tn + overnight deposits €9.72tn) → M2 (€16.49tn) → M3 (€17.72tn: M2 + repos, MMF shares, and debt ≤2y)."
+                    ru: "ЕЦБ, сентябрь 2026: наличность €1,618 трлн, M1 €11,334 трлн, M2 €16,492 трлн, M3 €17,717 трлн. В Еврозоне нет официального агрегата M0; диаграмма использует наличность как компонент M1 и показывает вложенную структуру без двойного счёта.",
+                    en: "ECB, September 2026: currency €1.618tn, M1 €11.334tn, M2 €16.492tn, M3 €17.717tn. The euro area has no official M0; currency is shown as an M1 component and the nested structure avoids double counting."
                 },
                 colors: { cash: "#f59e0b", reserves: "#3b82f6", credit: "#14b8a6" },
                 goals: [
@@ -1525,16 +1749,16 @@
                     {
                         id: "er", group: "policy", color: "#06b6d4",
                         name: { ru: "Избыточные резервы банков ЕС (e)", en: "Eurosystem Excess Reserves (e)" },
-                        val: 7.5, min: 0.5, max: 20, step: 0.5, unit: "%",
+                        val: 8.41, min: 0.5, max: 20, step: 0.1, unit: "%",
                         desc: {
-                            ru: "Избыточная ликвидность банков Еврозоны на депозитной линии ЕЦБ (Deposit Facility).",
-                            en: "Excess liquidity held by Eurozone banks in the ECB Deposit Facility."
+                            ru: "Сценарный калибровочный коэффициент избыточной ликвидности, а не постоянный официальный норматив. Исходное значение согласует модель с агрегатами сентября 2026 года.",
+                            en: "Calibrated scenario coefficient for excess liquidity, not a fixed official ratio. The default aligns the model with September 2026 aggregates."
                         }
                     },
                     {
                         id: "cash_ratio", group: "mult", color: "#f59e0b",
                         name: { ru: "Доля наличных евро (c = C/D)", en: "Euro Currency-to-Deposit Ratio (c)" },
-                        val: 11.0, min: 4, max: 30, step: 0.5, unit: "%",
+                        val: 10.88, min: 4, max: 30, step: 0.1, unit: "%",
                         desc: {
                             ru: "Отношение наличных банкнот евро в обращении (€1,62 трлн) к депозитам в банках Еврозоны.",
                             en: "Ratio of physical euro banknotes in circulation (€1.62tn) to commercial bank deposits across the Eurozone."
@@ -1589,8 +1813,9 @@
             global: {
                 unitRu: "трлн ¥",
                 unitEn: "CNY tn",
-                sankeyScale: 0.85,
+                sankeyScale: 0.82,
                 baseMB: 44.33,
+                official: { dateRu: "октябрь 2026", dateEn: "October 2026", mb: 44.33, m0: 14.997, m1: 116.896, m2: 359.055, m3: 359.055 },
                 broadLabel: "M2",
                 broadRatio: 1.0,
                 m1ShareOfDep: (116.896 - 14.997) / (359.055 - 14.997),
@@ -1598,11 +1823,12 @@
                 defaultTaylor: { rStar: 1.5, pi: 2.3, gap: 0.0 },
                 inflationText: { ru: "2.0%–2.5% (Таргеты)", en: "2.0%–2.5% (Targets)" },
                 inflationNote: { ru: "Китай (НБК), Япония (BoJ), Британия (BoE)", en: "China (PBoC), Japan (BoJ), UK (BoE)" },
-                yieldTitle: { ru: "Кривая гос. облигаций (CGB / Gilts)", en: "Sovereign Yield Curve (CGB / Gilts)" },
+                yieldTitle: { ru: "Сценарная кривая китайских CGB", en: "Illustrative China CGB Curve" },
                 longBondBase: 2.35,
+                yieldBase: [3.10, 2.45, 2.30, 2.25, 2.35],
                 cols: {
-                    ru: ["I. Резервные деньги НБК (M0 + Резервы RRR)", "II. Банковский мультипликатор Китая", "III. Официальные агрегаты НБК (M2 / M1 / M0)"],
-                    en: ["I. PBoC Reserve Money (M0 + RRR Reserves)", "II. China Banking Multiplier Channel", "III. Official PBoC Aggregates (M2 / M1 / M0)"]
+                    ru: ["I. Непересекающиеся компоненты M2 Китая", "II. Вложенные слои M1 → M2", "III. Денежная масса M2"],
+                    en: ["I. Non-overlapping China M2 Components", "II. Nested Layers M1 → M2", "III. M2 Money Stock"]
                 },
                 sankeyNodes: {
                     ru: {
@@ -1627,8 +1853,8 @@
                     }
                 },
                 footnote: {
-                    ru: "Методология НБК Китая (Октябрь 2026): Китай официально публикует M0 (¥15,00 трлн), M1 (¥116,90 трлн) и M2 (¥359,06 трлн). Низкая доля наличных (Alipay / WeChat Pay, c ≈ 4,5%) обеспечивает высокий денежный мультипликатор (>8x).",
-                    en: "PBoC Methodology (Oct 2026): China officially publishes M0 (CNY 15.00tn), M1 (CNY 116.90tn), and M2 (CNY 359.06tn). Low physical currency ratio (Alipay / WeChat Pay, c ≈ 4.5%) produces a high money multiplier (>8x)."
+                    ru: "Числовой симулятор этой вкладки относится только к китайскому кейсу: M0 ¥15,00 трлн, M1 ¥116,90 трлн и M2 ¥359,06 трлн. Карточки Японии и Великобритании ниже являются сравнительными справками и не смешиваются с китайскими расчётами.",
+                    en: "The numerical simulator on this tab is the China case only: M0 CNY 15.00tn, M1 116.90tn and M2 359.06tn. Japan and UK cards below are comparative notes and are not mixed into the China calculations."
                 },
                 colors: { cash: "#f59e0b", reserves: "#3b82f6", credit: "#14b8a6" },
                 goals: [
@@ -1646,8 +1872,8 @@
                         color: "#3b82f6",
                         title: { ru: "Иерархия M1 → M3 → Broad Liquidity (L)", en: "M1 → M3 → Broadly-Defined Liquidity (L)" },
                         desc: {
-                            ru: "Банк Японии публикует M1 (¥1 077,6 трлн), M2 (¥1 291,4 трлн), M3 (¥1 633,2 трлн) и широкую ликвидность L (¥2 341,2 трлн).",
-                            en: "The Bank of Japan publishes M1 (JPY 1,077.6tn), M2 (1,291.4tn), M3 (1,633.2tn), and Broadly-Defined Liquidity L (2,341.2tn)."
+                            ru: "Банк Японии, сентябрь 2026: M1 ¥1 081,9 трлн, M2 ¥1 295,6 трлн, M3 ¥1 638,3 трлн и широкая ликвидность L ¥2 344,3 трлн.",
+                            en: "Bank of Japan, September 2026: M1 JPY 1,081.9tn, M2 1,295.6tn, M3 1,638.3tn, and Broadly-Defined Liquidity L 2,344.3tn."
                         }
                     },
                     {
@@ -1663,7 +1889,7 @@
                 controls: [
                     {
                         id: "rate", group: "policy", color: "#14b8a6",
-                        name: { ru: "Ключевая ставка (LPR 1Y / BoE)", en: "Policy Rate (PBoC LPR 1Y / BoE)" },
+                        name: { ru: "Китайская ставка LPR 1Y", en: "China 1Y Loan Prime Rate" },
                         val: 3.10, min: 1.0, max: 8.0, step: 0.1, unit: "%",
                         desc: {
                             ru: "Базовая кредитная ставка Китая LPR 1Y (3,10%) — ключевой ориентир стоимости фондирования коммерческих банков.",
@@ -1682,7 +1908,7 @@
                     {
                         id: "er", group: "policy", color: "#06b6d4",
                         name: { ru: "Избыточные резервы банков (e)", en: "Excess Reserve Ratio (e)" },
-                        val: 2.0, min: 0, max: 15, step: 0.5, unit: "%",
+                        val: 2.03, min: 0, max: 15, step: 0.1, unit: "%",
                         desc: {
                             ru: "Добровольные резервы коммерческих банков на расчётных счетах в центральном банке сверх обязательного норматива.",
                             en: "Voluntary reserves held by commercial banks at the central bank above statutory requirements."
@@ -1691,7 +1917,7 @@
                     {
                         id: "cash_ratio", group: "mult", color: "#f59e0b",
                         name: { ru: "Наличность к депозитам (c = M0/D)", en: "Currency-to-Deposit Ratio (c)" },
-                        val: 4.5, min: 2, max: 25, step: 0.5, unit: "%",
+                        val: 4.36, min: 2, max: 25, step: 0.1, unit: "%",
                         desc: {
                             ru: "В Китае (Alipay / WeChat Pay) доля наличных юаней минимальна (¥15 трлн против ¥344 трлн депозитов), что разгоняет мультипликатор.",
                             en: "In China (Alipay / WeChat Pay), physical cash is minimal (CNY 15tn vs CNY 344tn deposits), amplifying the multiplier."
@@ -1901,10 +2127,20 @@
             const c = stateVals["cash_ratio"] / 100;
             const omoMult = stateVals["omo"] / 100;
 
-            const effectiveMB = cfg.baseMB * omoMult;
             const multiplier = (1 + c) / Math.max(0.03, rr + er + c);
-            const m2 = effectiveMB * multiplier;
-            const mBroad = m2 * cfg.broadRatio;
+            const defaultVal = id => cfg.controls.find(item => item.id === id).val / 100;
+            const rr0 = defaultVal("rr");
+            const er0 = defaultVal("er");
+            const c0 = defaultVal("cash_ratio");
+            const baselineMultiplier = (1 + c0) / Math.max(0.03, rr0 + er0 + c0);
+
+            const official = cfg.official || null;
+            const effectiveMB = (official ? official.mb : cfg.baseMB) * omoMult;
+            const baselineM2 = official ? official.m2 : cfg.baseMB * baselineMultiplier;
+            const m2 = baselineM2 * omoMult * (multiplier / baselineMultiplier);
+            const mBroad = official
+                ? m2 * (official.m3 / official.m2)
+                : m2 * cfg.broadRatio;
 
             const cashPart = m2 * (c / (1 + c));
             const depositsM2 = m2 - cashPart;
@@ -1915,6 +2151,10 @@
 
             if (curRegion === "kz") {
                 document.getElementById("k3Lbl").textContent = curLang === "ru" ? "Денежная масса M3 / M2" : "Broad Money M3 / M2";
+                document.getElementById("k3Val").textContent = `${mBroad.toFixed(2)} / ${m2.toFixed(2)} ${unit}`;
+                document.getElementById("k3Sub").textContent = `M0 = ${cashPart.toFixed(2)} • M1 = ${m1.toFixed(2)} ${unit}`;
+            } else if (curRegion === "az") {
+                document.getElementById("k3Lbl").textContent = curLang === "ru" ? "Денежная масса ЦБА: M3 / M2" : "CBAR Money Supply: M3 / M2";
                 document.getElementById("k3Val").textContent = `${mBroad.toFixed(2)} / ${m2.toFixed(2)} ${unit}`;
                 document.getElementById("k3Sub").textContent = `M0 = ${cashPart.toFixed(2)} • M1 = ${m1.toFixed(2)} ${unit}`;
             } else if (curRegion === "us") {
@@ -1943,9 +2183,9 @@
             document.getElementById("col3Lbl").textContent = cfg.cols[curLang][2];
             document.getElementById("sankeyFootnote").textContent = cfg.footnote[curLang];
 
-            drawMoneySankey(effectiveMB, mBroad, m2, m1, cashPart, rr, er, c, unit, cfg);
+            drawMoneySankey(mBroad, m2, m1, cashPart, unit, cfg);
             updateTaylorRule(rate, cfg.piTarget);
-            drawYieldCurve(rate, cfg.longBondBase);
+            drawYieldCurve(rate, cfg);
         }
 
         function updateTaylorRule(actualRate, piTarget) {
@@ -1968,43 +2208,42 @@
                 badge.style.border = "1px solid #ef4444";
                 badge.style.color = "#fca5a5";
                 badge.textContent = curLang === "ru"
-                    ? `Жёсткая ДКП (+${diff.toFixed(2)} п.п. выше Тейлора)`
-                    : `Tight Policy (+${diff.toFixed(2)} pp above Taylor)`;
+                    ? `Ставка на ${diff.toFixed(2)} п.п. выше сценария`
+                    : `Rate is ${diff.toFixed(2)} pp above scenario`;
             } else if (diff < -0.35) {
                 badge.style.background = "rgba(16, 185, 129, 0.16)";
                 badge.style.border = "1px solid #10b981";
                 badge.style.color = "#6ee7b7";
                 badge.textContent = curLang === "ru"
-                    ? `Мягкая ДКП (${diff.toFixed(2)} п.п. ниже Тейлора)`
-                    : `Accommodative (${diff.toFixed(2)} pp below Taylor)`;
+                    ? `Ставка на ${Math.abs(diff).toFixed(2)} п.п. ниже сценария`
+                    : `Rate is ${Math.abs(diff).toFixed(2)} pp below scenario`;
             } else {
                 badge.style.background = "rgba(234, 179, 8, 0.16)";
                 badge.style.border = "1px solid #eab308";
                 badge.style.color = "#fde047";
                 badge.textContent = curLang === "ru"
-                    ? `Нейтральная ДКП (вблизи равновесия)`
-                    : `Neutral Stance (near equilibrium)`;
+                    ? `Ставка близка к сценарию Тейлора`
+                    : `Rate is close to Taylor scenario`;
             }
         }
 
-        /* Исправленная кривая доходности: динамический масштаб оси Y для всех стран (РК, США, Еврозона, Мир) */
-        function drawYieldCurve(shortRate, longBase) {
+        function drawYieldCurve(shortRate, cfg) {
             const svg = document.getElementById("yieldCurveSvg");
-            const y3m = shortRate;
-            const y1y = shortRate * 0.85 + longBase * 0.15;
-            const y3y = shortRate * 0.55 + longBase * 0.45;
-            const y5y = shortRate * 0.35 + longBase * 0.65;
-            const y10y = shortRate * 0.20 + longBase * 0.80;
+            const baseRate = cfg.controls.find(item => item.id === "rate").val;
+            const baseCurve = cfg.yieldBase || [baseRate, baseRate * 0.85 + cfg.longBondBase * 0.15, baseRate * 0.55 + cfg.longBondBase * 0.45, baseRate * 0.35 + cfg.longBondBase * 0.65, baseRate * 0.20 + cfg.longBondBase * 0.80];
+            const passThrough = [1.0, 0.80, 0.55, 0.35, 0.20];
+            const shift = shortRate - baseRate;
+            const scenario = baseCurve.map((v, i) => v + shift * passThrough[i]);
 
             const points = [
-                { lbl: "3M", val: y3m, x: 38 },
-                { lbl: "1Y", val: y1y, x: 114 },
-                { lbl: "3Y", val: y3y, x: 190 },
-                { lbl: "5Y", val: y5y, x: 266 },
-                { lbl: "10Y", val: y10y, x: 342 }
+                { lbl: "3M", val: scenario[0], x: 38 },
+                { lbl: "1Y", val: scenario[1], x: 114 },
+                { lbl: "3Y", val: scenario[2], x: 190 },
+                { lbl: "5Y", val: scenario[3], x: 266 },
+                { lbl: "10Y", val: scenario[4], x: 342 }
             ];
 
-            const spread = y10y - y3m;
+            const spread = scenario[4] - scenario[0];
             const spreadEl = document.getElementById("yieldSpreadBadge");
             spreadEl.textContent = `10Y–3M: ${spread >= 0 ? "+" : ""}${spread.toFixed(2)}%`;
             spreadEl.style.color = spread < 0 ? "#fb7185" : "#2dd4bf";
@@ -2049,129 +2288,11 @@
             svg.innerHTML = svgMarkup;
         }
 
-        /* Диаграмма Sankey с гарантированным размещением всех 3 столбцов внутри блока и индивидуальным масштабом */
-        function drawMoneySankey(mb, mBroad, m2, m1, cashPart, rr, er, c, unit, cfg) {
-            const svg = document.getElementById("moneyFlowSvg");
-            const H = 335;
-            const pad = 14;
-            const usable = H - pad * 2;
-            const labels = cfg.sankeyNodes[curLang];
-            const colors = cfg.colors;
-            const scaleFactor = cfg.sankeyScale || 0.80;
-
-            const reservesPart = Math.max(0.3, mb - cashPart);
-            const creditCreated = Math.max(0.5, mBroad - cashPart - reservesPart);
-
-            const col1 = [
-                { name: labels.c1_cash, val: cashPart, color: colors.cash },
-                { name: labels.c1_res, val: reservesPart, color: colors.reserves }
-            ];
-
-            const col2 = [
-                { name: labels.c2_cred, val: creditCreated, color: colors.credit },
-                { name: labels.c2_res, val: reservesPart, color: colors.reserves },
-                { name: labels.c2_cash, val: cashPart, color: colors.cash }
-            ];
-
-            const col3 = cfg.broadRatio > 1.001
-                ? [
-                    { name: labels.c3_broad, val: mBroad, color: colors.credit },
-                    { name: labels.c3_mid, val: m2, color: "#38bdf8" },
-                    { name: labels.c3_narrow, val: m1, color: colors.cash }
-                  ]
-                : [
-                    { name: labels.c3_broad, val: m2, color: colors.credit },
-                    { name: labels.c3_mid, val: m1, color: "#38bdf8" },
-                    { name: labels.c3_narrow, val: cashPart, color: colors.cash }
-                  ];
-
-            /* Распределяем узлы каждой колонки строго внутри usable с учётом индивидуального масштаба */
-            function placeColumn(nodes, gap) {
-                const colTotal = nodes.reduce((acc, n) => acc + n.val, 0);
-                const maxAvailHeight = (usable - gap * (nodes.length - 1)) * scaleFactor;
-                const minH = 26;
-                const rawHeights = nodes.map(n => Math.max(minH, (n.val / Math.max(0.1, colTotal)) * maxAvailHeight));
-                const sumRaw = rawHeights.reduce((a, b) => a + b, 0);
-                const norm = sumRaw > (usable - gap * (nodes.length - 1))
-                    ? (usable - gap * (nodes.length - 1)) / sumRaw
-                    : 1;
-
-                const finalHeights = rawHeights.map(h => h * norm);
-                const blockTotalH = finalHeights.reduce((a, b) => a + b, 0) + gap * (nodes.length - 1);
-                let y = pad + Math.max(0, (usable - blockTotalH) / 2);
-
-                nodes.forEach((n, idx) => {
-                    n.y = y;
-                    n.h = finalHeights[idx];
-                    y += n.h + gap;
-                });
-            }
-
-            placeColumn(col1, 24);
-            placeColumn(col2, 18);
-            placeColumn(col3, 18);
-
-            const x1 = 10, w1 = 16;
-            const x2 = 415, w2 = 18;
-            const x3 = 655, w3 = 16;
-
-            let html = "";
-
-            const links12 = [
-                { a: col1[0], b: col2[2], v: cashPart, clr: colors.cash },
-                { a: col1[1], b: col2[0], v: creditCreated, clr: colors.credit },
-                { a: col1[1], b: col2[1], v: reservesPart, clr: colors.reserves }
-            ];
-
-            links12.forEach(l => {
-                const d = bezier(x1 + w1, l.a.y + l.a.h / 2, x2, l.b.y + l.b.h / 2);
-                const tip = `${l.a.name} → ${l.b.name}: <b>${l.v.toFixed(2)} ${unit}</b>`;
-                html += `<path class="stream-path" d="${d}" stroke="${l.clr}" stroke-width="${Math.max(5, Math.min(l.a.h, l.b.h) * 0.72)}" data-tip="${tip}"></path>`;
-            });
-
-            const links23 = [
-                { a: col2[0], b: col3[0], v: col3[0].val, clr: colors.credit },
-                { a: col2[1], b: col3[1], v: col3[1].val, clr: "#38bdf8" },
-                { a: col2[2], b: col3[2], v: col3[2].val, clr: colors.cash }
-            ];
-
-            links23.forEach(l => {
-                const d = bezier(x2 + w2, l.a.y + l.a.h / 2, x3, l.b.y + l.b.h / 2);
-                const tip = `${l.a.name} → ${l.b.name}: <b>${l.v.toFixed(2)} ${unit}</b>`;
-                html += `<path class="stream-path" d="${d}" stroke="${l.clr}" stroke-width="${Math.max(5, Math.min(l.a.h, l.b.h) * 0.72)}" data-tip="${tip}"></path>`;
-            });
-
-            col1.forEach(n => {
-                html += `
-                    <rect class="vault-node" x="${x1}" y="${n.y}" width="${w1}" height="${n.h}" fill="${n.color}"></rect>
-                    <text class="svg-title" x="${x1 + w1 + 8}" y="${n.y + n.h / 2 - 2}">${n.name}</text>
-                    <text class="svg-sub" x="${x1 + w1 + 8}" y="${n.y + n.h / 2 + 11}">${n.val.toFixed(2)} ${unit}</text>
-                `;
-            });
-
-            col2.forEach(n => {
-                html += `
-                    <rect class="vault-node" x="${x2}" y="${n.y}" width="${w2}" height="${n.h}" fill="${n.color}"></rect>
-                    <rect x="${x2 - 98}" y="${n.y + n.h / 2 - 16}" width="214" height="32" rx="6" fill="#090d12" fill-opacity="0.93" stroke="${n.color}" stroke-width="1.2"></rect>
-                    <text class="svg-title" text-anchor="middle" x="${x2 + w2 / 2}" y="${n.y + n.h / 2 - 2}">${n.name}</text>
-                    <text class="svg-sub" text-anchor="middle" x="${x2 + w2 / 2}" y="${n.y + n.h / 2 + 11}">${n.val.toFixed(2)} ${unit}</text>
-                `;
-            });
-
-            col3.forEach(n => {
-                html += `
-                    <rect class="vault-node" x="${x3}" y="${n.y}" width="${w3}" height="${n.h}" fill="${n.color}"></rect>
-                    <text class="svg-title" x="${x3 + w3 + 8}" y="${n.y + n.h / 2 - 2}">${n.name}</text>
-                    <text class="svg-sub" x="${x3 + w3 + 8}" y="${n.y + n.h / 2 + 11}">${n.val.toFixed(2)} ${unit}</text>
-                `;
-            });
-
-            svg.innerHTML = html;
-
+        function attachSankeyTooltips(svg) {
             const tip = document.getElementById("cursorTip");
-            svg.querySelectorAll(".stream-path").forEach(p => {
+            svg.querySelectorAll(".stream-path, .stream-ribbon").forEach(p => {
                 p.addEventListener("mousemove", e => {
-                    tip.innerHTML = p.getAttribute("data-tip");
+                    tip.textContent = p.getAttribute("data-tip");
                     tip.style.opacity = "1";
                     tip.style.left = `${e.clientX + 14}px`;
                     tip.style.top = `${e.clientY + 14}px`;
@@ -2180,6 +2301,113 @@
                     tip.style.opacity = "0";
                 });
             });
+        }
+
+        /* Балансирующая Sankey: непересекающиеся компоненты денежного запаса */
+        function drawMoneySankey(mBroad, m2, m1, cashPart, unit, cfg) {
+            const svg = document.getElementById("moneyFlowSvg");
+            const H = 335;
+            const pad = 14;
+            const usable = H - pad * 2;
+            const colors = cfg.colors;
+            const isM2Broad = cfg.broadLabel === "M2";
+            const cashName = curLang === "ru"
+                ? (curRegion === "kz" || curRegion === "az" ? "Наличные вне банков (M0)" : "Наличность в обращении")
+                : (curRegion === "kz" || curRegion === "az" ? "Currency Outside Banks (M0)" : "Currency in Circulation");
+
+            const components = [
+                { name: cashName, val: Math.max(0, cashPart), color: colors.cash },
+                { name: curLang === "ru" ? "Депозиты до востребования" : "Demand / Overnight Deposits", val: Math.max(0, m1 - cashPart), color: "#fbbf24" },
+                { name: curLang === "ru" ? "Компоненты M2 сверх M1" : "M2 Components above M1", val: Math.max(0, m2 - m1), color: "#38bdf8" }
+            ];
+            if (!isM2Broad) {
+                components.push({ name: curLang === "ru" ? "Компоненты M3 сверх M2" : "M3 Components above M2", val: Math.max(0, mBroad - m2), color: colors.credit });
+            }
+
+            const layers = [
+                { name: curLang === "ru" ? "Слой M1" : "M1 Layer", val: Math.max(0, m1), color: "#f59e0b" },
+                { name: curLang === "ru" ? "Добавка M2 − M1" : "M2 − M1 Addition", val: Math.max(0, m2 - m1), color: "#38bdf8" }
+            ];
+            if (!isM2Broad) {
+                layers.push({ name: curLang === "ru" ? "Добавка M3 − M2" : "M3 − M2 Addition", val: Math.max(0, mBroad - m2), color: colors.credit });
+            }
+
+            const total = [{ name: `${cfg.broadLabel} — ${curLang === "ru" ? "итого" : "total"}`, val: mBroad, color: "#34d399" }];
+            const gap = 12;
+            const scale = (usable - gap * (components.length - 1)) / Math.max(0.1, mBroad);
+
+            function place(nodes, nodeGap) {
+                const height = nodes.reduce((sum, n) => sum + n.val * scale, 0) + nodeGap * (nodes.length - 1);
+                let y = pad + Math.max(0, (usable - height) / 2);
+                nodes.forEach(n => {
+                    n.y = y;
+                    n.h = Math.max(1, n.val * scale);
+                    y += n.h + nodeGap;
+                });
+            }
+
+            place(components, gap);
+            place(layers, gap);
+            place(total, 0);
+
+            const x1 = 220, w1 = 15;
+            const x2 = 505, w2 = 17;
+            const x3 = 765, w3 = 17;
+            let html = "";
+
+            function ribbon(xa, sy0, sy1, xb, ty0, ty1) {
+                const cx = (xa + xb) / 2;
+                return `M ${xa} ${sy0} C ${cx} ${sy0}, ${cx} ${ty0}, ${xb} ${ty0} L ${xb} ${ty1} C ${cx} ${ty1}, ${cx} ${sy1}, ${xa} ${sy1} Z`;
+            }
+
+            let m1Offset = 0;
+            components.forEach((node, i) => {
+                const layerIndex = i < 2 ? 0 : i - 1;
+                const target = layers[layerIndex];
+                const targetOffset = layerIndex === 0 ? m1Offset : 0;
+                const thickness = node.val * scale;
+                const d = ribbon(x1 + w1, node.y, node.y + node.h, x2, target.y + targetOffset, target.y + targetOffset + thickness);
+                const tip = `${node.name} → ${target.name}: ${node.val.toFixed(2)} ${unit}`;
+                html += `<path class="stream-ribbon" d="${d}" fill="${node.color}" data-tip="${tip}"></path>`;
+                if (layerIndex === 0) m1Offset += thickness;
+            });
+
+            let finalOffset = 0;
+            layers.forEach(node => {
+                const thickness = node.val * scale;
+                const d = ribbon(x2 + w2, node.y, node.y + node.h, x3, total[0].y + finalOffset, total[0].y + finalOffset + thickness);
+                const tip = `${node.name} → ${total[0].name}: ${node.val.toFixed(2)} ${unit}`;
+                html += `<path class="stream-ribbon" d="${d}" fill="${node.color}" data-tip="${tip}"></path>`;
+                finalOffset += thickness;
+            });
+
+            components.forEach(n => {
+                html += `
+                    <rect class="vault-node" x="${x1}" y="${n.y}" width="${w1}" height="${n.h}" fill="${n.color}"></rect>
+                    <text class="svg-title" text-anchor="end" x="${x1 - 9}" y="${n.y + n.h / 2 - 2}">${n.name}</text>
+                    <text class="svg-sub" text-anchor="end" x="${x1 - 9}" y="${n.y + n.h / 2 + 11}">${n.val.toFixed(2)} ${unit}</text>
+                `;
+            });
+
+            layers.forEach(n => {
+                html += `
+                    <rect class="vault-node" x="${x2}" y="${n.y}" width="${w2}" height="${n.h}" fill="${n.color}"></rect>
+                    <rect x="${x2 - 104}" y="${n.y + n.h / 2 - 16}" width="225" height="32" rx="6" fill="#090d12" fill-opacity="0.94" stroke="${n.color}" stroke-width="1.1"></rect>
+                    <text class="svg-title" text-anchor="middle" x="${x2 + w2 / 2}" y="${n.y + n.h / 2 - 2}">${n.name}</text>
+                    <text class="svg-sub" text-anchor="middle" x="${x2 + w2 / 2}" y="${n.y + n.h / 2 + 11}">${n.val.toFixed(2)} ${unit}</text>
+                `;
+            });
+
+            total.forEach(n => {
+                html += `
+                    <rect class="vault-node" x="${x3}" y="${n.y}" width="${w3}" height="${n.h}" fill="${n.color}"></rect>
+                    <text class="svg-title" x="${x3 + w3 + 10}" y="${n.y + n.h / 2 - 2}">${n.name}</text>
+                    <text class="svg-sub" x="${x3 + w3 + 10}" y="${n.y + n.h / 2 + 11}">${n.val.toFixed(2)} ${unit}</text>
+                `;
+            });
+
+            svg.innerHTML = html;
+            attachSankeyTooltips(svg);
         }
 
         function bezier(x1, y1, x2, y2) {
@@ -2191,15 +2419,16 @@
         function renderDepositLabSliders() {
             const deck = document.getElementById("depSlidersDeck");
             const ticksHtml = `<div class="dial-graduations">${"<span></span>".repeat(13)}</div>`;
+            const d0Unit = curLang === "ru" ? " у.е." : " units";
 
             const items = [
                 {
                     id: "d0", color: "#fbbf24",
-                    name: { ru: "Первичный вклад (D₀)", en: "Initial Bank Deposit (D₀)" },
-                    val: depLabState.d0, min: 100, max: 10000, step: 100, unit: " у.е.",
+                    name: { ru: "Прирост денежной базы (ΔB)", en: "Monetary Base Injection (ΔB)" },
+                    val: depLabState.d0, min: 100, max: 10000, step: 100, unit: d0Unit,
                     desc: {
-                        ru: "Первоначальный безналичный или наличный депозит, поступивший в первый коммерческий банк (Банк 1) и запускающий процесс мультипликации.",
-                        en: "Initial deposit entering Bank 1 that initiates the deposit expansion process across the banking system."
+                        ru: "Экзогенный прирост денежной базы. Именно к нему корректно применяется полный мультипликатор m = (1+c)/(rr+e+c).",
+                        en: "Exogenous increase in the monetary base. This is the correct denominator for the full money multiplier m = (1+c)/(rr+e+c)."
                     }
                 },
                 {
@@ -2207,7 +2436,7 @@
                     name: { ru: "Норма обязательных резервов (rr)", en: "Required Reserve Ratio (rr)" },
                     val: depLabState.rr, min: 0.5, max: 25, step: 0.5, unit: "%",
                     desc: {
-                        ru: "Доля привлечённых депозитов, которую банк обязан заморозить в центральном банке (МРТ НБРК).",
+                        ru: "Доля привлечённых депозитов, которую банк обязан заморозить в центральном банке (МРТ НБРК / ЦБА).",
                         en: "Fraction of deposits that banks are legally required to hold as reserves at the central bank."
                     }
                 },
@@ -2252,6 +2481,128 @@
             });
         }
 
+        function drawDepositSankey(d0, totalDeposits, totalReqRes, totalExcRes, totalCashLeak, totalMoneyCreated) {
+            const svg = document.getElementById("depositSankeySvg");
+            const H = 230;
+            const pad = 12;
+            const usable = H - pad * 2;
+            const uLabel = curLang === "ru" ? "у.е." : "units";
+            const totalReserves = totalReqRes + totalExcRes;
+            const endogenousExpansion = Math.max(0, totalDeposits - totalReserves);
+
+            const col1 = [
+                {
+                    name: curLang === "ru" ? "Прирост денежной базы (ΔB)" : "Monetary Base Injection (ΔB)",
+                    val: d0,
+                    color: "#fbbf24"
+                },
+                {
+                    name: curLang === "ru" ? "Эндогенное расширение (D − R)" : "Endogenous Expansion (D − R)",
+                    val: endogenousExpansion,
+                    color: "#14b8a6"
+                }
+            ];
+
+            const col2 = [
+                {
+                    name: curLang === "ru" ? "Наличные вне банков (C)" : "Currency Outside Banks (C)",
+                    val: totalCashLeak,
+                    color: "#f59e0b"
+                },
+                {
+                    name: curLang === "ru" ? "Депозиты банковской системы (D)" : "Banking System Deposits (D)",
+                    val: totalDeposits,
+                    color: "#34d399"
+                }
+            ];
+
+            const col3 = [
+                {
+                    name: curLang === "ru" ? "Денежная масса (ΔM)" : "Money Stock (ΔM)",
+                    val: totalMoneyCreated,
+                    color: "#8b5cf6"
+                }
+            ];
+
+            const gap = 18;
+            const scale = (usable - gap) / Math.max(1, totalMoneyCreated);
+
+            function placeCol(nodes, nodeGap) {
+                const blockH = nodes.reduce((s, n) => s + n.val * scale, 0) + nodeGap * (nodes.length - 1);
+                let y = pad + Math.max(0, (usable - blockH) / 2);
+                nodes.forEach(n => {
+                    n.y = y;
+                    n.h = Math.max(1, n.val * scale);
+                    y += n.h + nodeGap;
+                });
+            }
+
+            placeCol(col1, gap);
+            placeCol(col2, gap);
+            placeCol(col3, 0);
+
+            const x1 = 220, w1 = 15;
+            const x2 = 505, w2 = 17;
+            const x3 = 765, w3 = 17;
+
+            let html = "";
+            const ribbon = (xa, sy0, sy1, xb, ty0, ty1) => {
+                const cx = (xa + xb) / 2;
+                return `M ${xa} ${sy0} C ${cx} ${sy0}, ${cx} ${ty0}, ${xb} ${ty0} L ${xb} ${ty1} C ${cx} ${ty1}, ${cx} ${sy1}, ${xa} ${sy1} Z`;
+            };
+
+            const links12 = [
+                { a: col1[0], b: col2[0], v: totalCashLeak, clr: "#f59e0b", so: 0, to: 0 },
+                { a: col1[0], b: col2[1], v: totalReserves, clr: "#3b82f6", so: totalCashLeak, to: 0 },
+                { a: col1[1], b: col2[1], v: endogenousExpansion, clr: "#14b8a6", so: 0, to: totalReserves }
+            ];
+
+            links12.forEach(l => {
+                const d = ribbon(x1 + w1, l.a.y + l.so * scale, l.a.y + (l.so + l.v) * scale, x2, l.b.y + l.to * scale, l.b.y + (l.to + l.v) * scale);
+                const tip = `${l.a.name} → ${l.b.name}: ${l.v.toFixed(1)} ${uLabel}`;
+                html += `<path class="stream-ribbon" d="${d}" fill="${l.clr}" data-tip="${tip}"></path>`;
+            });
+
+            const links23 = [
+                { a: col2[0], b: col3[0], v: totalCashLeak, clr: "#f59e0b", to: 0 },
+                { a: col2[1], b: col3[0], v: totalDeposits, clr: "#34d399", to: totalCashLeak }
+            ];
+
+            links23.forEach(l => {
+                const d = ribbon(x2 + w2, l.a.y, l.a.y + l.a.h, x3, l.b.y + l.to * scale, l.b.y + (l.to + l.v) * scale);
+                const tip = `${l.a.name} → ${l.b.name}: ${l.v.toFixed(1)} ${uLabel}`;
+                html += `<path class="stream-ribbon" d="${d}" fill="${l.clr}" data-tip="${tip}"></path>`;
+            });
+
+            col1.forEach(n => {
+                html += `
+                    <rect class="vault-node" x="${x1}" y="${n.y}" width="${w1}" height="${n.h}" fill="${n.color}"></rect>
+                    <text class="svg-title" text-anchor="end" x="${x1 - 9}" y="${n.y + n.h / 2 - 2}">${n.name}</text>
+                    <text class="svg-sub" text-anchor="end" x="${x1 - 9}" y="${n.y + n.h / 2 + 11}">${n.val.toFixed(1)} ${uLabel}</text>
+                `;
+            });
+
+            col2.forEach(n => {
+                html += `
+                    <rect class="vault-node" x="${x2}" y="${n.y}" width="${w2}" height="${n.h}" fill="${n.color}"></rect>
+                    <rect x="${x2 - 104}" y="${n.y + n.h / 2 - 15}" width="225" height="30" rx="6" fill="#090d12" fill-opacity="0.94" stroke="${n.color}" stroke-width="1.1"></rect>
+                    <text class="svg-title" text-anchor="middle" x="${x2 + w2 / 2}" y="${n.y + n.h / 2 - 1}">${n.name}</text>
+                    <text class="svg-sub" text-anchor="middle" x="${x2 + w2 / 2}" y="${n.y + n.h / 2 + 11}">${n.val.toFixed(1)} ${uLabel}</text>
+                `;
+            });
+
+            col3.forEach(n => {
+                html += `
+                    <rect class="vault-node" x="${x3}" y="${n.y}" width="${w3}" height="${n.h}" fill="${n.color}"></rect>
+                    <text class="svg-title" x="${x3 + w3 + 10}" y="${n.y + n.h / 2 - 2}">${n.name}</text>
+                    <text class="svg-sub" x="${x3 + w3 + 10}" y="${n.y + n.h / 2 + 11}">${n.val.toFixed(1)} ${uLabel}</text>
+                `;
+            });
+
+            svg.innerHTML = html;
+            attachSankeyTooltips(svg);
+        }
+
         function updateDepositLab() {
             const d0 = depLabState.d0;
             const rr = depLabState.rr / 100;
@@ -2259,52 +2610,57 @@
             const c = depLabState.c / 100;
 
             const totalReserveFrac = Math.min(0.95, rr + er);
-            const redepositFrac = 1 / (1 + c);
-            const cashLeakFrac = c / (1 + c);
+            const denominator = Math.max(0.03, rr + er + c);
+            const depositMultiplier = 1 / denominator;
+            const fullMoneyMultiplier = (1 + c) / denominator;
+            const totalDeposits = d0 * depositMultiplier;
+            const totalMoneyCreated = d0 * fullMoneyMultiplier;
 
-            const stepFactor = (1 - totalReserveFrac) * redepositFrac;
-            const totalDeposits = d0 / Math.max(0.02, 1 - stepFactor);
-            const depositMultiplier = totalDeposits / d0;
-            const fullMoneyMultiplier = (1 + c) / Math.max(0.03, rr + er + c);
-            const totalMoneyCreated = totalDeposits * (1 + c);
+            const totalReqRes = totalDeposits * rr;
+            const totalExcRes = totalDeposits * er;
+            const totalCashLeak = totalDeposits * c;
 
-            document.getElementById("ds1Val").textContent = d0.toLocaleString("ru-RU");
+            const locale = curLang === "ru" ? "ru-RU" : "en-US";
+            document.getElementById("ds1Val").textContent = d0.toLocaleString(locale);
             document.getElementById("ds2Val").textContent = `${depositMultiplier.toFixed(2)}x`;
             document.getElementById("ds3Val").textContent = `${fullMoneyMultiplier.toFixed(2)}x`;
-            document.getElementById("ds4Val").textContent = Math.round(totalMoneyCreated).toLocaleString("ru-RU");
+            document.getElementById("ds4Val").textContent = Math.round(totalMoneyCreated).toLocaleString(locale);
+
+            drawDepositSankey(d0, totalDeposits, totalReqRes, totalExcRes, totalCashLeak, totalMoneyCreated);
 
             const tbody = document.getElementById("roundsBody");
-            let curDep = d0;
+            const stepFactor = Math.max(0, Math.min(0.98, (1 - totalReserveFrac) / (1 + c)));
+            let curDep = totalDeposits * (1 - stepFactor);
             let cumDep = 0;
             let html = "";
 
             const stageNames = curLang === "ru"
                 ? [
-                    "Банк 1 (Первичный вклад)",
-                    "Банк 2 (2-й раунд кредитования)",
-                    "Банк 3 (3-й раунд кредитования)",
-                    "Банк 4 (4-й раунд кредитования)",
-                    "Банк 5 (5-й раунд кредитования)",
-                    "Остальные банки (Раунды 6 … ∞)"
+                    "Расчётный слой 1",
+                    "Расчётный слой 2",
+                    "Расчётный слой 3",
+                    "Расчётный слой 4",
+                    "Расчётный слой 5",
+                    "Остаток геометрического ряда"
                   ]
                 : [
-                    "Bank 1 (Initial Deposit)",
-                    "Bank 2 (Round 2 Lending)",
-                    "Bank 3 (Round 3 Lending)",
-                    "Bank 4 (Round 4 Lending)",
-                    "Bank 5 (Round 5 Lending)",
-                    "Remaining Banks (Rounds 6 … ∞)"
+                    "Analytical Layer 1",
+                    "Analytical Layer 2",
+                    "Analytical Layer 3",
+                    "Analytical Layer 4",
+                    "Analytical Layer 5",
+                    "Geometric-series Remainder"
                   ];
 
             for (let i = 0; i < 5; i++) {
                 const reqRes = curDep * rr;
                 const excRes = curDep * er;
                 const loanIssued = curDep * (1 - totalReserveFrac);
-                const cashOut = loanIssued * cashLeakFrac;
-                const nextDep = loanIssued * redepositFrac;
+                const cashOut = curDep * c;
+                const nextDep = curDep * stepFactor;
 
                 cumDep += curDep;
-                const barW = Math.max(5, Math.round((curDep / d0) * 75));
+                const barW = Math.max(5, Math.round((curDep / Math.max(1, totalDeposits)) * 220));
 
                 html += `
                     <tr>
@@ -2324,7 +2680,7 @@
             const remReq = remDeposits * rr;
             const remExc = remDeposits * er;
             const remLoan = remDeposits * (1 - totalReserveFrac);
-            const remCash = remLoan * cashLeakFrac;
+            const remCash = remDeposits * c;
 
             html += `
                 <tr style="background: rgba(20, 184, 166, 0.1);">
@@ -2343,11 +2699,11 @@
             const explainEl = document.getElementById("formulaExplainBox");
             if (curLang === "ru") {
                 explainEl.innerHTML = `
-                    <strong>Экономический смысл расчёта:</strong> Из первичного вклада <b>${d0.toLocaleString("ru-RU")}</b> коммерческий банк удерживает <b>${(rr*100).toFixed(1)}%</b> в обязательных резервах и <b>${(er*100).toFixed(1)}%</b> в избыточных резервах. Оставшиеся <b>${((1 - totalReserveFrac)*100).toFixed(1)}%</b> выдаются в виде кредитов. Из выданных средств часть оседает у населения в наличных (коэффициент <i>c</i> = ${(c*100).toFixed(0)}%), а остальное возвращается на счета следующих банков. В результате полная денежная масса увеличивается с коэффициентом <b>m = (1 + c) / (rr + e + c) = ${fullMoneyMultiplier.toFixed(2)}x</b>.
+                    <strong>Экономический смысл расчёта:</strong> исходный импульс — прирост денежной базы <b>ΔB = ${d0.toLocaleString("ru-RU")}</b>, а не обычный перевод уже существующего вклада между банками. Равновесные депозиты рассчитываются как <b>D = ΔB/(rr+e+c) = ${totalDeposits.toFixed(1)}</b>, наличность — <b>C = cD = ${totalCashLeak.toFixed(1)}</b>, а денежная масса — <b>ΔM = D+C = ${totalMoneyCreated.toFixed(1)}</b>. Проверка баланса: <b>ΔB = R+C = ${(totalReqRes + totalExcRes).toFixed(1)} + ${totalCashLeak.toFixed(1)} = ${d0.toFixed(1)}</b>. Строки таблицы — аналитическое разложение геометрического ряда, а не буквальная последовательность операций конкретных банков.
                 `;
             } else {
                 explainEl.innerHTML = `
-                    <strong>Economic Interpretation:</strong> From an initial deposit of <b>${d0.toLocaleString("en-US")}</b>, Bank 1 holds <b>${(rr*100).toFixed(1)}%</b> in required reserves and <b>${(er*100).toFixed(1)}%</b> in excess reserves, lending out the remaining <b>${((1 - totalReserveFrac)*100).toFixed(1)}%</b>. Part of those loans leaks into physical currency (<i>c</i> = ${(c*100).toFixed(0)}%), while the rest is redeposited into subsequent banks, yielding a full money multiplier of <b>m = (1 + c) / (rr + e + c) = ${fullMoneyMultiplier.toFixed(2)}x</b>.
+                    <strong>Economic interpretation:</strong> the initial impulse is an increase in the monetary base <b>ΔB = ${d0.toLocaleString("en-US")}</b>, not a transfer of an existing deposit. Equilibrium deposits are <b>D = ΔB/(rr+e+c) = ${totalDeposits.toFixed(1)}</b>, currency is <b>C = cD = ${totalCashLeak.toFixed(1)}</b>, and money is <b>ΔM = D+C = ${totalMoneyCreated.toFixed(1)}</b>. Balance check: <b>ΔB = R+C = ${(totalReqRes + totalExcRes).toFixed(1)} + ${totalCashLeak.toFixed(1)} = ${d0.toFixed(1)}</b>. Table rows are an analytical geometric decomposition, not literal transactions of named banks.
                 `;
             }
         }
@@ -2357,8 +2713,9 @@
             const dict = {
                 ru: {
                     uiTitle: "Монетарная политика, Правило Тейлора и Создание депозитов",
-                    uiSubtitle: "Интерактивный симулятор центрального банка (НБРК / ФРС США / ЕЦБ / Модель создания депозитов)",
+                    uiSubtitle: "Интерактивный симулятор центрального банка (НБРК / ЦБА / ФРС / ЕЦБ / Модель создания депозитов)",
                     tabKz: "🇰🇿 Казахстан (НБРК)",
+                    tabAz: "🇦🇿 Азербайджан (ЦБА)",
                     tabUs: "🇺🇸 США (ФРС)",
                     tabEu: "🇪🇺 Еврозона (ЕЦБ)",
                     tabGl: "🌐 Мировые кейсы",
@@ -2369,31 +2726,35 @@
                     k2Lbl: "Полный мультипликатор (m)",
                     k2Sub: "m = (1 + c) / (rr + e + c)",
                     k4Lbl: "Инфляция: Факт / Таргет",
-                    taylorTitle: "Калькулятор Правила Тейлора",
+                    taylorTitle: "Сценарный калькулятор правила Тейлора",
                     lblRStar: "Нейтральная r*",
                     lblPi: "Инфляция π",
                     lblGap: "Разрыв ВВП (y-y*)",
-                    lblTaylorEq: "Равновесная ставка по Тейлору:",
+                    lblTaylorEq: "Сценарная ставка по Тейлору:",
                     yieldTitle: cfg.yieldTitle.ru,
                     baselTitle: "Пруденциальное регулирование и стандарты Базель III / IV",
                     baselSub: "Нормативы достаточности капитала, ликвидности и надзора",
-                    depLabTitle: "Интерактивная модель депозитного расширения (Денежный мультипликатор)",
-                    ds1Lbl: "Первичный вклад (D₀)",
+                    depLabTitle: "Балансовая модель денежного мультипликатора",
+                    ds1Lbl: "Прирост денежной базы (ΔB)",
                     ds2Lbl: "Мультипликатор депозитов (mD)",
                     ds3Lbl: "Полный мультипликатор (m)",
-                    ds4Lbl: "Итого создано денег (ΔM)",
-                    thRound: "Этап / Коммерческий банк",
-                    thDep: "Новый депозит (Dᵢ)",
+                    ds4Lbl: "Совокупный прирост денег (ΔM)",
+                    depCol1Lbl: "I. База и эндогенное расширение",
+                    depCol2Lbl: "II. Депозиты и наличность",
+                    depCol3Lbl: "III. Совокупная денежная масса",
+                    thRound: "Аналитический слой",
+                    thDep: "Депозиты слоя (Dᵢ)",
                     thRes: "Обяз. резервы (rr)",
                     thExc: "Избыт. резервы (e)",
-                    thCash: "Утечка в нал. (c)",
-                    thLoan: "Выданный кредит",
+                    thCash: "Спрос на наличность (cD)",
+                    thLoan: "Поддерживаемые кредиты",
                     thCum: "Накопленные депозиты"
                 },
                 en: {
                     uiTitle: "Monetary Policy, Taylor Rule & Deposit Creation",
-                    uiSubtitle: "Interactive Central Banking Simulator (NBK / Federal Reserve / ECB / Deposit Creation Lab)",
+                    uiSubtitle: "Interactive Central Banking Simulator (NBK / CBAR / Federal Reserve / ECB / Deposit Creation Lab)",
                     tabKz: "🇰🇿 Kazakhstan (NBK)",
+                    tabAz: "🇦🇿 Azerbaijan (CBAR)",
                     tabUs: "🇺🇸 USA (Fed)",
                     tabEu: "🇪🇺 Eurozone (ECB)",
                     tabGl: "🌐 Global Cases",
@@ -2404,25 +2765,28 @@
                     k2Lbl: "Full Money Multiplier (m)",
                     k2Sub: "m = (1 + c) / (rr + e + c)",
                     k4Lbl: "Inflation: Actual / Target",
-                    taylorTitle: "Taylor Rule Calculator",
+                    taylorTitle: "Scenario Taylor Rule Calculator",
                     lblRStar: "Neutral r*",
                     lblPi: "Inflation π",
                     lblGap: "Output Gap (y-y*)",
-                    lblTaylorEq: "Taylor Equilibrium Rate:",
+                    lblTaylorEq: "Taylor Scenario Rate:",
                     yieldTitle: cfg.yieldTitle.en,
                     baselTitle: "Prudential Regulation & Basel III / IV Standards",
                     baselSub: "Capital adequacy, liquidity coverage, and supervisory buffers",
-                    depLabTitle: "Interactive Deposit Expansion Model (Money Multiplier)",
-                    ds1Lbl: "Initial Deposit (D₀)",
+                    depLabTitle: "Balance-Sheet Money Multiplier Model",
+                    ds1Lbl: "Monetary Base Injection (ΔB)",
                     ds2Lbl: "Deposit Multiplier (mD)",
                     ds3Lbl: "Full Money Multiplier (m)",
-                    ds4Lbl: "Total Money Created (ΔM)",
-                    thRound: "Stage / Commercial Bank",
-                    thDep: "New Deposit (Dᵢ)",
+                    ds4Lbl: "Total Money Increase (ΔM)",
+                    depCol1Lbl: "I. Base & Endogenous Expansion",
+                    depCol2Lbl: "II. Deposits & Currency",
+                    depCol3Lbl: "III. Total Money Stock",
+                    thRound: "Analytical Layer",
+                    thDep: "Layer Deposits (Dᵢ)",
                     thRes: "Req. Reserves (rr)",
                     thExc: "Excess Reserves (e)",
-                    thCash: "Cash Leakage (c)",
-                    thLoan: "New Loan Issued",
+                    thCash: "Currency Demand (cD)",
+                    thLoan: "Loans Supported",
                     thCum: "Cumulative Deposits"
                 }
             }[curLang];
