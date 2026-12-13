@@ -212,20 +212,20 @@ body{
 .person b{display:block;margin-top:5px;font-size:12px;color:#e2e8f0}
 
 /* CENTRAL BANKS GRID */
-.banks{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px;align-items:stretch}
+.banks{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:16px;align-items:stretch}
 .bank{cursor:pointer;display:flex}
 .bface{
   width:100%;
-  min-height:142px;
-  border-radius:14px;
+  min-height:126px;
+  border-radius:13px;
   border:1px solid color-mix(in srgb,var(--bc,#3b82f6) 55%,#1e293b);
   background:linear-gradient(160deg,#131b29 0%,#0b1018 100%);
-  padding:14px 12px;
+  padding:11px 9px;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:6px;
+  gap:5px;
   text-align:center;
   box-shadow:0 8px 20px #0006;
   transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,filter .18s ease;
@@ -236,21 +236,21 @@ body{
   border-width:2px;
   border-color:var(--bc);
 }
-.b-head{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:800;letter-spacing:.5px;color:#e2e8f0}
+.b-head{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;letter-spacing:.4px;color:#e2e8f0}
 .b-code{
-  font-size:10px;
+  font-size:9.5px;
   font-weight:800;
-  letter-spacing:.8px;
-  padding:2px 6px;
+  letter-spacing:.7px;
+  padding:2px 5px;
   border-radius:5px;
   background:color-mix(in srgb,var(--bc) 20%,#0f172a);
   color:var(--bc);
   border:1px solid color-mix(in srgb,var(--bc) 45%,transparent);
 }
-.rate{font-size:27px;font-weight:900;line-height:1.1;color:var(--bc);margin:2px 0}
-.b-sub{font-size:11px;color:#8fa0b5;line-height:1.3}
+.rate{font-size:23px;font-weight:900;line-height:1.1;color:var(--bc);margin:2px 0}
+.b-sub{font-size:10.5px;color:#8fa0b5;line-height:1.25}
 .b-sub.new{color:#34d399;font-weight:600}
-.bback{display:none;align-items:flex-start;justify-content:center;text-align:left;font-size:12px;line-height:1.48;color:#d6deea;padding:13px}
+.bback{display:none;align-items:flex-start;justify-content:center;text-align:left;font-size:11.5px;line-height:1.42;color:#d6deea;padding:11px}
 .bank.flip .bface:not(.bback){display:none}
 .bank.flip .bback{display:flex}
 
@@ -281,6 +281,9 @@ body{
 .kpi-label{font-size:11.5px;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
 .kpi-val{font-size:44px;font-weight:900;line-height:1.05;color:#34d399}
 
+@media(max-width:1100px){
+  .banks{grid-template-columns:repeat(3,1fr)}
+}
 @media(max-width:960px){
   .grid2{grid-template-columns:1fr}
   .banks{grid-template-columns:repeat(2,1fr)}
@@ -743,8 +746,9 @@ function drawMdOnly(){
 }
 
 const BANKS=[
+  {id:'cbar',code:'AZ',name:'CBAR',rate:6.50,c:'#06b6d4',en:'Refinancing rate (6.50%, corridor 5.00–7.50%): main monetary-policy benchmark of the Central Bank of the Republic of Azerbaijan.',ru:'Учётная ставка (6,50%, коридор 5,00–7,50%): основной ориентир денежно-кредитной политики Центрального банка Азербайджана.'},
   {id:'nbk',code:'KZ',name:'NBK',rate:15.75,c:'#ef4444',en:'Base rate: main monetary-policy rate of the National Bank of Kazakhstan guiding short-term money-market rates.',ru:'Базовая ставка: основной ориентир денежно-кредитной политики Национального Банка Казахстана.'},
-  {id:'fed',code:'US',name:'Fed',rate:3.88,c:'#3b82f6',en:'3.88% effective federal funds rate (FOMC target range 3.75–4.00%): overnight unsecured interbank reserve lending rate.',ru:'3,88% — эффективная ставка по федеральным фондам (диапазон ФРС 3,75–4,00%): ставка межбанковского рынка резервов overnight.'},
+  {id:'fed',code:'US',name:'Fed',rate:4.00,c:'#3b82f6',en:'4.00% federal funds target rate: overnight unsecured interbank reserve lending rate set by the FOMC.',ru:'4,00% — целевая ставка по федеральным фондам: ставка межбанковского рынка резервов overnight ФРС США.'},
   {id:'ecb',code:'EU',name:'ECB',rate:2.50,c:'#8b5cf6',en:'Deposit facility rate: interest rate banks receive for overnight deposits with the Eurosystem.',ru:'Ставка депозитной facility: ставка по однодневным депозитам банков в Евросистеме, ключевой ориентир ЕЦБ.'},
   {id:'boj',code:'JP',name:'BoJ',rate:1.25,c:'#f59e0b',en:'Uncollateralized overnight call rate target: Bank of Japan short-term interbank policy rate.',ru:'Целевая ставка uncollateralized overnight call rate: краткосрочный межбанковский ориентир Банка Японии.'},
   {id:'pboc',code:'CN',name:'PBoC',rate:1.25,c:'#22c55e',en:'Overnight reverse-repo anchor: short-term liquidity operation rate signaling daily money-market conditions.',ru:'Overnight reverse repo: краткосрочный ориентир Народного банка Китая, задающий цену однодневной ликвидности.'}
