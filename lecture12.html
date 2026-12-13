@@ -633,6 +633,7 @@
             display: flex;
             gap: 10px;
             margin-bottom: 18px;
+            flex-wrap: wrap;
         }
 
         .sub-tab-btn {
@@ -786,7 +787,7 @@
         <button class="tab-btn" onclick="openTab('tab2', this)"><span class="tab-num">2</span><span data-i18n="t2">Функции денег</span></button>
         <button class="tab-btn" onclick="openTab('tab3', this)"><span class="tab-num">3</span><span data-i18n="t3">Эволюция денег и платежей</span></button>
         <button class="tab-btn" onclick="openTab('tab4', this)"><span class="tab-num">4</span><span data-i18n="t4">Измерение денежной массы</span></button>
-        <button class="tab-btn" onclick="openTab('tab5', this)"><span class="tab-num">5</span><span data-i18n="t5">Агрегаты: США и Казахстан</span></button>
+        <button class="tab-btn" onclick="openTab('tab5', this)"><span class="tab-num">5</span><span data-i18n="t5">Агрегаты: США, Казахстан и Азербайджан</span></button>
         <button class="tab-btn" onclick="openTab('tab6', this)"><span class="tab-num">6</span><span data-i18n="t6">Предложение денег и равновесие</span></button>
         <button class="tab-btn" onclick="openTab('tab7', this)"><span class="tab-num">7</span><span data-i18n="t7">Теории спроса и скорость</span></button>
         <button class="tab-btn" onclick="openTab('tab8', this)"><span class="tab-num">8</span><span data-i18n="t8">Итоги и ключевые формулы</span></button>
@@ -1045,7 +1046,7 @@
             <p data-i18n="s4Desc">Центральные банки ранжируют денежные агрегаты от наиболее ликвидных средств платежа (M0, M1) к более широким квазиденьгам (M2, M3).</p>
         </div>
 
-        <div class="grid-2">
+        <div class="grid-3">
             <!-- Table 1: USA Aggregates -->
             <div class="card">
                 <div class="card-title">
@@ -1109,6 +1110,40 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- Table 3: Azerbaijan Aggregates -->
+            <div class="card">
+                <div class="card-title">
+                    <span data-i18n="tblAzTitle">🇦🇿 Денежные агрегаты Азербайджана (ЦБА)</span>
+                    <span class="agg-pill">M0 • M1 • M2 • M3</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:90px;" data-i18n="thAgg">Агрегат</th>
+                            <th data-i18n="thComp">Состав и экономический смысл</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="agg-pill">M0</span></td>
+                            <td data-i18n="azM0Desc">Наличные деньги в обращении вне банковской системы (в манатах).</td>
+                        </tr>
+                        <tr>
+                            <td><span class="agg-pill">M1</span></td>
+                            <td data-i18n="azM1Desc"><strong>M0</strong> + депозиты до востребования (текущие счета) в <strong>манатах</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="agg-pill">M2</span></td>
+                            <td data-i18n="azM2Desc"><strong>M1</strong> + срочные и сберегательные депозиты в <strong>манатах</strong> (манатная денежная масса).</td>
+                        </tr>
+                        <tr>
+                            <td><span class="agg-pill">M3</span></td>
+                            <td data-i18n="azM3Desc"><strong>M2</strong> + депозиты резидентов в <strong>иностранной валюте</strong> (широкая денежная масса).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <!-- Mandatory Callout: Change in US Methodology -->
@@ -1123,20 +1158,129 @@
         </div>
     </section>
 
-    <!-- ==================== TAB 5: AGGREGATES DATA (USA & KAZAKHSTAN) ==================== -->
+    <!-- ==================== TAB 5: AGGREGATES DATA (USA, KAZAKHSTAN & AZERBAIJAN) ==================== -->
     <section id="tab5" class="tab-panel">
         <div class="section-header">
-            <h2 data-i18n="s5Title">Динамика денежных агрегатов: США и Казахстан (2025–2026)</h2>
-            <p data-i18n="s5Desc">Актуальные официальные статистические ряды ФРС США (H.6) и Национального Банка Республики Казахстан.</p>
+            <h2 data-i18n="s5Title">Динамика денежных агрегатов: США, Казахстан и Азербайджан (2025–2026)</h2>
+            <p data-i18n="s5Desc">Актуальные официальные статистические ряды ЦБА, ФРС США (H.6) и Национального Банка Республики Казахстан.</p>
         </div>
 
         <div class="sub-tabs">
-            <button class="sub-tab-btn active" onclick="openSubTab('agg-us', this)" data-i18n="subUs">🇺🇸 США (ФРС, H.6)</button>
+            <button class="sub-tab-btn active" onclick="openSubTab('agg-az', this)" data-i18n="subAz">🇦🇿 Азербайджан (ЦБА)</button>
+            <button class="sub-tab-btn" onclick="openSubTab('agg-us', this)" data-i18n="subUs">🇺🇸 США (ФРС, H.6)</button>
             <button class="sub-tab-btn" onclick="openSubTab('agg-kz', this)" data-i18n="subKz">🇰🇿 Казахстан (НБК)</button>
         </div>
 
+        <!-- Sub-panel Azerbaijan (FIRST TAB) -->
+        <div id="agg-az" class="sub-panel active">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-title">
+                        <span data-i18n="azChartTitle">Денежные агрегаты Азербайджана: M0–M3 (млрд ₼)</span>
+                        <span class="agg-pill">Dec 2024 – Oct 2026</span>
+                    </div>
+                    <div class="svg-wrap">
+                        <svg viewBox="0 0 500 300" width="500" height="300">
+                            <!-- Grid -->
+                            <line x1="55" y1="30" x2="475" y2="30" stroke="#e2e8f0" stroke-width="1"/>
+                            <line x1="55" y1="80" x2="475" y2="80" stroke="#e2e8f0" stroke-width="1"/>
+                            <line x1="55" y1="130" x2="475" y2="130" stroke="#e2e8f0" stroke-width="1"/>
+                            <line x1="55" y1="180" x2="475" y2="180" stroke="#e2e8f0" stroke-width="1"/>
+                            <line x1="55" y1="230" x2="475" y2="230" stroke="#334155" stroke-width="1.5"/>
+                            <!-- Y axis (0 to 60 bn AZN) -->
+                            <text x="45" y="34" font-size="11" fill="#64748b" text-anchor="end">60</text>
+                            <text x="45" y="84" font-size="11" fill="#64748b" text-anchor="end">45</text>
+                            <text x="45" y="134" font-size="11" fill="#64748b" text-anchor="end">30</text>
+                            <text x="45" y="184" font-size="11" fill="#64748b" text-anchor="end">15</text>
+                            <text x="45" y="234" font-size="11" fill="#64748b" text-anchor="end">0</text>
+                            <text x="15" y="130" font-size="12" fill="#001e50" font-weight="700" transform="rotate(-90 15,130)" text-anchor="middle" data-i18n="bnAzn">млрд AZN (₼)</text>
+
+                            <!-- M3 (46.50 -> 56.57) -->
+                            <polyline fill="none" stroke="#001e50" stroke-width="3.5"
+                                points="70,75 125,73 180,69 235,63 290,55 345,51 400,45 465,41"/>
+                            <!-- M2 (35.96 -> 45.68) -->
+                            <polyline fill="none" stroke="#187a87" stroke-width="3.5"
+                                points="70,110 125,108 180,104 235,98 290,89 345,86 400,81 465,78"/>
+                            <!-- M1 (28.34 -> 34.51) -->
+                            <polyline fill="none" stroke="#38bdf8" stroke-width="3"
+                                points="70,136 125,134 180,131 235,127 290,122 345,120 400,117 465,115"/>
+                            <!-- M0 (16.45 -> 19.22) -->
+                            <polyline fill="none" stroke="#d99b26" stroke-width="3"
+                                points="70,175 125,174 180,172 235,170 290,168 345,167 400,166 465,166"/>
+
+                            <!-- Labels -->
+                            <text x="465" y="31" font-size="11" font-weight="700" fill="#001e50" text-anchor="end">M3: ₼56.57 млрд</text>
+                            <text x="465" y="69" font-size="11" font-weight="700" fill="#187a87" text-anchor="end">M2: ₼45.68 млрд</text>
+                            <text x="465" y="107" font-size="11" font-weight="700" fill="#0284c7" text-anchor="end">M1: ₼34.51 млрд</text>
+                            <text x="465" y="158" font-size="11" font-weight="700" fill="#b45309" text-anchor="end">M0: ₼19.22 млрд</text>
+
+                            <!-- X-axis -->
+                            <text x="70" y="250" font-size="11" fill="#475569" text-anchor="middle">Dec24</text>
+                            <text x="180" y="250" font-size="11" fill="#475569" text-anchor="middle">Jun25</text>
+                            <text x="290" y="250" font-size="11" fill="#475569" text-anchor="middle">Dec25</text>
+                            <text x="400" y="250" font-size="11" fill="#475569" text-anchor="middle">Jun26</text>
+                            <text x="465" y="250" font-size="11" fill="#475569" text-anchor="middle">Oct26</text>
+                        </svg>
+                    </div>
+                    <p style="font-size:13px; color:#64748b;" data-i18n="azChartNote">Разница <strong>M3 − M2 = ₼10.89 млрд</strong> отражает депозиты резидентов в иностранной валюте, а <strong>M2 − M1 = ₼11.18 млрд</strong> — срочные манатные вклады.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-title" data-i18n="azTblTitle">Официальные показатели Азербайджана (октябрь 2026)</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="thInd">Показатель</th>
+                                <th data-i18n="thOct">Октябрь 2026</th>
+                                <th data-i18n="thYtd">К дек 2025</th>
+                                <th data-i18n="thYoY">За год (YoY)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="rowAzBase"><strong>Денежная база (в ₼)</strong></td>
+                                <td>₼25.146 млрд</td>
+                                <td>+8.4%</td>
+                                <td style="color:#16a34a; font-weight:700;">+14.2%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>M0</strong></td>
+                                <td>₼19.219 млрд</td>
+                                <td>+6.8%</td>
+                                <td style="color:#16a34a; font-weight:700;">+11.5%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>M1</strong></td>
+                                <td>₼34.508 млрд</td>
+                                <td>+9.1%</td>
+                                <td style="color:#16a34a; font-weight:700;">+16.4%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>M2</strong></td>
+                                <td>₼45.683 млрд</td>
+                                <td>+12.8%</td>
+                                <td style="color:#16a34a; font-weight:700;">+23.4%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>M3</strong></td>
+                                <td>₼56.573 млрд</td>
+                                <td>+10.5%</td>
+                                <td style="color:#16a34a; font-weight:700;">+19.1%</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="rowCbarRate"><strong>Учётная ставка ЦБА</strong></td>
+                                <td><strong>6.50%</strong></td>
+                                <td>коридор 5.0–7.5%</td>
+                                <td>октябрь 2026</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <!-- Sub-panel USA -->
-        <div id="agg-us" class="sub-panel active">
+        <div id="agg-us" class="sub-panel">
             <div class="grid-2">
                 <div class="card">
                     <div class="card-title">
@@ -1339,7 +1483,7 @@
     <section id="tab6" class="tab-panel">
         <div class="section-header">
             <h2 data-i18n="s6Title">Предложение денег и интерактивное равновесие денежного рынка</h2>
-            <p data-i18n="s6Desc">Как формируется денежная масса (MB = C + R) и как центральные банки США и Казахстана достигают целевых процентных ставок.</p>
+            <p data-i18n="s6Desc">Как формируется денежная масса (MB = C + R) и как центральные банки США, Казахстана и Азербайджана достигают целевых процентных ставок.</p>
         </div>
 
         <!-- How Money Supply is Formed -->
@@ -1354,6 +1498,7 @@
                         <th data-i18n="thEl">Элемент</th>
                         <th data-i18n="thFed">🇺🇸 Федеральная резервная система (ФРС)</th>
                         <th data-i18n="thNbk">🇰🇿 Национальный Банк Казахстана (НБК)</th>
+                        <th data-i18n="thCbar">🇦🇿 Центральный банк Азербайджана (ЦБА)</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -1361,27 +1506,31 @@
                         <td data-i18n="op1"><strong>Операционная цель</strong></td>
                         <td data-i18n="op1Us">Ставка федеральных фондов (Federal Funds Rate)</td>
                         <td data-i18n="op1Kz">Ставки денежного рынка (TONIA) вокруг базовой ставки</td>
+                        <td data-i18n="op1Az">Межбанковская ставка овернайт (AZIR) вокруг учётной ставки</td>
                     </tr>
                     <tr>
                         <td data-i18n="op2"><strong>Ключевой режим</strong></td>
                         <td data-i18n="op2Us">Система достаточных резервов (Ample Reserves)</td>
                         <td data-i18n="op2Kz">Процентный коридор (±1 п.п.) и управление ликвидностью</td>
+                        <td data-i18n="op2Az">Асимметричный коридор (5.00%–7.50%) и фиксированный курс 1.70 ₼/$</td>
                     </tr>
                     <tr>
                         <td data-i18n="op3"><strong>Ставка на 16.11.2026</strong></td>
                         <td><strong>3.75–4.00%</strong> (эффективная 3.88%)</td>
                         <td><strong>15.75%</strong> (коридор 14.75–16.75%)</td>
+                        <td><strong>6.50%</strong> (коридор 5.00–7.50%)</td>
                     </tr>
                     <tr>
                         <td data-i18n="op4"><strong>Инструменты</strong></td>
                         <td data-i18n="op4Us">Процент по резервам (IORB), операции репо и обратного репо (ON RRP)</td>
                         <td data-i18n="op4Kz">Постоянные механизмы, ноты/депозиты НБК, МРТ и зеркалирование</td>
+                        <td data-i18n="op4Az">Ноты ЦБА, аукционы РЕПО, обязательные резервы и валютные аукционы</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
-        <!-- Interactive Equilibrium Simulator: USA vs Kazakhstan Tabs -->
+        <!-- Interactive Equilibrium Simulator: Kazakhstan vs USA vs Azerbaijan Tabs -->
         <div class="card">
             <div class="card-title">
                 <span data-i18n="simEqTitle">Интерактивный симулятор равновесия: сдвиг предложения денег (M/P)ˢ</span>
@@ -1391,6 +1540,7 @@
             <div class="sub-tabs">
                 <button class="sub-tab-btn active" onclick="openSubTab('eq-kz', this)" data-i18n="eqTabKz">🇰🇿 Казахстан (Базовая ставка 15.75%)</button>
                 <button class="sub-tab-btn" onclick="openSubTab('eq-us', this)" data-i18n="eqTabUs">🇺🇸 США (Целевой диапазон 3.75–4.00%)</button>
+                <button class="sub-tab-btn" onclick="openSubTab('eq-az', this)" data-i18n="eqTabAz">🇦🇿 Азербайджан (Учётная ставка 6.50%)</button>
             </div>
 
             <!-- Kazakhstan Interactive Chart -->
@@ -1508,6 +1658,66 @@
                             <text id="usRateAxisLabel" x="58" y="147" fill="#dc2626" font-weight="700" font-size="12" text-anchor="end">3.88%</text>
                             <text x="16" y="145" fill="#001e50" font-weight="700" font-size="12" transform="rotate(-90 16,145)" text-anchor="middle" data-i18n="axisI">Ставка i (%)</text>
                             <text x="245" y="295" fill="#001e50" font-weight="700" font-size="12" text-anchor="middle" data-i18n="axisMpUs">Реальные денежные остатки M/P (трлн $)</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Azerbaijan Interactive Chart -->
+            <div id="eq-az" class="sub-panel">
+                <div class="grid-2" style="align-items:center;">
+                    <div>
+                        <div class="slider-box">
+                            <div class="slider-header">
+                                <span data-i18n="slAzMs">Реальное предложение денег (M/P)ˢ, млрд ₼:</span>
+                                <span class="slider-val" id="azMsVal">45.68 млрд ₼</span>
+                            </div>
+                            <input type="range" class="red-slider" id="azMsSlider" min="34" max="58" step="0.02" value="45.68" oninput="updateAzEq()">
+                            <div style="display:flex; justify-content:space-between; font-size:11.5px; color:#64748b; margin-top:6px;">
+                                <span data-i18n="tightPolicy">← Сжатие ликвидности (ставка растёт)</span>
+                                <span data-i18n="easePolicy">Экспансия (ставка падает) →</span>
+                            </div>
+                        </div>
+
+                        <div class="slider-box">
+                            <div class="slider-header">
+                                <span data-i18n="slAzY">Сдвиг спроса на деньги Mᵈ/P (доход Y / инфл. ожидания):</span>
+                                <span class="slider-val teal-val" id="azMdVal">Базовый (0)</span>
+                            </div>
+                            <input type="range" class="teal-slider" id="azMdSlider" min="-3" max="3" step="0.25" value="0" oninput="updateAzEq()">
+                        </div>
+
+                        <div id="azStatus" class="eq-status target-hit">
+                            <span id="azStatusText">✓ Равновесие ЦБА достигнуто: ставка i = 6.50% (коридор 5.00–7.50%)</span>
+                            <button onclick="resetAzEq()" style="border:none; background:#001e50; color:white; padding:5px 11px; border-radius:6px; cursor:pointer; font-size:12px;" data-i18n="btnResetAz">Сброс (6.50%)</button>
+                        </div>
+                    </div>
+
+                    <div class="svg-wrap">
+                        <svg viewBox="0 0 460 310" width="460" height="310">
+                            <!-- CBAR Corridor Band (5.00% - 7.50%) -->
+                            <rect x="65" y="128" width="365" height="34" fill="#dcfce7" opacity="0.8"/>
+                            <text x="425" y="123" font-size="10.5" fill="#15803d" font-weight="700" text-anchor="end">Коридор ЦБА 5.00–7.50%</text>
+                            <!-- Axes -->
+                            <line x1="65" y1="25" x2="65" y2="260" stroke="#334155" stroke-width="2"/>
+                            <line x1="65" y1="260" x2="430" y2="260" stroke="#334155" stroke-width="2"/>
+                            <!-- Initial Reference Ms0 -->
+                            <line x1="245" y1="35" x2="245" y2="260" stroke="#fca5a5" stroke-width="2" stroke-dasharray="4,4"/>
+                            <!-- Md Curve -->
+                            <line id="azMdLine" x1="100" y1="55" x2="395" y2="232" stroke="#001e50" stroke-width="3.5" stroke-linecap="round"/>
+                            <text id="azMdLabel" x="380" y="215" fill="#001e50" font-weight="700" font-size="13">Mᵈ/P</text>
+                            <!-- Dynamic Guides -->
+                            <line id="azGuideH" x1="65" y1="142" x2="245" y2="142" stroke="#dc2626" stroke-dasharray="5,4" stroke-width="1.5"/>
+                            <!-- Vertical RED Ms Line -->
+                            <line id="azMsLine" x1="245" y1="35" x2="245" y2="260" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                            <text id="azMsLabel" x="252" y="48" fill="#dc2626" font-weight="700" font-size="13">(M/P)ˢ</text>
+                            <!-- Equilibrium Point -->
+                            <circle id="azEqDot" cx="245" cy="142" r="6.5" fill="#fbbf24" stroke="#dc2626" stroke-width="2.5"/>
+                            <text id="azEqText" x="255" y="135" fill="#001e50" font-weight="700" font-size="13">E (6.50%)</text>
+                            <!-- Axis Labels -->
+                            <text id="azRateAxisLabel" x="58" y="146" fill="#dc2626" font-weight="700" font-size="12" text-anchor="end">6.50%</text>
+                            <text x="16" y="145" fill="#001e50" font-weight="700" font-size="12" transform="rotate(-90 16,145)" text-anchor="middle" data-i18n="axisI">Ставка i (%)</text>
+                            <text x="245" y="295" fill="#001e50" font-weight="700" font-size="12" text-anchor="middle" data-i18n="axisMpAz">Реальные денежные остатки M/P (млрд ₼)</text>
                         </svg>
                     </div>
                 </div>
@@ -1908,7 +2118,7 @@
             t2: "Функции денег",
             t3: "Эволюция денег и платежей",
             t4: "Измерение денежной массы",
-            t5: "Агрегаты: США и Казахстан",
+            t5: "Агрегаты: США, Казахстан и Азербайджан",
             t6: "Предложение денег и равновесие",
             t7: "Теории спроса и скорость",
             t8: "Итоги и ключевые формулы",
@@ -1979,6 +2189,7 @@
             s4Desc: "Центральные банки ранжируют денежные агрегаты от наиболее ликвидных средств платежа (M0, M1) к более широким квазиденьгам (M2, M3).",
             tblUsTitle: "🇺🇸 Денежные агрегаты США (ФРС США, H.6)",
             tblKzTitle: "🇰🇿 Денежные агрегаты Казахстана (НБК)",
+            tblAzTitle: "🇦🇿 Денежные агрегаты Азербайджана (ЦБА)",
             thAgg: "Агрегат",
             thComp: "Состав и экономический смысл",
             usM1Desc: "Наличные вне банков + депозиты до востребования + другие ликвидные депозиты, включая <strong>сберегательные счета</strong> (с мая 2020 г.).",
@@ -1988,13 +2199,24 @@
             kzM1Desc: "<strong>M0</strong> + переводные депозиты в <strong>тенге</strong> населения и небанковских юридических лиц.",
             kzM2Desc: "<strong>M1</strong> + другие (срочные/сберегательные) депозиты в тенге + <strong>переводные депозиты в иностранной валюте</strong>.",
             kzM3Desc: "<strong>M2</strong> + <strong>другие депозиты в иностранной валюте</strong> (широкая денежная масса).",
+            azM0Desc: "Наличные деньги в обращении вне банковской системы (в манатах).",
+            azM1Desc: "<strong>M0</strong> + депозиты до востребования (текущие счета) в <strong>манатах</strong>.",
+            azM2Desc: "<strong>M1</strong> + срочные и сберегательные депозиты в <strong>манатах</strong> (манатная денежная масса).",
+            azM3Desc: "<strong>M2</strong> + депозиты резидентов в <strong>иностранной валюте</strong> (широкая денежная масса).",
             methTitle: "⚠️ Изменение методологии США (Change in US Methodology, 2020 и 2026 гг.)",
             methP1: "<strong>Май 2020 года (структурный разрыв M1):</strong> В марте 2020 г. ФРС обнулила нормативы обязательных резервов, а в апреле отменила лимит в 6 переводов в месяц со сберегательных счетов. С мая 2020 г. сберегательные депозиты включены в компонент «других ликвидных депозитов» внутри <strong>M1</strong>. Это вызвало одномоментный скачок M1 примерно на <strong>$11,2 трлн</strong>, что является изменением статистического определения, а не внезапной эмиссией новой ликвидности (M2 при этом не изменился).",
             methP2: "<strong>Июль 2026 года и сопоставимость с РК:</strong> В июле 2026 г. ФРС перенесла вычитание остатков IRA и Keogh на уровень совокупного M2 с ретроспективным пересчётом сезонно скорректированных рядов. Кроме того, при сравнении стран важно учитывать: в США публикуются среднемесячные <em>сезонно скорректированные</em> данные, тогда как НБК публикует данные на <em>конец месяца без сезонной корректировки</em>, а M1 Казахстана включает только тенговые остатки.",
-            s5Title: "Динамика денежных агрегатов: США и Казахстан (2025–2026)",
-            s5Desc: "Актуальные официальные статистические ряды ФРС США (H.6) и Национального Банка Республики Казахстан.",
+            s5Title: "Динамика денежных агрегатов: США, Казахстан и Азербайджан (2025–2026)",
+            s5Desc: "Актуальные официальные статистические ряды ЦБА, ФРС США (H.6) и Национального Банка Республики Казахстан.",
+            subAz: "🇦🇿 Азербайджан (ЦБА)",
             subUs: "🇺🇸 США (ФРС, H.6)",
             subKz: "🇰🇿 Казахстан (НБК)",
+            azChartTitle: "Денежные агрегаты Азербайджана: M0–M3 (млрд ₼)",
+            bnAzn: "млрд AZN (₼)",
+            azChartNote: "Разница <strong>M3 − M2 = ₼10.89 млрд</strong> отражает депозиты резидентов в иностранной валюте, а <strong>M2 − M1 = ₼11.18 млрд</strong> — срочные манатные вклады.",
+            azTblTitle: "Официальные показатели Азербайджана (октябрь 2026)",
+            rowAzBase: "<strong>Денежная база (в ₼)</strong>",
+            rowCbarRate: "<strong>Учётная ставка ЦБА</strong>",
             usChartTitle: "Денежные агрегаты США: M1 и M2 (трлн $)",
             trilUsd: "трлн USD",
             usChartNote: "Денежная база США (сентябрь 2026) составила <strong>$5,449.8 млрд</strong> ($2,483 млрд наличных + $2,967 млрд резервов банков в ФРС).",
@@ -2015,36 +2237,45 @@
             rowResMoney: "<strong>Резервные деньги</strong>",
             rowBaseRate: "<strong>Базовая ставка НБК</strong>",
             s6Title: "Предложение денег и интерактивное равновесие денежного рынка",
-            s6Desc: "Как формируется денежная масса (MB = C + R) и как центральные банки США и Казахстана достигают целевых процентных ставок.",
+            s6Desc: "Как формируется денежная масса (MB = C + R) и как центральные банки США, Казахстана и Азербайджана достигают целевых процентных ставок.",
             supMechTitle: "Формирование предложения денег и современные операционные режимы",
             supMechText: "Денежная база <strong>MB = C + R</strong> создаётся центральным банком, но широкая денежная масса (M2/M3) формируется совместно центральным банком, коммерческими банками (выдача кредитов создаёт депозиты) и населением (выбор между наличными и вкладами). На практике последовательность чаще идёт от <em>кредитного решения → к депозиту → к потребности в резервах</em>, а ЦБ эластично управляет резервами, удерживая краткосрочную ставку в целевом коридоре.",
             thEl: "Элемент",
             thFed: "🇺🇸 Федеральная резервная система (ФРС)",
             thNbk: "🇰🇿 Национальный Банк Казахстана (НБК)",
+            thCbar: "🇦🇿 Центральный банк Азербайджана (ЦБА)",
             op1: "<strong>Операционная цель</strong>",
             op1Us: "Ставка федеральных фондов (Federal Funds Rate)",
             op1Kz: "Ставки денежного рынка (TONIA) вокруг базовой ставки",
+            op1Az: "Межбанковская ставка овернайт (AZIR) вокруг учётной ставки",
             op2: "<strong>Ключевой режим</strong>",
             op2Us: "Система достаточных резервов (Ample Reserves)",
             op2Kz: "Процентный коридор (±1 п.п.) и управление ликвидностью",
+            op2Az: "Асимметричный коридор (5.00%–7.50%) и фиксированный курс 1.70 ₼/$",
             op3: "<strong>Ставка на 16.11.2026</strong>",
             op4: "<strong>Инструменты</strong>",
             op4Us: "Процент по резервам (IORB), операции репо и обратного репо (ON RRP)",
             op4Kz: "Постоянные механизмы, ноты/депозиты НБК, МРТ и зеркалирование",
+            op4Az: "Ноты ЦБА, аукционы РЕПО, обязательные резервы и валютные аукционы",
             simEqTitle: "Интерактивный симулятор равновесия: сдвиг предложения денег (M/P)ˢ",
             redLineBadge: "Красная линия = (M/P)ˢ",
             eqTabKz: "🇰🇿 Казахстан (Базовая ставка 15.75%)",
             eqTabUs: "🇺🇸 США (Целевой диапазон 3.75–4.00%)",
+            eqTabAz: "🇦🇿 Азербайджан (Учётная ставка 6.50%)",
             slKzMs: "Реальное предложение денег (M/P)ˢ, трлн ₸:",
             slUsMs: "Реальное предложение денег (M/P)ˢ, трлн $:",
+            slAzMs: "Реальное предложение денег (M/P)ˢ, млрд ₼:",
             slKzY: "Сдвиг спроса на деньги Mᵈ/P (доход Y / инфл. ожидания):",
             slUsY: "Сдвиг спроса на деньги Mᵈ/P (доход Y / цены P):",
+            slAzY: "Сдвиг спроса на деньги Mᵈ/P (доход Y / инфл. ожидания):",
             tightPolicy: "← Сжатие ликвидности (ставка растёт)",
             easePolicy: "Экспансия (ставка падает) →",
             btnReset: "Сброс (15.75%)",
             btnResetUs: "Сброс (3.88%)",
+            btnResetAz: "Сброс (6.50%)",
             axisMpKz: "Реальные денежные остатки M/P (трлн ₸)",
             axisMpUs: "Реальные денежные остатки M/P (трлн $)",
+            axisMpAz: "Реальные денежные остатки M/P (млрд ₼)",
             shiftsTitle: "Главные сдвиги на денежном рынке (Major Shifts)",
             sh1: "Шок / Фактор",
             sh2: "Сдвиг кривой",
@@ -2152,7 +2383,7 @@
             t2: "Functions of Money",
             t3: "Evolution of Money & Payments",
             t4: "Measuring the Money Stock",
-            t5: "Aggregates: USA & Kazakhstan",
+            t5: "Aggregates: USA, Kazakhstan & Azerbaijan",
             t6: "Money Supply & Equilibrium",
             t7: "Demand Theories & Velocity",
             t8: "Conclusions & Key Formulas",
@@ -2223,6 +2454,7 @@
             s4Desc: "Central banks arrange monetary aggregates along a liquidity spectrum from immediately spendable balances (M0, M1) to near-money assets (M2, M3).",
             tblUsTitle: "🇺🇸 United States Monetary Aggregates (Fed H.6)",
             tblKzTitle: "🇰🇿 Kazakhstan Monetary Aggregates (NBK)",
+            tblAzTitle: "🇦🇿 Azerbaijan Monetary Aggregates (CBAR)",
             thAgg: "Aggregate",
             thComp: "Components and Economic Meaning",
             usM1Desc: "Currency outside banks + demand deposits + other liquid deposits including <strong>savings accounts</strong> (since May 2020).",
@@ -2232,13 +2464,24 @@
             kzM1Desc: "<strong>M0</strong> + transferable deposits in <strong>tenge</strong> held by households and nonbank legal entities.",
             kzM2Desc: "<strong>M1</strong> + other (time/savings) tenge deposits + <strong>transferable foreign currency deposits</strong>.",
             kzM3Desc: "<strong>M2</strong> + <strong>other foreign currency deposits</strong> (broad money supply).",
+            azM0Desc: "Currency in circulation outside the banking system (in AZN).",
+            azM1Desc: "<strong>M0</strong> + demand deposits (current accounts) in <strong>manats (AZN)</strong>.",
+            azM2Desc: "<strong>M1</strong> + time and savings deposits in <strong>manats (AZN)</strong> (manat money supply).",
+            azM3Desc: "<strong>M2</strong> + resident deposits in <strong>foreign currency</strong> (broad money supply).",
             methTitle: "⚠️ Change in US Methodology (2020 and 2026 Revisions)",
             methP1: "<strong>May 2020 (Structural Break in M1):</strong> In March 2020 the Fed reduced reserve requirements to zero, and in April removed the six-transfer limit on savings accounts. Starting May 2020, savings deposits entered 'other liquid deposits' inside <strong>M1</strong>. This caused a ~$11.2 trillion jump that represents a definitional reclassification rather than sudden new liquidity creation (M2 was unaffected).",
             methP2: "<strong>July 2026 & Cross-Country Comparability:</strong> In July 2026 the Fed moved IRA/Keogh netting to aggregate M2 and revised seasonally adjusted history. Note also that Fed H.6 reports <em>seasonally adjusted monthly averages</em>, whereas NBK reports <em>end-of-month unadjusted stocks</em>, and Kazakhstan M1 covers tenge balances only.",
-            s5Title: "Monetary Aggregates Dynamics: USA and Kazakhstan (2025–2026)",
-            s5Desc: "Latest official statistical series from the Federal Reserve (H.6) and the National Bank of Kazakhstan.",
+            s5Title: "Monetary Aggregates Dynamics: USA, Kazakhstan & Azerbaijan (2025–2026)",
+            s5Desc: "Latest official statistical series from the CBAR, Federal Reserve (H.6), and the National Bank of Kazakhstan.",
+            subAz: "🇦🇿 Azerbaijan (CBAR)",
             subUs: "🇺🇸 United States (Fed H.6)",
             subKz: "🇰🇿 Kazakhstan (NBK)",
+            azChartTitle: "Azerbaijan Monetary Aggregates: M0–M3 (₼ Billions)",
+            bnAzn: "AZN Billions (₼)",
+            azChartNote: "The <strong>M3 − M2 gap (₼10.89 bn)</strong> reflects resident foreign currency deposits, while <strong>M2 − M1 (₼11.18 bn)</strong> captures time manat deposits.",
+            azTblTitle: "Official Azerbaijan Indicators (October 2026)",
+            rowAzBase: "<strong>Monetary Base (in ₼)</strong>",
+            rowCbarRate: "<strong>CBAR Refinancing Rate</strong>",
             usChartTitle: "US Monetary Aggregates: M1 & M2 ($ Trillions)",
             trilUsd: "USD Trillions",
             usChartNote: "The US Monetary Base (Sep 2026) stood at <strong>$5,449.8 billion</strong> ($2,483 bn currency + $2,967 bn depository institution reserves at the Fed).",
@@ -2259,36 +2502,45 @@
             rowResMoney: "<strong>Reserve Money</strong>",
             rowBaseRate: "<strong>NBK Base Rate</strong>",
             s6Title: "The Supply of Money & Interactive Money Market Equilibrium",
-            s6Desc: "How broad money (MB = C + R) is created and how the Fed and NBK implement their target interest rates.",
+            s6Desc: "How broad money (MB = C + R) is created and how the Fed, NBK, and CBAR implement their target interest rates.",
             supMechTitle: "Money Creation and Modern Operating Frameworks",
             supMechText: "The monetary base <strong>MB = C + R</strong> is issued by the central bank, while broad money (M2/M3) is jointly shaped by the central bank, commercial banks (lending creates deposits), and the public (currency-to-deposit choice). Modern causality runs from <em>credit decisions → deposits → reserve needs</em>, with the central bank supplying reserves elastically to keep short-term rates on target.",
             thEl: "Element",
             thFed: "🇺🇸 Federal Reserve System (Fed)",
             thNbk: "🇰🇿 National Bank of Kazakhstan (NBK)",
+            thCbar: "🇦🇿 Central Bank of Azerbaijan (CBAR)",
             op1: "<strong>Operating Target</strong>",
             op1Us: "Federal Funds Rate",
             op1Kz: "Money market rates (TONIA) around the Base Rate",
+            op1Az: "Overnight interbank rate (AZIR) around the Refinancing Rate",
             op2: "<strong>Key Framework</strong>",
             op2Us: "Ample Reserves System",
             op2Kz: "Interest rate corridor (±1 pp) & liquidity management",
+            op2Az: "Asymmetric corridor (5.00%–7.50%) & 1.70 AZN/USD peg",
             op3: "<strong>Rate on 16 Nov 2026</strong>",
             op4: "<strong>Main Instruments</strong>",
             op4Us: "IORB, repo and overnight reverse repo (ON RRP) facilities",
             op4Kz: "Standing facilities, NBK notes/deposits, MRR & mirroring",
+            op4Az: "CBAR notes, REPO auctions, reserve requirements & FX auctions",
             simEqTitle: "Interactive Equilibrium Simulator: Shifting Money Supply (M/P)ˢ",
             redLineBadge: "Red Line = (M/P)ˢ",
             eqTabKz: "🇰🇿 Kazakhstan (Base Rate 15.75%)",
             eqTabUs: "🇺🇸 United States (Target Range 3.75–4.00%)",
+            eqTabAz: "🇦🇿 Azerbaijan (Refinancing Rate 6.50%)",
             slKzMs: "Real Money Supply (M/P)ˢ, KZT trillions:",
             slUsMs: "Real Money Supply (M/P)ˢ, USD trillions:",
+            slAzMs: "Real Money Supply (M/P)ˢ, AZN billions:",
             slKzY: "Money Demand Shift Mᵈ/P (Income Y / Inflation Exp.):",
             slUsY: "Money Demand Shift Mᵈ/P (Income Y / Prices P):",
+            slAzY: "Money Demand Shift Mᵈ/P (Income Y / Inflation Exp.):",
             tightPolicy: "← Liquidity Drain (Rate Rises)",
             easePolicy: "Liquidity Expansion (Rate Falls) →",
             btnReset: "Reset (15.75%)",
             btnResetUs: "Reset (3.88%)",
+            btnResetAz: "Reset (6.50%)",
             axisMpKz: "Real Money Balances M/P (KZT trillions)",
             axisMpUs: "Real Money Balances M/P (USD trillions)",
+            axisMpAz: "Real Money Balances M/P (AZN billions)",
             shiftsTitle: "Major Shifts in the Money Market",
             sh1: "Shock / Factor",
             sh2: "Curve Shift",
@@ -2408,6 +2660,7 @@
 
         updateKzEq();
         updateUsEq();
+        updateAzEq();
         updateBaumol();
     }
 
@@ -2440,16 +2693,11 @@
             ? (currentLang === 'ru' ? 'Базовый (0)' : 'Baseline (0)')
             : (mdShift > 0 ? `+${mdShift.toFixed(1)}` : `${mdShift.toFixed(1)}`);
 
-        // Equilibrium rate model: baseline ms=50.66, mdShift=0 => i = 15.75%
-        // Slope: 1 tn increase in Ms lowers i by 0.45 pp; +1 unit Md shift raises i by 0.85 pp
         let rate = 15.75 - 0.45 * (ms - 50.66) + 0.85 * mdShift;
         rate = Math.max(8.0, Math.min(24.0, rate));
 
-        // Map Ms (38..64) -> X (120..370), where 50.66 -> 245
         const x = 245 + (ms - 50.66) * (125 / 13.34);
-        // Map mdShift (-4..4) -> dxShift (-45..45)
         const dx = mdShift * 11.25;
-        // Md line: passes through (245 + dx, 142) with slope dy/dx = 0.6
         const y = 142 + 0.6 * (x - (245 + dx));
 
         document.getElementById('kzMsLine').setAttribute('x1', x);
@@ -2505,7 +2753,6 @@
             ? (currentLang === 'ru' ? 'Базовый (0)' : 'Baseline (0)')
             : (mdShift > 0 ? `+${mdShift.toFixed(2)}` : `${mdShift.toFixed(2)}`);
 
-        // Baseline: ms=23.41, mdShift=0 => i = 3.88% (target 3.75-4.00%)
         let rate = 3.88 - 0.35 * (ms - 23.41) + 0.65 * mdShift;
         rate = Math.max(0.5, Math.min(8.0, rate));
 
@@ -2554,6 +2801,69 @@
         document.getElementById('usMsSlider').value = 23.41;
         document.getElementById('usMdSlider').value = 0;
         updateUsEq();
+    }
+
+    // ==================== INTERACTIVE EQUILIBRIUM: AZERBAIJAN ====================
+    function updateAzEq() {
+        const ms = parseFloat(document.getElementById('azMsSlider').value); // default 45.68
+        const mdShift = parseFloat(document.getElementById('azMdSlider').value); // default 0
+
+        document.getElementById('azMsVal').textContent = currentLang === 'ru'
+            ? `${ms.toFixed(2)} млрд ₼`
+            : `₼${ms.toFixed(2)} bn`;
+
+        document.getElementById('azMdVal').textContent = mdShift === 0
+            ? (currentLang === 'ru' ? 'Базовый (0)' : 'Baseline (0)')
+            : (mdShift > 0 ? `+${mdShift.toFixed(2)}` : `${mdShift.toFixed(2)}`);
+
+        let rate = 6.50 - 0.30 * (ms - 45.68) + 0.70 * mdShift;
+        rate = Math.max(2.0, Math.min(12.0, rate));
+
+        const x = 245 + (ms - 45.68) * (125 / 12.32);
+        const dx = mdShift * 15;
+        const y = 142 + 0.6 * (x - (245 + dx));
+
+        document.getElementById('azMsLine').setAttribute('x1', x);
+        document.getElementById('azMsLine').setAttribute('x2', x);
+        document.getElementById('azMsLabel').setAttribute('x', Math.min(x + 7, 395));
+
+        document.getElementById('azMdLine').setAttribute('x1', 100 + dx);
+        document.getElementById('azMdLine').setAttribute('x2', 395 + dx);
+        document.getElementById('azMdLabel').setAttribute('x', Math.min(380 + dx, 415));
+
+        document.getElementById('azGuideH').setAttribute('x2', x);
+        document.getElementById('azGuideH').setAttribute('y1', y);
+        document.getElementById('azGuideH').setAttribute('y2', y);
+
+        document.getElementById('azEqDot').setAttribute('cx', x);
+        document.getElementById('azEqDot').setAttribute('cy', y);
+
+        document.getElementById('azEqText').setAttribute('x', Math.min(x + 10, 365));
+        document.getElementById('azEqText').setAttribute('y', y - 7);
+        document.getElementById('azEqText').textContent = `E (${rate.toFixed(2)}%)`;
+
+        document.getElementById('azRateAxisLabel').setAttribute('y', y + 4);
+        document.getElementById('azRateAxisLabel').textContent = `${rate.toFixed(2)}%`;
+
+        const statusBox = document.getElementById('azStatus');
+        const statusText = document.getElementById('azStatusText');
+        if (rate >= 5.00 && rate <= 7.50) {
+            statusBox.className = 'eq-status target-hit';
+            statusText.textContent = currentLang === 'ru'
+                ? `✓ Равновесие в целевом коридоре ЦБА: i = ${rate.toFixed(2)}% (учётная ставка 6.50%, коридор 5.00–7.50%)`
+                : `✓ Equilibrium within CBAR corridor: i = ${rate.toFixed(2)}% (Refinancing rate 6.50%, corridor 5.00–7.50%)`;
+        } else {
+            statusBox.className = 'eq-status off-target';
+            statusText.textContent = currentLang === 'ru'
+                ? `⚡ Вне коридора ЦБА: ставка i = ${rate.toFixed(2)}% (требуется операция с нотами ЦБА / РЕПО)`
+                : `⚡ Outside CBAR corridor: rate i = ${rate.toFixed(2)}% (CBAR notes / REPO adjustment needed)`;
+        }
+    }
+
+    function resetAzEq() {
+        document.getElementById('azMsSlider').value = 45.68;
+        document.getElementById('azMdSlider').value = 0;
+        updateAzEq();
     }
 
     // ==================== BAUMOL-TOBIN 12-MONTH SAWTOOTH MODEL ====================
@@ -2667,6 +2977,7 @@
     window.addEventListener('DOMContentLoaded', () => {
         updateKzEq();
         updateUsEq();
+        updateAzEq();
         updateBaumol();
     });
 </script>
