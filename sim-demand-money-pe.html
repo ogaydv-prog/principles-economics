@@ -69,6 +69,9 @@ body{
   padding:14px 18px;
   box-shadow:0 12px 36px #0007;
 }
+.hero.hero-duo{
+  grid-template-columns:250px 1fr;
+}
 .portrait{
   width:138px;
   height:162px;
@@ -292,7 +295,7 @@ body{
 }
 @media(max-width:680px){
   .tabs,.banks,.assets{grid-template-columns:1fr}
-  .hero{grid-template-columns:1fr;text-align:center}
+  .hero,.hero.hero-duo{grid-template-columns:1fr;text-align:center}
   .portrait{margin:0 auto}
   .lang{position:static;justify-content:center;margin-top:10px}
   .top h1{font-size:28px}
@@ -430,7 +433,7 @@ body{
 
   <!-- 3. BAUMOL & TOBIN -->
   <section id="baumol" class="section">
-    <div class="hero">
+    <div class="hero hero-duo">
       <div class="people">
         <div class="person"><img src="wiliam-baumol.jpg" alt="William Baumol"><b>William Baumol</b></div>
         <div class="person"><img src="James_Tobin.png" alt="James Tobin"><b>James Tobin</b></div>
@@ -746,7 +749,7 @@ function drawMdOnly(){
 }
 
 const BANKS=[
-  {id:'cbar',code:'AZ',name:'CBAR',rate:6.50,c:'#06b6d4',en:'Refinancing rate (6.50%, corridor 5.00–7.50%): main monetary-policy benchmark of the Central Bank of the Republic of Azerbaijan.',ru:'Учётная ставка (6,50%, коридор 5,00–7,50%): основной ориентир денежно-кредитной политики Центрального банка Азербайджана.'},
+  {id:'cbar',code:'AZ',name:'CBAR',rate:6.50,c:'#10b981',en:'Refinancing rate (6.50%, corridor 5.00–7.50%): main monetary-policy benchmark of the Central Bank of the Republic of Azerbaijan.',ru:'Учётная ставка (6,50%, коридор 5,00–7,50%): основной ориентир денежно-кредитной политики Центрального банка Азербайджана.'},
   {id:'nbk',code:'KZ',name:'NBK',rate:15.75,c:'#ef4444',en:'Base rate: main monetary-policy rate of the National Bank of Kazakhstan guiding short-term money-market rates.',ru:'Базовая ставка: основной ориентир денежно-кредитной политики Национального Банка Казахстана.'},
   {id:'fed',code:'US',name:'Fed',rate:4.00,c:'#3b82f6',en:'4.00% federal funds target rate: overnight unsecured interbank reserve lending rate set by the FOMC.',ru:'4,00% — целевая ставка по федеральным фондам: ставка межбанковского рынка резервов overnight ФРС США.'},
   {id:'ecb',code:'EU',name:'ECB',rate:2.50,c:'#8b5cf6',en:'Deposit facility rate: interest rate banks receive for overnight deposits with the Eurosystem.',ru:'Ставка депозитной facility: ставка по однодневным депозитам банков в Евросистеме, ключевой ориентир ЕЦБ.'},
